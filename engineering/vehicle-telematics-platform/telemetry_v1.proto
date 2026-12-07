@@ -1,0 +1,215 @@
+syntax = "proto3";
+
+package lattice.telemetry.v1;
+
+// 车端遥测协议 v1（Lattice 车辆数据面）。
+// 主版本由 MQTT Topic 的 v1 决定，次版本见 UplinkBatch.schema_minor。
+// 只允许新增字段号；删除写 reserved；单位、类型或语义变化另开字段或新主版本。
+// 完整约定见 telemetry-v1.md。
+
+// ---------------------------------------------------------------- 传输封装
+
+// 一个 MQTT Payload 对应一个 UplinkBatch；租户与设备身份取自 Topic。
+message UplinkBatch {
+  // 0 初版；1 增加 seq/积压字段、NOT_COLLECTED 与事件/ACK 可选字段。
+  uint32 schema_minor = 1;
+
+  // 租户 + 设备内唯一，跨重启与两个 Topic 唯一；建议 UUIDv4。
+  string batch_id = 2;
+
+  // UTC Unix 毫秒；clock_quality 为 UNSYNCED 时必须省略。
+  optional uint64 base_time_ms = 3;
+
+  // 不可变解码配置：车型、硬件、ECU 软件、通道、DBC 与映射。
+  string decode_profile_id = 4;
+
+  // 工况信号 ID 的定义版本。
+  uint32 signal_catalog_version = 5;
+
+  repeated Record records = 6;
+
+  // 采集时实际生效的采集策略。
+  string policy_id = 7;
+
+  ClockQuality clock_quality = 8;
+
+  // 设备级单调序号，入队 +1，持久化并跨重启递增，用于缺口检测。
+  optional uint64 device_seq = 9;
+
+  // 自上一个成功批次以来主动丢弃的批次数。
+  optional uint32 dropped_batches = 10;
+
+  // 发送本批时仍待确认的批次数（含本批）。
+  optional uint32 queued_batches = 11;
+}
+
+// 时钟质量；UNSPECIFIED 按 UNSYNCED 处理并计入质量告警。
+enum ClockQuality {
+  CLOCK_QUALITY_UNSPECIFIED = 0;
+  CLOCK_QUALITY_SYNCED = 1;
+  CLOCK_QUALITY_ESTIMATED = 2;
+  CLOCK_QUALITY_UNSYNCED = 3;
+}
+
+// ---------------------------------------------------------------- 记录
+
+// 采样与业务先后由时间决定，record_seq 只用于标识与去重。
+message Record {
+  uint32 record_seq = 1;  // 批内唯一，从 1 开始
+  uint32 offset_ms = 2;   // 相对批次基准；工况为该组样本起点
+  optional string trip_id = 3;
+
+  oneof body {
+    VehicleSnapshot vehicle_snapshot = 10;
+    DrivingBatch driving_batch = 11;
+    VehicleEvent vehicle_event = 12;
+    PositionFix position_fix = 13;
+    AlarmTransition alarm = 14;
+    DtcStatus dtc = 15;
+    ChargeRecord charge = 16;
+  }
+}
+
+// ---------------------------------------------------------------- 业务消息体
+
+message VehicleSnapshot {
+  optional float speed_kmh = 1;
+  optional bool ready = 2;
+  optional uint32 soc_tenths_pct = 3;  // 0..1000 = 0..100.0%
+  optional double odometer_km = 4;
+}
+
+// 一个源帧一个批次，可含该帧解出的多个信号。
+message DrivingBatch {
+  repeated SignalSample samples = 1;
+}
+
+message SignalSample {
+  uint32 signal_id = 1;
+  uint32 offset_ms = 2;  // 相对 Record.offset_ms
+  SampleQuality quality = 3;
+
+  // 无效值可省略；真实 0 与 false 走对应分支。
+  oneof value {
+    double float_value = 4;
+    sint64 int_value = 5;
+    bool bool_value = 6;
+  }
+}
+
+// UNSPECIFIED 不允许出现在已发布批次中，TSP 按校验失败处理。
+enum SampleQuality {
+  SAMPLE_QUALITY_UNSPECIFIED = 0;
+  SAMPLE_QUALITY_VALID = 1;          // 有效，含真实零值
+  SAMPLE_QUALITY_INVALID = 2;        // 越界、校验失败或解码错误
+  SAMPLE_QUALITY_STALE = 3;          // 超出有效窗口
+  SAMPLE_QUALITY_NOT_COLLECTED = 4;  // 策略范围内但本帧未取到
+}
+
+// 行程开始与结束都携带 Record.trip_id。
+message VehicleEvent {
+  VehicleEventType type = 1;
+  optional double odometer_km = 2;    // 事件时刻状态，样本丢失时仍可闭合行程
+  optional uint32 soc_tenths_pct = 3;
+  optional string reason = 4;         // 结束原因，取值由车型适配约定
+}
+
+enum VehicleEventType {
+  VEHICLE_EVENT_TYPE_UNSPECIFIED = 0;
+  VEHICLE_EVENT_TYPE_TRIP_STARTED = 1;
+  VEHICLE_EVENT_TYPE_TRIP_ENDED = 2;
+}
+
+// 坐标为零是合法坐标；无定位时只填 status。
+message PositionFix {
+  FixStatus status = 1;
+  optional sint32 latitude_e7 = 2;   // WGS 84 度 × 1e7
+  optional sint32 longitude_e7 = 3;
+  optional uint32 horizontal_accuracy_cm = 4;
+}
+
+enum FixStatus {
+  FIX_STATUS_UNSPECIFIED = 0;
+  FIX_STATUS_VALID = 1;
+  FIX_STATUS_NO_FIX = 2;
+}
+
+// 出现与解除沿用同一个 alarm_id。
+message AlarmTransition {
+  string alarm_id = 1;
+  string alarm_code = 2;
+  string source = 3;
+  AlarmState state = 4;
+  optional string capture_id = 5;  // 关联独立采集的故障片段
+}
+
+enum AlarmState {
+  ALARM_STATE_UNSPECIFIED = 0;
+  ALARM_STATE_RAISED = 1;
+  ALARM_STATE_CLEARED = 2;
+}
+
+// 状态位按 code_system 的编码体系解释。
+message DtcStatus {
+  string ecu_id = 1;
+  string code_system = 2;
+  string dtc_code = 3;
+  optional uint32 status_bits = 4;
+  optional string related_alarm_id = 5;
+}
+
+// 过程走 up/telemetry，开始与结束走 up/events。
+message ChargeRecord {
+  string charge_session_id = 1;
+
+  oneof stage {
+    ChargeStarted started = 10;
+    ChargeSample sample = 11;
+    ChargeEnded ended = 12;
+  }
+}
+
+message ChargeStarted {
+  optional string mode = 1;
+  optional uint32 soc_tenths_pct = 2;
+}
+
+message ChargeSample {
+  optional uint32 soc_tenths_pct = 1;
+  optional float pack_voltage_v = 2;
+  optional float pack_current_a = 3;  // 正为放电，负为充电
+}
+
+message ChargeEnded {
+  optional uint32 soc_tenths_pct = 1;
+  optional uint64 battery_energy_added_wh = 2;  // 电池侧
+  optional string end_reason = 3;
+}
+
+// ---------------------------------------------------------------- 下行业务回执
+
+// 与 MQTT PUBACK 区分：PUBACK 只确认协议接收，本消息表示原包已持久化。
+message IngestAck {
+  string batch_id = 1;
+  IngestStatus status = 2;
+  optional RejectReason reject_reason = 3;  // 仅 REJECTED 时填写
+  optional string detail = 4;               // 诊断文本，≤ 256 字符
+  optional uint64 stored_at_ms = 5;         // 仅 STORED 时填写
+  optional uint32 schema_minor = 6;         // TSP 实际接受的次版本
+}
+
+enum IngestStatus {
+  INGEST_STATUS_UNSPECIFIED = 0;
+  INGEST_STATUS_STORED = 1;       // 已持久化，含重复投递的相同字节
+  INGEST_STATUS_REJECTED = 2;     // 批次级校验失败
+  INGEST_STATUS_ID_CONFLICT = 3;  // 同 ID 不同 Topic 或字节
+}
+
+enum RejectReason {
+  REJECT_REASON_UNSPECIFIED = 0;
+  REJECT_REASON_UNSUPPORTED_SCHEMA = 1;  // schema_minor 高于 TSP 支持版本
+  REJECT_REASON_INVALID_HEADER = 2;      // 批次头缺失或自相矛盾
+  REJECT_REASON_SIZE_EXCEEDED = 3;       // 超过包、记录或样本上限
+  REJECT_REASON_VALIDATION_FAILED = 4;   // 字段级校验失败
+  REJECT_REASON_AUTH_FAILED = 5;         // 设备身份与 Topic 不匹配
+}
