@@ -159,13 +159,13 @@ v1.1 增量均可选（缺省等同 v1.0）：`device_seq`、`dropped_batches`�
 
 | 步骤 | 结果 |
 |---|---|
-| ① 解码 | 配置 `a-vcu1-r3` 约定前两字节小端、比例 0.01；`0x1068 = 4200` → 42.00 km/h；第 5 字节最低位为 READY |
+| ① 解码 | 配置 `a-vcu1-r3` 约定前两字节小端、比例 0.01；`0x1068 = 4200` → 42.00 km/h。同一帧第 5 字节还解出 READY，该值随快照包上报（§4） |
 | ② 上报 | 批次 `b-042`（设备序号 18342）、记录 1、行程 `T-081`、目录版本 3；目录中 101 表示车速，样本记为 `101 / 42.0 / VALID` |
 | ③ 接收 | 原样保存 Topic、字节与接收时间，返回 `STORED`；异步解析出设备、车辆、采样时间、信号值、质量与原包引用 |
 | ④ 入湖 | 样本立即进入行程 T-081 曲线；明细保留采样时间、到达时间、源版本、记录序号与样本序号，可追溯到 `b-042` |
 | ⑤ 特征 | 与同车同行程其他有效样本共同参与窗口特征；先检查覆盖率与时钟质量，再决定能否入训练 |
 
-同一时刻的线上字节，Topic `lattice/v1/demo/tcu-017/up/telemetry`，共 **78 字节**；`schema_minor` 省略按 0 读。
+同一时刻的线上字节，Topic `lattice/v1/demo/tcu-017/up/telemetry`，共 **83 字节**；`schema_minor` 省略按 0 读。
 
 ```textproto
 schema_minor: 1
@@ -177,10 +177,13 @@ records {
   record_seq: 1
   offset_ms: 2000
   trip_id: "T-081"
-  vehicle_snapshot {
-    speed_kmh: 42.0
-    ready: true
-    soc_tenths_pct: 784
+  driving_batch {
+    samples {
+      signal_id: 101
+      offset_ms: 0
+      quality: SAMPLE_QUALITY_VALID
+      float_value: 42.0
+    }
   }
 }
 policy_id: "q1-baseline"
@@ -192,19 +195,20 @@ queued_batches: 2
 
 ```text
 08 01 12 05 62 2D 30 34 32 18 80 B0 B3 EE A4 34
-22 09 61 2D 76 63 75 31 2D 72 33 28 03 32 18 08
-01 10 D0 0F 1A 05 54 2D 30 38 31 52 0A 0D 00 00
-28 42 10 01 18 90 06 3A 0B 71 31 2D 62 61 73 65
-6C 69 6E 65 40 01 48 A6 8F 01 50 00 58 02
+22 09 61 2D 76 63 75 31 2D 72 33 28 03 32 1D 08
+01 10 D0 0F 1A 05 54 2D 30 38 31 5A 0F 0A 0D 08
+65 18 01 21 00 00 00 00 00 00 45 40 3A 0B 71 31
+2D 62 61 73 65 6C 69 6E 65 40 01 48 A6 8F 01 50
+00 58 02
 ```
 
 Base64：
 
 ```text
-CAESBWItMDQyGICws+6kNCIJYS12Y3UxLXIzKAMyGAgBENAPGgVULTA4MVIKDQAAKEIQARiQBjoLcTEtYmFzZWxpbmVAAUimjwFQAFgC
+CAESBWItMDQyGICws+6kNCIJYS12Y3UxLXIzKAMyHQgBENAPGgVULTA4MVoPCg0IZRgBIQAAAAAAAEVAOgtxMS1iYXNlbGluZUABSKaPAVAAWAI=
 ```
 
-TSP 解出北京时间 2026-12-07 08:00:02 的快照：车速 42 km/h、READY 开启、SOC 78.4%，是该设备第 18342 个包，发送时队列还有 2 包待确认；重发同字节只产生一条业务记录。
+TSP 解出北京时间 2026-12-07 08:00:02 的工况样本：信号 101 = 42.0 km/h、质量 VALID，行程 T-081；这是该设备第 18342 个包，发送时队列还有 2 包待确认。重发同字节只产生一条业务记录。
 
 回执示例（`down/ack`，18 字节）：
 
