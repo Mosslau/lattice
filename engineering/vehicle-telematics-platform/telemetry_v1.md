@@ -3,14 +3,14 @@
 > 车端按解码配置取信号、按采集策略组包，Protobuf + MQTT 上报；TSP 先持久原包再异步解析，数据中台按批次幂等入湖。
 > [telemetry_v1.proto](telemetry_v1.proto) ｜ 落地 [TSP](README.md)、[数据中台](../vehicle-data-platform/README.md) ｜ v1 · `schema_minor = 1` ｜ 状态 设计
 
-文中频率、包大小与退避为起始配置，按车型实测调整。
+文中频率、包大小与退避为起始配置，按车型实测调整。§1–§15 为数据面，§16–§21 为配套工件与控制面。
 
 ## 1. 范围
 
 | 维度 | 本文定义 | 另行定义 |
 |---|---|---|
 | 数据面 | 上行遥测与事件、下行业务回执 | — |
-| 控制面 | — | 配置下发、签名、激活与回滚回执（§12） |
+| 控制面 | 配置下发、签名清单、激活回报与回滚（§16–§20） | — |
 | 诊断 | — | 异常包与故障片段通道 |
 
 `TelemetryRef` 是端侧运行指标与推理结果，本文的 `UplinkBatch` 是车辆业务信号；两者共用设备证书与接入层，按 Topic 分流，互不替代。ph01 单租户，`tenant_id` 取部署固定值（示例 `demo`）。
@@ -119,6 +119,8 @@ TSP 持久写入成功后才由解析器消费，实时与重放读同一份原�
 批次级失败整包 `REJECTED`；记录级异常（Topic 不匹配、未知 `oneof`、越界）只转异常流，批次仍可 `STORED`。`CLOCK_QUALITY_UNSPECIFIED` 按 `UNSYNCED` 处理，`SAMPLE_QUALITY_UNSPECIFIED` 批次拒收。
 
 单位：SOC 用 `*_tenths_pct`（0..1000 即 0..100.0%），坐标 WGS 84 度 × 1e7，电流正放负充，能量 Wh，时间 UTC 毫秒。
+
+未知 `signal_id` 按 §21 处理。
 
 ## 9. 去重与 ACK
 
@@ -242,7 +244,7 @@ flowchart TD
     H -->|"暂停或回退"| D
 ```
 
-分工：数据中台维护信号目录，车型负责人维护 DBC 与映射，TSP 持有车辆档案与账本，TCU 对兼容性负责。数据面不承载配置；控制面未定义前，`decode_profile_id` 只能随 OTA 包携带。
+分工：数据中台维护信号目录，车型负责人维护 DBC 与映射，TSP 持有车辆档案与账本，TCU 对兼容性负责。数据面不承载配置；配置面见 §20，其依赖的目录、解码配置与签名清单见 §16–§18。
 
 | 版本 | 回答的问题 | 示例 |
 |---|---|---|
@@ -281,10 +283,155 @@ flowchart TD
 
 ## 15. 未决与相邻文档
 
-1. **控制面**：配置下发的任务、签名清单、激活与回滚回执未定义；在此之前账本记录不到实际生效的解码配置。
+1. **控制面落地**：消息与状态机见 §20，仍待固化为 `config_v1.proto` 并进 C1；在此之前 `decode_profile_id` 随 OTA 包携带。
 2. **诊断通道**：无法识别身份的异常包、`capture_id` 指向的故障片段。
 3. **契约**：`DecodeProfileRef`、`SignalCatalogRef`、`CollectionPolicyRef` 需进入 C1（8 → 11 项）；`TelemetryRef` 与 `UplinkBatch` 并列还是合并待定。
 4. **口径统一**：平台工程车云链路、TSP §1、数据中台 §1/§7 需改为“车端解码、TSP 解析、中台对齐”；V1-1 改为“接标准记录，DBC 回放留作故障专项”。
 5. **夹具**：42.0 km/h 的 CAN 帧、DBC、目录样例与原包 fixture 尚未落盘，建议放 `engineering/fixtures/` 并用 `make` 跑重放比对。
+
+
+## 16. 信号目录
+
+目录是信号 ID 的唯一事实源：一个 ID 对应一个含义、单位、类型与范围，解析、建表、校验都引用它。文件按版本发布，`signal_catalog_version` 与文件摘要一起进配置清单。
+
+```json
+{
+  "version": 3,
+  "released_at": "2026-11-30",
+  "signals": [
+    { "signal_id": 101, "name": "vehicle_speed", "label": "实际车速",
+      "unit": "km/h", "type": "double", "range": [0, 300],
+      "rate_hz": 10, "owner": "ee-power", "status": "active" },
+    { "signal_id": 102, "name": "displayed_speed", "label": "仪表显示车速",
+      "unit": "km/h", "type": "double", "range": [0, 300],
+      "rate_hz": 1, "owner": "ee-body", "status": "active" }
+  ]
+}
+```
+
+- ID 全局唯一、永不复用；含义或单位变化分配新 ID，旧 ID 标 `deprecated` 并给 `sunset_at`。
+- 编号分块（如 1xx 动力、2xx 电池、3xx 车身）写进目录规范；单位走 SI 白名单；枚举必须给取值表。
+- 每条记录带 owner 与 status；废弃信号不得被新配置引用。
+- 校验覆盖唯一性、分块、单位、范围与废弃引用五项，脚本在 CI 跑。
+
+验收：目录 v3 通过校验；重复 ID、越界单位、废弃引用各被拒绝。
+
+## 17. 解码配置
+
+解码配置把 DBC 信号绑定到目录 ID，并给出换算规则。它按车型、硬件、ECU 软件版本发布，内容哈希即 `decode_profile_id`。
+
+```yaml
+profile_id: a-vcu1-r3
+applies_to:
+  model: "A"
+  hardware: ["Rev.C"]
+  ecu: { "VCU": ">=1.3.0 <2.0.0" }
+source:
+  dbc: powertrain_v3.dbc
+  dbc_sha256: "…"
+frames:
+  - bus: powertrain_can
+    can_id: 0x123
+    signals:
+      - dbc_signal: VehSpd
+        target_signal_id: 101
+        bytes: [0, 1]
+        endian: little
+        factor: 0.01
+        offset: 0
+        invalid_raw: 0xFFFF
+```
+
+- `target_signal_id` 必须存在于目录且为 `active`，否则配置不能发布。
+- `factor`/`offset` 用样本帧回放验证：`68 10` 必须得到 42.0 km/h。
+- `applies_to` 的 ECU 版本区间必须能与车辆档案匹配（§19）。
+- 修改任一字段都产生新 profile，不复用旧 ID。
+
+验收：配置通过校验并在样本帧上回放正确；引用不存在或已废弃信号时发布失败。
+
+## 18. 签名清单
+
+清单说明一次下发包含什么、发给谁、谁批准的，并整体签名。车端验签通过才激活；TSP 账本记录目标清单与实际激活版本。
+
+```json
+{
+  "manifest_version": 1,
+  "package_id": "cfg-20261130-01",
+  "targets": { "model": "A", "hardware": ["Rev.C"], "ecu": { "VCU": ">=1.3.0 <2.0.0" } },
+  "artifacts": [
+    { "type": "catalog", "id": "signal_catalog", "version": 3, "sha256": "…" },
+    { "type": "profile", "id": "a-vcu1-r3", "sha256": "…" },
+    { "type": "policy",  "id": "q1-baseline", "sha256": "…" }
+  ],
+  "compatibility": { "schema_minor_min": 1, "tcu_min": "2.4.0" },
+  "rollout": { "batch": 1, "canary_pct": 5, "rollback_to": "a-vcu1-r2" },
+  "approvals": [{ "role": "sys-admin", "who": "…", "at": "…" }],
+  "signature": { "alg": "Ed25519", "key_id": "cfg-key-01", "value": "…" }
+}
+```
+
+- 签名覆盖整个清单（含 artifacts 的哈希），任一文件被改都会验签失败。
+- 审批缺失、清单过期、兼容性不符时拒装并回滚。
+- 私钥在 HSM；车端预置公钥，按 `key_id` 轮换。
+
+验收：清单签发→车端验签→激活；篡改任一哈希或删除审批后验签失败。
+
+## 19. 车辆档案与 ECU 清单
+
+档案从“车型 + 硬件 + 设备”扩到每块 ECU 的软硬件版本，配置匹配才有依据。
+
+```json
+{
+  "vin": "…EV017…",
+  "device_id": "tcu-017",
+  "model": "A",
+  "hardware": "Rev.C",
+  "ecus": [
+    { "ecu_id": "VCU", "part_number": "…", "sw_version": "1.3.2",
+      "hw_version": "Rev.C", "source": "下线写入", "updated_at": "…" }
+  ]
+}
+```
+
+- 三个来源：下线制造写入、OTA 回报、诊断读取（UDS 服务）。
+- 匹配规则：清单要求 ⊆ 档案 ECU 集合且版本落在区间内；不匹配则不下发、记冲突。
+- 档案变更留历史（谁改、何时、来源），账本按车辆记录。
+
+验收：查 VIN 可列出 ECU 清单；给定清单能算出匹配/不匹配与原因。
+
+## 20. 控制面
+
+配置下发走独立 Topic，与数据面分开。
+
+| Topic | 发布方 | 消息 |
+|---|---|---|
+| `lattice/v1/{tenant_id}/{device_id}/down/config` | TSP | `ConfigTask`、`ConfigRollback` |
+| `lattice/v1/{tenant_id}/{device_id}/up/config-ack` | TCU | `ConfigAck`、`ConfigState` |
+
+| 消息 | 方向 | 关键字段 |
+|---|---|---|
+| `ConfigTask` | 云→车 | `task_id`、清单引用与下载地址、截止时间、`rollback_to` |
+| `ConfigAck` | 车→云 | `task_id`、状态（downloaded/verified/activated/failed）、原因、实际版本 |
+| `ConfigState` | 车→云 | 当前 catalog/profile/policy 版本、生效时间（变化或心跳上报） |
+| `ConfigRollback` | 云→车 | `task_id`、目标版本 |
+
+- 状态机：`pending → downloaded → verified → activated`；失败进 `failed`，激活后可 `rolled_back`。
+- 账本只认 `activated`：目标清单、实际 profile/catalog/policy、生效时间、操作人。
+- 失败处理：验签失败、兼容性不符、下载超时都回报并保留旧配置；重复任务按 `task_id` 幂等。
+- 消息体待固化为独立 `config_v1.proto`，并纳入 C1 契约。
+
+验收：下发任务→车端激活→账本可查实际版本；制造一次版本不兼容并完成回滚演练。
+
+## 21. 未知 signal_id
+
+解析时用批次自带的 `signal_catalog_version` 查目录。查不到的样本按记录级异常处理，不拒整包：
+
+1. 该样本进异常流，记录 `tenant/device/batch_id/record_seq/sample_idx/signal_id/catalog_version/received_at`，并保留原包引用。
+2. 同批其他样本照常入库，批次状态仍为 `STORED`。
+3. `catalog_version` 高于 TSP 支持版本时整包 `REJECTED`，原因 `UNSUPPORTED_SCHEMA`——整包都无法解释。
+4. 设备侧在配置激活时校验所有 `target_signal_id` 存在于目录，避免带病发包。
+5. 未知 ID 比例按 `device_id + signal_id + catalog_version` 聚合并告警。
+
+验收：构造含 999 的批次，异常流有记录、其余样本入库、批次仍为 `STORED`。
 
 **参考**：[OASIS MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) ｜ [Protocol Buffers proto3](https://protobuf.dev/programming-guides/proto3/)
