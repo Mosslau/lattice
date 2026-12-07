@@ -80,7 +80,7 @@ downloaded ─▶ verified ─▶ activated ─▶ rolling_back ─▶ rolled_ba
 | 输入 | `ModelRef`、`EvalReport`、`ModelPackage` | 从[算法中台](../vehicle-algorithm-platform/README.md)读取，校验评估、签名、发布审批与车型硬件约束 |
 | 输出 | `DeployRef` | 面向[车端运行平台](../vehicle-runtime-platform/README.md)记录设备任务、批次、目标包和回滚包；算法中台可查看投放状态 |
 | 输入 | OTA 状态回报、`TelemetryRef` | 验证设备身份与消息归属，更新车辆版本账本 |
-| 输入 | 车辆数据面 `UplinkBatch` | 接入、校验与解析规则见 [telemetry-v1.md](telemetry-v1.md)；异常记录关联原包 |
+| 输入 | 车辆数据面 `UplinkBatch` | 接入、校验与解析规则见 [telemetry_v1.md](telemetry_v1.md)；异常记录关联原包 |
 | 输出 | 回流事件 | 转给[数据中台](../vehicle-data-platform/README.md)持久化；向算法中台提供监控所需的版本与运行反馈 |
 | 不生产 | `DatasetRef`、`ModelRef` | 数据与模型都在其他单元生产 |
 

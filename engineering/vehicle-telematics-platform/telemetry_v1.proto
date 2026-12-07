@@ -5,7 +5,7 @@ package lattice.telemetry.v1;
 // 车端遥测协议 v1（Lattice 车辆数据面）。
 // 主版本由 MQTT Topic 的 v1 决定，次版本见 UplinkBatch.schema_minor。
 // 只允许新增字段号；删除写 reserved；单位、类型或语义变化另开字段或新主版本。
-// 完整约定见 telemetry-v1.md。
+// 完整约定见 telemetry_v1.md。
 
 // ---------------------------------------------------------------- 传输封装
 

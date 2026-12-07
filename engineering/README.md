@@ -39,11 +39,11 @@
 
 字段、证书与版本规则见[公共规范](common/README.md)。人通过门户会话和各平台角色访问；设备使用独立证书。
 
-`TelemetryRef` 指端侧运行指标与推理结果；车辆业务信号（车速、工况、定位、报警、充电、行程）走 `UplinkBatch`，见[遥测协议与链路设计](vehicle-telematics-platform/telemetry-v1.md)。
+`TelemetryRef` 指端侧运行指标与推理结果；车辆业务信号（车速、工况、定位、报警、充电、行程）走 `UplinkBatch`，见[遥测协议与链路设计](vehicle-telematics-platform/telemetry_v1.md)。
 
 ## 协议与规范
 
-- [车端遥测协议与数据链路设计 v1](vehicle-telematics-platform/telemetry-v1.md)：数据面 Topic、字段、校验、去重重传、配置发布、分层与验收
+- [车端遥测协议与数据链路设计 v1](vehicle-telematics-platform/telemetry_v1.md)：数据面 Topic、字段、校验、去重重传、配置发布、分层与验收
 - [Protobuf 定义](vehicle-telematics-platform/telemetry_v1.proto)：`lattice.telemetry.v1` 报文集
 
 ## 阶段与验收
