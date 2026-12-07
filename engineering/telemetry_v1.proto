@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package lattice.telemetry.v1;
+
+// MQTT topic identifies the tenant, device and protocol major version.
+message UplinkBatch {
+  uint32 schema_minor = 1;
+  string batch_id = 2;
+  optional uint64 base_time_ms = 3;
+  string decode_profile_id = 4;
+  uint32 signal_catalog_version = 5;
+  repeated Record records = 6;
+  string policy_id = 7;
+  ClockQuality clock_quality = 8;
+}
+
+enum ClockQuality {
+  CLOCK_QUALITY_UNSPECIFIED = 0;
+  CLOCK_QUALITY_SYNCED = 1;
+  CLOCK_QUALITY_ESTIMATED = 2;
+  CLOCK_QUALITY_UNSYNCED = 3;
+}
+
+message Record {
+  uint32 record_seq = 1;
+  uint32 offset_ms = 2;  // Relative to the batch origin.
+  optional string trip_id = 3;
+
+  oneof body {
+    VehicleSnapshot vehicle_snapshot = 10;
+    DrivingBatch driving_batch = 11;
+    VehicleEvent vehicle_event = 12;
+    PositionFix position_fix = 13;
+    AlarmTransition alarm = 14;
+    DtcStatus dtc = 15;
+    ChargeRecord charge = 16;
+  }
+}
+
+message VehicleSnapshot {
+  optional float speed_kmh = 1;
+  optional bool ready = 2;
+  optional uint32 soc_tenths_pct = 3;  // 0..1000 represents 0..100.0%.
+  optional double odometer_km = 4;
+}
+
+message DrivingBatch {
+  repeated SignalSample samples = 1;
+}
+
+message SignalSample {
+  uint32 signal_id = 1;
+  uint32 offset_ms = 2;  // Relative to Record.offset_ms.
+  SampleQuality quality = 3;
+
+  oneof value {
+    double float_value = 4;
+    sint64 int_value = 5;
+    bool bool_value = 6;
+  }
+}
+
+enum SampleQuality {
+  SAMPLE_QUALITY_UNSPECIFIED = 0;
+  SAMPLE_QUALITY_VALID = 1;
+  SAMPLE_QUALITY_INVALID = 2;
+  SAMPLE_QUALITY_STALE = 3;
+}
+
+message VehicleEvent {
+  VehicleEventType type = 1;
+}
+
+enum VehicleEventType {
+  VEHICLE_EVENT_TYPE_UNSPECIFIED = 0;
+  VEHICLE_EVENT_TYPE_TRIP_STARTED = 1;
+  VEHICLE_EVENT_TYPE_TRIP_ENDED = 2;
+}
+
+message PositionFix {
+  FixStatus status = 1;
+  optional sint32 latitude_e7 = 2;   // WGS 84 degrees multiplied by 1e7.
+  optional sint32 longitude_e7 = 3;  // WGS 84 degrees multiplied by 1e7.
+  optional uint32 horizontal_accuracy_cm = 4;
+}
+
+enum FixStatus {
+  FIX_STATUS_UNSPECIFIED = 0;
+  FIX_STATUS_VALID = 1;
+  FIX_STATUS_NO_FIX = 2;
+}
+
+message AlarmTransition {
+  string alarm_id = 1;   // Same ID for raised and cleared transitions.
+  string alarm_code = 2;
+  string source = 3;
+  AlarmState state = 4;
+  optional string capture_id = 5;  // Reference to an independently collected trace.
+}
+
+enum AlarmState {
+  ALARM_STATE_UNSPECIFIED = 0;
+  ALARM_STATE_RAISED = 1;
+  ALARM_STATE_CLEARED = 2;
+}
+
+message DtcStatus {
+  string ecu_id = 1;
+  string code_system = 2;
+  string dtc_code = 3;
+  optional uint32 status_bits = 4;
+  optional string related_alarm_id = 5;
+}
+
+message ChargeRecord {
+  string charge_session_id = 1;
+
+  oneof stage {
+    ChargeStarted started = 10;
+    ChargeSample sample = 11;
+    ChargeEnded ended = 12;
+  }
+}
+
+message ChargeStarted {
+  optional string mode = 1;
+  optional uint32 soc_tenths_pct = 2;
+}
+
+message ChargeSample {
+  optional uint32 soc_tenths_pct = 1;
+  optional float pack_voltage_v = 2;
+  optional float pack_current_a = 3;  // Positive = discharge, negative = charge.
+}
+
+message ChargeEnded {
+  optional uint32 soc_tenths_pct = 1;
+  optional uint64 battery_energy_added_wh = 2;
+  optional string end_reason = 3;
+}
+
+message IngestAck {
+  string batch_id = 1;
+  IngestStatus status = 2;
+}
+
+enum IngestStatus {
+  INGEST_STATUS_UNSPECIFIED = 0;
+  INGEST_STATUS_STORED = 1;
+  INGEST_STATUS_REJECTED = 2;
+  INGEST_STATUS_ID_CONFLICT = 3;
+}

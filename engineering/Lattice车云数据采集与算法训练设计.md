@@ -117,5 +117,5 @@ flowchart TD
 
 ### 配套协议
 
-- [Lattice 车端遥测协议 v1（含逐帧上报、断网补传与验收规则）](https://chatgpt.com/library?file_id=libfile_3dd321af6da0819198854ba4cf28a17e&account_id=personal)
-- [Protobuf 消息定义 telemetry_v1.proto](https://chatgpt.com/library?file_id=libfile_6ec9b24a615081919b24326582b077a1&account_id=personal)
+- [Lattice 车端遥测协议 v1（含逐帧上报、断网补传与验收规则）](./lattice-telemetry-mqtt-v1.md)
+- [Protobuf 消息定义 telemetry_v1.proto](./telemetry_v1.proto)
