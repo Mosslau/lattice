@@ -1,7 +1,7 @@
 {
   "name": "auto-electronics",
   "version": "1.0.0",
-  "description": "Automotive electronics expert team covering smart EV E/E architecture, vehicle connectivity and vehicle-cloud collaboration.",
+  "description": "Automotive electronics expert team covering smart EV E/E architecture, vehicle connectivity, vehicle embedded software, vehicle-cloud data collaboration and in-vehicle AI algorithms.",
   "author": {
     "name": "WorkBuddy Expert Builder",
     "email": "noreply@workbuddy.cn"
@@ -10,6 +10,7 @@
     "./agents/auto-electronics-team-lead.md",
     "./agents/ev-ee-architect.md",
     "./agents/v2x-connectivity.md",
+    "./agents/vehicle-embedded-software.md",
     "./agents/vehicle-cloud-platform.md",
     "./agents/vehicle-ai-algorithm.md"
   ],
@@ -18,7 +19,7 @@
   "agentName": "auto-electronics-team-lead",
   "teamInfo": {
     "leadAgent": "auto-electronics-team-lead",
-    "memberAgents": ["ev-ee-architect", "v2x-connectivity", "vehicle-cloud-platform", "vehicle-ai-algorithm"]
+    "memberAgents": ["ev-ee-architect", "v2x-connectivity", "vehicle-embedded-software", "vehicle-cloud-platform", "vehicle-ai-algorithm"]
   },
 
   "displayName": {
@@ -30,8 +31,8 @@
     "zh": "汽车电子技术专家团"
   },
   "displayDescription": {
-    "en": "Covers smart EV E/E architecture, vehicle connectivity, vehicle-cloud collaboration and in-vehicle AI algorithms, delivering design and implementation plans for whole-vehicle electronics.",
-    "zh": "覆盖智能电动车电子电气架构、车联网、车云协同与车载 AI 算法，为整车电子系统提供设计与落地方案。"
+    "en": "Covers whole-vehicle E/E architecture, vehicle connectivity, embedded software, vehicle-cloud data and in-vehicle AI, delivering electronics design and implementation plans.",
+    "zh": "覆盖整车 E/E 架构、车联网、车端嵌入式软件、车云数据与车载 AI，提供电子系统设计与落地方案。"
   },
   "avatar": "avatars/team.jpg",
   "categoryId": "02-Engineering",
@@ -82,16 +83,23 @@
       "role": "member"
     },
     {
+      "id": "vehicle-embedded-software",
+      "displayName": { "en": "Cheng Ye", "zh": "程野" },
+      "profession": { "en": "Vehicle Embedded Software Expert", "zh": "车辆嵌入式软件专家" },
+      "avatar": "avatars/vehicle-embedded-software.png",
+      "role": "member"
+    },
+    {
       "id": "vehicle-cloud-platform",
       "displayName": { "en": "Su Ming", "zh": "苏铭" },
-      "profession": { "en": "Vehicle-Cloud Platform Expert", "zh": "车云协同平台专家" },
+      "profession": { "en": "Vehicle-Cloud & Data Platform Expert", "zh": "车云与数据平台专家" },
       "avatar": "avatars/vehicle-cloud-platform.png",
       "role": "member"
     },
     {
       "id": "vehicle-ai-algorithm",
       "displayName": { "en": "Qin Lang", "zh": "秦朗" },
-      "profession": { "en": "Vehicle AI Algorithm Engineer", "zh": "车辆领域算法技术工程师" },
+      "profession": { "en": "Vehicle Algorithm & AI Application Expert", "zh": "车辆算法与 AI 应用专家" },
       "avatar": "avatars/vehicle-ai-algorithm.png",
       "role": "member"
     }
