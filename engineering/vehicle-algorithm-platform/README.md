@@ -20,14 +20,14 @@
 
 | 季度 · 项目 | 路线原句（节选） | 本平台接哪一段 |
 |---|---|---|
-| Q2 · B | 回归/分类/聚类/异常检测；「模型开发、评估、调优」 | M0、M1、M2 |
-| Q3 · C | 「Baseline 模型、LightGBM、XGBoost、模型评价、预测 API」 | M1、M2、M4 |
-| Q4 · D | 「ML Pipeline、模型版本管理、实验管理、模型训练流程、模型评估流程、Model Serving、Docker、FastAPI、模型监控、数据漂移」 | M0–M4 |
-| Q5 · E | 「训练模型、模型评价、模型保存、推理服务」 | M1、M2、M4 |
+| Q2 · B | 回归/分类/聚类/异常检测；「模型开发、评估、调优」 | M0、M1 |
+| Q3 · C | 「Baseline 模型、LightGBM、XGBoost、模型评价、预测 API」 | M2、M4 |
+| Q4 · D | 「ML Pipeline、模型版本管理、实验管理、模型训练流程、模型评估流程、Model Serving、Docker、FastAPI、模型监控、数据漂移」 | M3、M4 |
+| Q5 · E | 「训练模型、模型评价、模型保存、推理服务」 | M1 |
 | Q6 · F | 多变量时序异常；Recall / F1 / PR-AUC / 检测延迟 | M1、M2 |
 | Q7 · G | 电池健康与异常模型；公开数据集训练与验证 | M1、M2、M3 |
-| Q8 · H | 「Fine-tuning、MLOps、Evaluation」（模型侧） | M1、M2、M3 |
-| Q10 · J | 模型评估、ONNX 导出、INT8 量化与硬件验证 | M2、M3、E0（复用车端 E2 指标） |
+| Q8 · H | 「Fine-tuning、MLOps、Evaluation」（模型侧） | M3、M4 |
+| Q10 · J | 模型评估、ONNX 导出、INT8 量化与硬件验证 | M2、M4、E0；E2 指标由车端运行平台提供 |
 
 > 「Fine-tuning」在 ph01 里是 Vehicle AI Platform 的一部分；本平台只接**模型侧**（训练/微调/评估/仓库），知识与 Agent 在应用平台。LLM 微调是 M1 的一个任务类型，不是默认路径。
 

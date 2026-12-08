@@ -6,7 +6,7 @@
 
 | 目录 | 职责 | 项目与阶段 |
 |---|---|---|
-| [统一门户](unified-portal/README.md) | 统一登录、会话、微前端导航和控制台入口 | P0–P3 |
+| [统一门户](unified-portal/README.md) | 统一登录、会话、微前端导航和控制台入口 | Q8、Q9、Q11 · P0–P3 |
 | [车端运行平台](vehicle-runtime-platform/README.md) | 采集与推理、端侧指标、OTA 验签和激活、本地回退 | Q9–Q12 · I、J、K、L · E1–E3 |
 | [车联网中台（TSP）](vehicle-telematics-platform/README.md) | 车云连接、车辆和设备管理、指令与诊断、OTA 编排、版本账本和数据转发 | Q11–Q12 · K、L · S0–S1 |
 | [数据中台](vehicle-data-platform/README.md) | 数据接入、消息总线与实时计算、质量与治理、样本标签、特征集、数据集与版本 | Q1、Q3、Q4、Q12 · A、C、D、L · V0–V3 |

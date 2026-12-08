@@ -21,7 +21,7 @@
 | 季度 · 项目 | 路线原句（节选） | 本平台接哪一段 |
 |---|---|---|
 | Q8 · H | 「LLM、RAG、Agent、Embedding、多模态」；「车辆数据查询、车辆指标分析、异常检测模型调用、能耗模型调用、电池分析模型调用、DTC 知识检索、维修知识检索、车辆诊断报告、Agent 工具调用、权限控制、结果审计」 | A0–A3 全部 |
-| Q12 · L | 「AI Agent、车辆诊断 AI」 | A3 |
+| Q12 · L | 「AI Agent、车辆诊断 AI」 | A3（收口） |
 
 > Q8 学习表里的 `Fine-tuning / MLOps / Evaluation` 拆开：模型侧进[算法中台](../vehicle-algorithm-platform/README.md)的 M1–M3；本平台只用 `model:predict` 与评估结果。
 
