@@ -6,13 +6,13 @@
 
 | 目录 | 职责 | 项目与阶段 |
 |---|---|---|
-| [统一门户](unified-portal/README.md) | 统一登录、会话、微前端导航和控制台入口 | Q8、Q9、Q11 · P0–P3 |
+| [统一门户](unified-portal/README.md) | 统一登录、会话、微前端导航和控制台入口 | Q8、Q9、Q11 · H、I、K · P0–P3 |
 | [车端运行平台](vehicle-runtime-platform/README.md) | 采集与推理、端侧指标、OTA 验签和激活、本地回退 | Q9–Q12 · I、J、K、L · E1–E3 |
 | [车联网中台（TSP）](vehicle-telematics-platform/README.md) | 车云连接、车辆和设备管理、指令与诊断、OTA 编排、版本账本和数据转发 | Q11–Q12 · K、L · S0–S1 |
 | [数据中台](vehicle-data-platform/README.md) | 数据接入、消息总线与实时计算、质量与治理、样本标签、特征集、数据集与版本 | Q1、Q3、Q4、Q12 · A、C、D、L · V0–V3 |
 | [算法中台](vehicle-algorithm-platform/README.md) | 训练和评估、模型仓库、转换量化、目标硬件验证、制包签名、发布审批和模型监控 | Q2–Q10 · B–H、J · M0–M4、E0 |
 | [AI 应用平台](ai-application-platform/README.md) | 消费数据和模型结果，提供预测、告警、问诊与 Agent | Q8、Q12 · H、L · A0–A3 |
-| [公共规范](common/README.md) | 环境与起停（C0a 基础 / C0b 全栈）、契约（C1）、可观测与 CI（C2）、身份基础设施（C3） | C0a/C0b、C1–C3 |
+| [公共规范](common/README.md) | 环境与起停（C0a 基础 / C0b 全栈）、契约（C1）、可观测与 CI（C2）、身份基础设施（C3） | Q1–Q12 · C0a/C0b、C1–C3 |
 
 ## 车云链路
 
