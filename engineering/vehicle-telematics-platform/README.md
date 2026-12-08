@@ -16,7 +16,7 @@
 | 版本账本：目标版本 / 激活结果 / 实际运行版本 / 回滚目标 | 身份模型与 IdP 配置（公共规范 C3） |
 | 遥测、异常与日志的转发与投递 | 业务工单与派单（外部系统） |
 
-ph01 优先用模型 OTA 验收车云闭环，固件 OTA 复用设备与任务基础能力。数据中台负责数据存储、信号标准化与治理；算法中台负责模型评估、制包、签名和发布审批；车端执行本机安装、激活、回退与回报。
+ph01 优先用模型 OTA 验收车云闭环，固件 OTA 复用设备与任务基础能力。信号解码在车端完成，TSP 负责接入、解析与转发；数据中台负责存储、对齐与治理；算法中台负责模型评估、制包、签名和发布审批；车端执行本机安装、激活、回退与回报。
 
 **计划状态与车端报告状态分开记录**：车端离线或尚未报告时，账本保留最后确认的运行版本并标明上次报告时间；收到有效激活回报后，才将任务记为已激活。
 
@@ -80,7 +80,7 @@ downloaded ─▶ verified ─▶ activated ─▶ rolling_back ─▶ rolled_ba
 | 输入 | `ModelRef`、`EvalReport`、`ModelPackage` | 从[算法中台](../vehicle-algorithm-platform/README.md)读取，校验评估、签名、发布审批与车型硬件约束 |
 | 输出 | `DeployRef` | 面向[车端运行平台](../vehicle-runtime-platform/README.md)记录设备任务、批次、目标包和回滚包；算法中台可查看投放状态 |
 | 输入 | OTA 状态回报、`TelemetryRef` | 验证设备身份与消息归属，更新车辆版本账本 |
-| 输入 | 车辆数据面 `UplinkBatch` | 接入、校验与解析规则见 [telemetry_v1.md](telemetry_v1.md)；异常记录关联原包 |
+| 输入 | 车辆数据面 `UplinkBatch` | 接入、校验与解析规则见 [q11-q12/telemetry_v1.md](q11-q12/telemetry_v1.md)；异常记录关联原包 |
 | 输出 | 回流事件 | 转给[数据中台](../vehicle-data-platform/README.md)持久化；向算法中台提供监控所需的版本与运行反馈 |
 | 不生产 | `DatasetRef`、`ModelRef` | 数据与模型都在其他单元生产 |
 
@@ -134,4 +134,5 @@ downloaded ─▶ verified ─▶ activated ─▶ rolling_back ─▶ rolled_ba
 |---|---|
 | 段 | ⬜ 0/2 |
 | 代码 | 无 |
-| 下一步 | S0：冻结 `DeployRef` / `TelemetryRef`，跑通注册设备上报与账本查询 |
+| 遥测设计 | 已冻结：[q11-q12/telemetry_v1.md](q11-q12/telemetry_v1.md)，实施排期 Q11–Q12 |
+| 下一步 | Q11：S0——冻结 `DeployRef` / `TelemetryRef`，跑通注册设备上报与账本查询 |

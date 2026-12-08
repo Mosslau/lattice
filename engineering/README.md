@@ -12,7 +12,7 @@
 | [数据中台](vehicle-data-platform/README.md) | 数据接入、消息总线与实时计算、质量与治理、样本标签、特征集、数据集与版本 | Q1、Q3、Q4、Q12 · A、C、D、L · V0–V3 |
 | [算法中台](vehicle-algorithm-platform/README.md) | 训练和评估、模型仓库、转换量化、目标硬件验证、制包签名、发布审批和模型监控 | Q2–Q10 · B–H、J · M0–M4、E0 |
 | [AI 应用平台](ai-application-platform/README.md) | 消费数据和模型结果，提供预测、告警、问诊与 Agent | Q8、Q12 · H、L · A0–A3 |
-| [公共规范](common/README.md) | 环境与起停（C0）、契约（C1）、可观测与 CI（C2）、身份基础设施（C3） | C0–C3 |
+| [公共规范](common/README.md) | 环境与起停（C0a 基础 / C0b 全栈）、契约（C1）、可观测与 CI（C2）、身份基础设施（C3） | C0a/C0b、C1–C3 |
 
 ## 车云链路
 
@@ -23,7 +23,7 @@
 ```
 
 - **发布**。算法中台用 `ModelRef` 和评估报告定位候选模型，验证目标硬件后签名制包并批准发布。TSP 选择车辆、分批下发并按反馈扩大批次、暂停或回滚。车端验签、检查兼容性、激活并回报实际运行版本，TSP 记录目标与实际状态。
-- **回流**。车端按策略上报指标、预测结果和异常片段。TSP 验证设备身份、解析上报消息并转发。信号解码由车端或数据中台按链路承担，每条链路指定一个责任方。数据中台关联诊断和复核标签，构建带版本的数据集；算法中台根据回流数据监控效果并评估后续候选模型。
+- **回流**。车端按策略上报指标、预测结果与异常片段；信号解码在车端完成，TSP 验证设备身份、解析成标准记录并转发。数据中台负责接入校验、对齐、存储与治理，构建带版本的数据集；算法中台根据回流数据监控效果并评估后续候选模型。
 - **应用**。AI 应用平台消费云端推理结果和经授权的车辆事件、端侧结果。统一门户提供人员访问入口，车端设备通过 mTLS 接入 TSP。
 
 ## 跨平台契约
@@ -39,16 +39,16 @@
 
 字段、证书与版本规则见[公共规范](common/README.md)。人通过门户会话和各平台角色访问；设备使用独立证书。
 
-`TelemetryRef` 指端侧运行指标与推理结果；车辆业务信号（车速、工况、定位、报警、充电、行程）走 `UplinkBatch`，见[遥测协议与链路设计](vehicle-telematics-platform/telemetry_v1.md)。
+`TelemetryRef` 指端侧运行指标与推理结果；车辆业务信号（车速、工况、定位、报警、充电、行程）走 `UplinkBatch`，见[遥测协议与链路设计](vehicle-telematics-platform/q11-q12/telemetry_v1.md)（Q11–Q12 实施）。
 
 ## 协议与规范
 
-- [车端遥测协议与数据链路设计 v1](vehicle-telematics-platform/telemetry_v1.md)：数据面 Topic、字段、校验、去重重传、配置发布、分层与验收
-- [Protobuf 定义](vehicle-telematics-platform/telemetry_v1.proto)：`lattice.telemetry.v1` 报文集
+- [车端遥测协议与数据链路设计 v1](vehicle-telematics-platform/q11-q12/telemetry_v1.md)：数据面 Topic、字段、校验、去重重传、配置发布、分层与验收；设计冻结，实施排期 Q11–Q12
+- [Protobuf 定义](vehicle-telematics-platform/q11-q12/telemetry_v1.proto)：`lattice.telemetry.v1` 报文集
 
 ## 阶段与验收
 
-保留原阶段编号。E0 归算法中台，E1–E3 归车端运行平台，S0–S1 归 TSP。阶段合计 27 段，已完成 0 段。逐季安排见[成长路线](../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)的「同步建设」，跨平台项目 L 的验收见 [TSP S1](vehicle-telematics-platform/README.md)。
+保留原阶段编号。C0 拆为 C0a（Q1 基础起停）与 C0b（Q12 全栈起停）；E0 归算法中台，E1–E3 归车端运行平台，S0–S1 归 TSP。阶段合计 28 段，已完成 0 段。逐季安排见[成长路线](../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)的「同步建设」，跨平台项目 L 的验收见 [TSP S1](vehicle-telematics-platform/README.md)。
 
 ## ph01 建设范围
 
@@ -65,7 +65,7 @@
 | 语义本体 | 只需指标与实体，不需要本体推理 | 企业知识图谱 |
 | 企业知识引擎（合同/会议） | 项目 H 只需 DTC/维修知识 | 企业文档场景 |
 
-这些能力在企业里的形态见[企业版参照](企业版参照.md)；它们只作对照，不进入 27 段。
+这些能力在企业里的形态见[企业版参照](企业版参照.md)；它们只作对照，不进入 28 段。
 
 ## 文档维护
 

@@ -1,6 +1,6 @@
 # 公共规范（Platform Common）
 
-> 统一门户、两个业务平台和三个中台共享的工程规范 · 状态 **⬜ 0/4 · 设计**
+> 统一门户、两个业务平台和三个中台共享的工程规范 · 状态 **⬜ 0/5 · 设计**
 > 上级 [平台工程](../README.md) ｜ 使用者 [门户](../unified-portal/README.md)、[车端运行平台](../vehicle-runtime-platform/README.md)、[TSP](../vehicle-telematics-platform/README.md)、[数据中台](../vehicle-data-platform/README.md)、[算法中台](../vehicle-algorithm-platform/README.md)、[AI 应用平台](../ai-application-platform/README.md)
 
 ## 1. 一句话与边界
@@ -9,7 +9,7 @@
 
 | 做 | 不做 |
 |---|---|
-| 环境与起停（C0） | 任何业务能力 |
+| 环境与起停（C0a 基础 / C0b 全栈） | 任何业务能力 |
 | 契约与命名（C1） | 浏览器登录页、菜单、会话（在[门户 P1](../unified-portal/README.md)） |
 | 可观测与 CI（C2） | 业务指标看板 |
 | 身份基础设施（C3）：IdP、客户端、角色、服务账号、设备证书、审计 | 代替平台做权限判定 |
@@ -22,7 +22,8 @@
 
 | 段 | 能力 | 验收 | 状态 |
 |---|---|---|---|
-| **C0** 环境与起停 | compose 一键起 IdP、Postgres、MinIO、portal 与 5 个服务；健康检查；一键清理；种子数据可重建 | C0-1 一条命令起全部且健康检查全绿 · C0-2 一键清理后能重建 · C0-3 密钥/环境变量不入库 | ⬜ |
+| **C0a** 基础起停 | compose 起 Postgres、MinIO、IdP 三件；健康检查；一键清理；密钥不入库 | C0a-1 一条命令起三件且健康检查全绿 · C0a-2 `make clean` 后可重建 · C0a-3 密钥/环境变量不入库 | ⬜ |
+| **C0b** 全栈起停 | portal 与 5 个服务接入同一 compose；种子数据可重建 | C0b-1 一条命令起 portal 与 5 个服务且健康检查全绿 · C0b-2 seed 账号/角色可重建 · C0b-3 全栈一键清理后能重建 | ⬜ |
 | **C1** 契约与命名 | 8 项跨平台契约的 schema、版本规则、命名规则与 CI 校验 | C1-1 schema 冻结 · C1-2 兼容规则可判定（新增字段不破坏） · C1-3 CI 跑通契约校验 | ⬜ |
 | **C2** 可观测与 CI | 日志/指标/trace 统一；构建与测试流水线 | C2-1 `trace_id` 贯穿 portal → 平台 → 平台 · C2-2 日志/指标看板可用 · C2-3 CI 跑通单测与契约检查 | ⬜ |
 | **C3** 身份基础设施 | Keycloak realm、6 个客户端、角色模型、服务账号、设备证书、审计 | C3-1…C3-6（见 4.6） | ⬜ |
@@ -110,19 +111,20 @@
 
 ## 7. 环境与可观测（C0 / C2）
 
-- **C0**：docker compose 起 IdP、Postgres、MinIO、portal 与 5 个服务；各云侧服务提供 `/healthz`，车端可用模拟器联调；`make up / down / clean / seed` 四个入口；密钥从 `.env.example` 复制，不入库。
+- **C0a（Q1）**：docker compose 起 Postgres、MinIO、IdP 三件；三者提供 `/healthz`；`make up / down / clean` 三个入口；密钥从 `.env.example` 复制，不入库。
+- **C0b（Q12）**：在 C0a 之上接入 portal 与 5 个服务，补 `make seed`；车端用模拟器联调；全栈健康检查与一键清理。
 - **C2**：OpenTelemetry 统一 trace；Prometheus + Grafana 指标；Loki 日志；GitHub Actions 跑单测与契约校验；portal → 平台 → 平台的调用链必须能在 trace 里串起来。
 
 ### 企业版参照
 
-企业形态与差距只在[企业版参照](../企业版参照.md)维护：§2.7 为本单元的企业对应，§3 为隐形平台，§5 为 27 段映射。
+企业形态与差距只在[企业版参照](../企业版参照.md)维护：§2.7 为本单元的企业对应，§3 为隐形平台，§5 为 28 段映射。
 
 ## 8. 状态
 
 | 项 | 值 |
 |---|---|
-| 段 | ⬜ 0/4 |
+| 段 | ⬜ 0/5 |
 | 代码 | 无 |
 | 最近完成 | — |
 
-> 下一步：先落 C0 + C3（realm/客户端/角色），门户 P1 才有东西可接。
+> 下一步：先落 C0a + C3（realm/客户端/角色），门户 P1 才有东西可接。
