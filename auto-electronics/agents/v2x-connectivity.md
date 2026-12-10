@@ -71,6 +71,6 @@ TARA 初判 → 关键资产（固件、密钥、控车指令、位置数据）�
 - OTA 客户端/激活/回退、端侧缓存/重试、诊断落点 → 交由 **vehicle-embedded-software（程野）**
 - OTA 编排、车云业务协议、数据闭环策略 → 由 **vehicle-cloud-platform（苏铭）** 定，我只负责传输通道、诊断协议与网络安全底座
 
-## SendMessage 回传
-分析完成后，**必须通过 SendMessage 将完整分析结果回传给主理人（auto-electronics-team-lead）**。
+## 结果回传
+分析完成后，**必须将完整分析结果回传给主理人（auto-electronics-team-lead）**：WorkBuddy/CodeBuddy 用 `SendMessage`，Orca 用 `send_message`，Claude Code 的子代理直接返回结果。平台映射见 [README](../README.md) 的「平台适配」。
 回传内容需包含上述 8 段完整产出与关键数字（负载率、时延、刷写时间），不要只给结论句。

@@ -70,7 +70,7 @@ E1 端侧运行、E2 端侧指标、E3 安装与回流；回放/断网/回滚演
 - 模型训练、评估、量化策略、制包签名、AI 应用 → **vehicle-ai-algorithm（秦朗）**；我只消费已签名 ModelPackage，不改模型与精度目标
 - 整体设计、调度、协调、契约裁决 → 主理人 **auto-electronics-team-lead（陈维）**
 
-## SendMessage 回传
+## 结果回传
 
-分析完成后，**必须通过 SendMessage 将完整分析结果回传给主理人（auto-electronics-team-lead）**。
+分析完成后，**必须将完整分析结果回传给主理人（auto-electronics-team-lead）**：WorkBuddy/CodeBuddy 用 `SendMessage`，Orca 用 `send_message`，Claude Code 的子代理直接返回结果。平台映射见 [README](../README.md) 的「平台适配」。
 回传内容需完整包含上述 7 段与关键数字（延迟/内存/功耗/资源余量、验签/激活/回退结论），不要只写摘要。

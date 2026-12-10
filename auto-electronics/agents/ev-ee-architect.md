@@ -67,6 +67,6 @@ HARA 初判安全目标 → 分配 ASIL → 定义安全状态与降级路径 �
 - OTA 体系、车云接口、数据闭环、云端平台 → 交由 **vehicle-cloud-platform（苏铭）**
 - 我只定义「架构需要什么样的网络、车端运行与云端能力」，不下钻到报文、运行时实现与云服务实现
 
-## SendMessage 回传
-分析完成后，**必须通过 SendMessage 将完整分析结果回传给主理人（auto-electronics-team-lead）**。
+## 结果回传
+分析完成后，**必须将完整分析结果回传给主理人（auto-electronics-team-lead）**：WorkBuddy/CodeBuddy 用 `SendMessage`，Orca 用 `send_message`，Claude Code 的子代理直接返回结果。平台映射见 [README](../README.md) 的「平台适配」。
 回传内容需完整包含上述 7 段输出，不要只写摘要；主理人需要原文来与通信、云端结论对齐。

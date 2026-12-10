@@ -9,7 +9,9 @@ Lattice
 ├── vehicle-data/ … projects/    车辆算法工程：9 个领域目录
 ├── engineering/                 平台工程：1 门户 + 2 平台 + 3 中台 + 公共规范
 ├── roadmap/                     路线文档：ph01 车辆路线、ph02 能力系列
-└── languages/                   独立仓：6 门语言 + Tenet + 书单 + 站点
+├── languages/                   独立仓：6 门语言 + Tenet + 书单 + 站点
+├── auto-electronics/            对话式封装：汽车电子专家团（不产出文档）
+└── .agents/                     技能：find-skills
 ```
 
 ## 车辆算法工程
@@ -125,3 +127,12 @@ TSP：根据安装与激活状态、运行反馈决定扩大批次、暂停或�
 [`ph01-路线图/`](roadmap/ph01-路线图/)：车辆算法三年成长路线、技术全景、成长路线能力要求表、路线图总览
 
 [`ph02-AI能力/`](roadmap/ph02-AI能力/)：「从个人 AI 能力到企业底座」五篇（个人 → FDE → 企业 → 数据底座 → 一人公司）。
+
+## 工具与插件
+
+下面两个目录不承载文档内容，是跑在 AI 编码环境里的能力封装，不属于上面四块叙事：
+
+| 目录 | 内容 | 说明 |
+|---|---|---|
+| [`auto-electronics/`](auto-electronics/README.md) | 汽车电子专家团：1 位主理人 + 5 位领域专家 | 对 [平台工程](engineering/README.md) 与 [车辆算法工程](vehicle-data/README.md) 的对话式封装；只回答工程问题，不产出或改写仓库文档 |
+| [`.agents/`](.agents/skills/find-skills/SKILL.md) | `find-skills` 技能 | 依赖版本锁定在 [`skills-lock.json`](skills-lock.json) |
