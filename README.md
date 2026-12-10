@@ -134,17 +134,17 @@ TSP：根据安装与激活状态、运行反馈决定扩大批次、暂停或�
 
 | 目录 | 内容 | 说明 |
 |---|---|---|
-| [`auto-electronics/`](auto-electronics/README.md) | 汽车电子专家团：1 位主理人 + 5 位领域专家 | 对 [平台工程](engineering/README.md) 与 [车辆算法工程](vehicle-data/README.md) 的对话式封装；只回答工程问题，不产出或改写仓库文档 |
+| [`auto-electronics/`](auto-electronics/AGENTS.md) | 汽车电子专家团：1 位主理人 + 5 位领域专家 | 纯文件团队（`AGENTS.md` + `agents/*.md`），DSH / Claude Code / WorkBuddy 等直接读取；只回答工程问题，不产出或改写仓库文档 |
 | [`.agents/`](.agents/skills/find-skills/SKILL.md) | `find-skills` 技能 | 依赖版本锁定在 [`skills-lock.json`](skills-lock.json) |
 
-这两个目录属于**两套互不兼容的 agent 约定**，清单格式、触发方式与安装路径都不同，不要合并，也不要互相引用：
+这两个目录是两类不同用途的能力封装：`auto-electronics/` 是 agent 团队（`AGENTS.md` 编排），`.agents/` 是技能包（`SKILL.md`）。不要合并，也不要互相引用：
 
 | 维度 | `auto-electronics/` | `.agents/` |
 |---|---|---|
-| 约定 | WorkBuddy / CodeBuddy 专家插件 | Agent Skills（`SKILL.md`） |
-| 清单 | `plugin.json` + `settings.json` | `SKILL.md` frontmatter |
-| 版本 | 清单内手写 `version` | `skills-lock.json` 锁 commit + hash |
-| 触发 | 用户选专家团，主理人按 SOP 调度 | 客户端按 `description` 自动匹配 |
-| 安装位置 | `~/.workbuddy/.../my-experts/plugins/` | 仓内 `.agents/skills/` |
+| 约定 | `AGENTS.md` + `agents/*.md`（纯文件团队） | Agent Skills（`SKILL.md`） |
+| 入口 | `AGENTS.md` | `SKILL.md` frontmatter |
+| 版本 | 跟仓库走 | `skills-lock.json` 锁 commit + hash |
+| 触发 | agent 读 `AGENTS.md`，按 SOP 调度；无子代理时顺序扮演 | 客户端按 `description` 自动匹配 |
+| 位置 | 仓内直接使用 | 仓内 `.agents/skills/` |
 
 新增能力时先判断归属：专家团放 `auto-electronics/`，通用技能放 `.agents/skills/`。
