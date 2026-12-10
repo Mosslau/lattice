@@ -1,6 +1,6 @@
 # evaluation —— 评估
 
-> 所属：[vehicle-ai](../README.md) ｜ 路线：[第 6、8 季度：车辆时序 AI 与车辆 AI 应用](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
+> 所属：[vehicle-ai](../README.md) ｜ 路线：[第 6、8 季度：离线/在线评估（贯穿项目 F、H）](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
 
 ## 学什么
 

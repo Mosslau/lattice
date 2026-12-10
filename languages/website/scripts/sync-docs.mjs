@@ -19,8 +19,8 @@ const DOCS_DIR = path.join(SITE_DIR, 'docs')
 const CONTENT_DIR = path.join(SITE_DIR, 'content')
 const DATA_FILE = path.join(SITE_DIR, '.vitepress', 'data', 'curriculum.json')
 
-/** 三个内容族，顺序即首页与导航的呈现顺序 */
-const FAMILIES = ['studies', 'analysis', 'tenet']
+/** 内容族，顺序即首页与导航的呈现顺序；books 为单篇书单，一并纳入站点 */
+const FAMILIES = ['studies', 'analysis', 'tenet', 'books']
 
 /** 六门语言：顺序、显示名与身份色 token */
 const LANGUAGES = [
@@ -463,7 +463,7 @@ fs.mkdirSync(DOCS_DIR, { recursive: true })
 
 const contentCount = copyContent()
 
-// 1) 先把三个族的 md 全部登记并复制（先登记后校验链接，避免顺序依赖）
+// 1) 先把各内容族的 md 全部登记并复制（先登记后校验链接，避免顺序依赖）
 const familyFiles = {}
 for (const family of FAMILIES) {
   const root = path.join(REPO_DIR, family)

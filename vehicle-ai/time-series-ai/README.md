@@ -1,6 +1,6 @@
 # time-series-ai —— 车辆时序 AI
 
-> 所属：[vehicle-ai](../README.md) ｜ 路线：[第 6、8 季度：车辆时序 AI 与车辆 AI 应用](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
+> 所属：[vehicle-ai](../README.md) ｜ 路线：[第 6 季度：车辆时序 AI（项目 F）](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
 
 ## 学什么
 

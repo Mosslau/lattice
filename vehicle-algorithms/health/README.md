@@ -1,6 +1,6 @@
 # health —— 车辆健康
 
-> 所属：[vehicle-algorithms](../README.md) ｜ 路线：[第 3–4 季度与第 7 季度：能耗、故障、电池、健康](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
+> 所属：[vehicle-algorithms](../README.md) ｜ 路线：[第 7 季度：电池算法与车辆健康算法（项目 G）](../../roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
 
 ## 学什么
 
