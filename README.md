@@ -1,12 +1,29 @@
 # Lattice
 
-**一个仓库，四块内容：车辆算法工程、平台工程、路线文档，以及独立仓 `languages/`。**
+## 项目整体定位
 
-## 仓库结构
+Lattice 是一个以智能电动车算法为主线的学习与工程实践仓库。三年内，通过 12 个季度项目，从处理第一份 CAN 日志开始，逐步掌握车辆算法建模、云端训练、车端推理和模型发布，最终集成一套能回传数据、更新模型并验证回滚的车云 AI 系统。
+
+[三年成长路线](roadmap/ph01-路线图/智能电动车算法技术成长路线.md) · [Q1 执行计划](roadmap/ph01-路线图/q1/Q1执行计划.md) · [项目进展与判断](roadmap/ph01-路线图/q1/项目进展与判断.md)
+
+```mermaid
+flowchart TD
+    L["Lattice"] --> R["成长路线与季度项目"]
+    R --> A["车辆算法工程"]
+    R --> P["平台工程"]
+    A --> M["从车辆数据到模型与端侧推理"]
+    P --> S["从车云接入到模型发布与回滚"]
+    M --> I["Q12 车云 AI 系统集成"]
+    S --> I
+    L --> G["语言学习与编译器实践"]
+    L --> E["汽车电子专家团"]
+```
+
+### 仓库结构
 
 ```text
 Lattice
-├── vehicle-data/ … projects/    车辆算法工程：9 个领域目录
+├── vehicle-data/ … projects/    车辆算法工程：8 个技术领域 + 项目实践
 ├── engineering/                 平台工程：1 门户 + 2 平台 + 3 中台 + 公共规范
 ├── roadmap/                     路线文档：ph01 车辆路线、ph02 能力系列
 ├── languages/                   独立仓：6 门语言 + Tenet + 书单 + 站点
@@ -16,27 +33,52 @@ Lattice
 
 ## 车辆算法工程
 
-按三年路线（36 个月 / 12 个季度）组织的工程目录。路线主文档：智能电动车算法技术成长路线，另有技术全景与路线图总览。
+八个技术领域提供学习材料和练习，[projects/](projects/) 汇集跨领域项目。各领域的 README 说明学习内容、预期产出和验收方式。
 
-```text
-vehicle-data/         车辆数据 · CAN、BMS、GPS、DTC、时序 · 第 1 季度
-mathematics/          数学基础 · 线性代数、统计、概率、优化 · 第 1 季度
-machine-learning/     机器学习 · 回归、分类、聚类、异常检测 · 第 2 季度
-vehicle-algorithms/   车辆算法 · 驾驶行为、能耗、电池、诊断、健康 · 第 3–4、7 季度
-deep-learning/        深度学习 · PyTorch、CNN、LSTM、TCN、Transformer · 第 5–6 季度
-vehicle-ai/           车辆 AI · 时序 AI、多模态、Agent、评估 · 第 6、8 季度
-embedded-ai/          嵌入式与端侧 AI · C++、Linux、ARM、ONNX、量化 · 第 9–10 季度
-automotive/           汽车电子与架构 · CAN、AUTOSAR、ECU、整车架构 · 第 11 季度
-projects/             项目 · A–K 验收物：时序、驾驶行为、能耗、诊断、电池、Agent、端侧 · 贯穿
-```
-
-每个目录（含子目录）一篇 README，固定三节：学什么 / 产出 / 验收；跨能力块的项目统一放 projects。
+| 目录 | 技术方向 | 重点季度 |
+|---|---|---|
+| [vehicle-data/](vehicle-data/) | CAN、BMS、GPS、DTC 与车辆时序数据 | Q1 |
+| [mathematics/](mathematics/) | 线性代数、概率统计、优化 | Q1 |
+| [machine-learning/](machine-learning/) | 回归、分类、聚类、异常检测与模型评价 | Q2 |
+| [vehicle-algorithms/](vehicle-algorithms/) | 驾驶行为、能耗与续航、故障诊断、电池健康 | Q3–Q4、Q7 |
+| [deep-learning/](deep-learning/) | PyTorch、CNN、LSTM、TCN、Transformer | Q5–Q6 |
+| [vehicle-ai/](vehicle-ai/) | 时序 AI、多模态、诊断 Agent 与评估 | Q6、Q8 |
+| [embedded-ai/](embedded-ai/) | C++、Linux、ARM、ONNX、量化与端侧部署 | Q9–Q10 |
+| [automotive/](automotive/) | ECU、CAN、AUTOSAR 与整车电子架构 | Q11 |
+| [projects/](projects/) | A–K 各有独立目录，L 汇总前 11 个项目的产物并做跨平台验收 | Q1–Q12 |
 
 ## 平台工程
 
-### 车云协同的平台与职责
+平台按 **1 个统一门户、2 个业务平台、3 个中台** 设计。各季度随算法项目逐步建设对应能力。阶段定义和验收进度见[平台工程](engineering/)，环境、数据契约、监控与身份配置见[公共规范](engineering/common/)。
 
-下图按车云链路划分能力。[平台工程](engineering/) 记录 ph01 的工程分期与验收计划。
+```mermaid
+flowchart TD
+    U["统一门户"] -->|"人员访问"| A["AI 应用平台"]
+    U -->|"管理入口"| T["车联网中台 TSP"]
+    U --> D["数据中台"]
+    U --> M["算法中台"]
+    V["车端运行平台"] -->|"逐帧遥测与运行反馈"| T
+    T -->|"标准记录"| D
+    D -->|"训练数据与特征"| M
+    D -->|"车辆数据"| A
+    M -->|"模型预测"| A
+    M -->|"已批准的模型包"| T
+    T -->|"OTA 分批发布与回滚"| V
+```
+
+| 模块 | 核心职责 |
+|---|---|
+| [统一门户](engineering/unified-portal/) | 单点登录、会话、微前端导航和控制台入口 |
+| [车端运行平台](engineering/vehicle-runtime-platform/) | 采集和解码信号，计算特征、执行推理，缓存与补传数据，验签并激活模型 |
+| [车联网中台 TSP](engineering/vehicle-telematics-platform/) | 管理车辆和设备，接入 MQTT 消息、解析 Protobuf、转发遥测，编排 OTA 并跟踪实际运行版本 |
+| [数据中台](engineering/vehicle-data-platform/) | 校验与对齐时序数据，实时计算、入湖，管理样本、标签、特征和数据集版本 |
+| [算法中台](engineering/vehicle-algorithm-platform/) | 训练与评估、模型登记、量化和硬件验证、签名制包、发布审批、推理与监控 |
+| [AI 应用平台](engineering/ai-application-platform/) | 电池健康分析、异常告警、故障预警、续航预估和车辆诊断 Agent |
+
+按 Q11–Q12 的设计，在线时车端对采集范围内的每个工况源帧独立触发上报。行程进行中即可查看工况，结束事件用于汇总。详见[车端遥测协议与数据链路设计](engineering/vehicle-telematics-platform/q11-q12/telemetry_v1.md)和 [Protobuf 定义](engineering/vehicle-telematics-platform/q11-q12/telemetry_v1.proto)。
+
+<details>
+<summary>各平台的服务清单</summary>
 
 ```text
 统一门户(unified-portal)
@@ -84,6 +126,8 @@ AI 应用平台(ai-application-platform)
 └── AI Agent
 ```
 
+</details>
+
 ### 云端和端侧如何协同
 
 **数据回流与模型迭代**
@@ -115,6 +159,25 @@ TSP：根据安装与激活状态、运行反馈决定扩大批次、暂停或�
 ```
 
 模型仓库版本、模型包版本、OTA 目标版本和车端实际运行版本分别记录，便于追踪发布、诊断和回滚。
+
+## 三年项目与交付成果
+
+第一年从车辆数据和传统算法入手，第二年训练深度学习模型并构建诊断 Agent，第三年把模型部署到车端，完成车云集成。
+
+| 季度 | 项目 | 计划交付 |
+|---|---|---|
+| Q1 | [A · 车辆时序分析](projects/vehicle-data-analysis/) | 从原始日志一键生成行程和指标报告 |
+| Q2 | [B · 驾驶行为识别](projects/vehicle-driving-behavior/) | 行为识别与评分模型、可复现实验 |
+| Q3 | [C · 能耗与续航预测](projects/vehicle-energy/) | 预测 API 与评估报告 |
+| Q4 | [D · 故障预测与诊断](projects/vehicle-diagnostics/) | 故障风险名单及可追溯的模型版本 |
+| Q5 | [E · 车辆运行状态分类](projects/vehicle-state-classification/) | 传统机器学习与深度学习的分类效果对比 |
+| Q6 | [F · 多变量时序异常检测](projects/vehicle-anomaly-detection/) | 异常检测模型、PR-AUC 与检测延迟 |
+| Q7 | [G · 电池健康与寿命预测](projects/battery-ai/) | 电池健康状态（SOH）模型与模型卡 |
+| Q8 | [H · 大模型车辆诊断 Agent](projects/vehicle-agent/) | 可调用工具、引用证据并回放审计记录的诊断演示 |
+| Q9 | [I · C++ 实时数据处理](projects/cpp-vehicle-stream/) | CAN 数据流回放与实时推理 |
+| Q10 | [J · 端侧 AI 推理](projects/edge-ai/) | 量化模型及延迟、内存、精度对比 |
+| Q11 | [K · 车端 AI 系统原型](projects/vehicle-edge-system/) | 车端系统原型与模型下发记录 |
+| Q12 | [L · 车云 AI 系统集成](engineering/vehicle-telematics-platform/README.md) | 从车端推理、数据回流到再训练的演示，以及 OTA 回滚演练 |
 
 ## 语言学习
 
