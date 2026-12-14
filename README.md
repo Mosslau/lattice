@@ -4,7 +4,7 @@
 
 Lattice 是一个以智能电动车算法为主线的学习与工程实践仓库。三年内，通过 12 个季度项目，从处理第一份 CAN 日志开始，逐步掌握车辆算法建模、云端训练、车端推理和模型发布，最终集成一套能回传数据、更新模型并验证回滚的车云 AI 系统。
 
-[三年成长路线](roadmap/ph01-路线图/智能电动车算法技术成长路线.md) · [Q1 执行计划](roadmap/ph01-路线图/q1/Q1执行计划.md) · [项目进展与判断](roadmap/ph01-路线图/q1/项目进展与判断.md)
+[三年成长路线](roadmap/ph01-路线图/智能电动车算法技术成长路线.md)
 
 ```mermaid
 flowchart TD
@@ -82,8 +82,6 @@ flowchart TD
 | [数据中台](engineering/vehicle-data-platform/) | 校验与对齐时序数据，实时计算、入湖，管理样本、标签、特征和数据集版本 |
 | [算法中台](engineering/vehicle-algorithm-platform/) | 训练与评估、模型登记、量化和硬件验证、签名制包、发布审批、推理与监控 |
 | [AI 应用平台](engineering/ai-application-platform/) | 电池健康分析、异常告警、故障预警、续航预估和车辆诊断 Agent |
-
-按 Q11–Q12 的设计，在线时车端对采集范围内的每个工况源帧独立触发上报。行程进行中即可查看工况，结束事件用于汇总。详见[车端遥测协议与数据链路设计](engineering/vehicle-telematics-platform/q11-q12/telemetry_v1.md)和 [Protobuf 定义](engineering/vehicle-telematics-platform/q11-q12/telemetry_v1.proto)。
 
 <details>
 <summary>各平台的服务清单</summary>
