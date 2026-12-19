@@ -305,7 +305,7 @@ class WithThrowingMove {
 **真实工程中的用途**：
 
 - **车载/端侧系统**：设备句柄、文件 fd、模型包与配置资源全部用 RAII 管理——任何一次异常或 early return 都不允许漏掉 `close`/`fsync`（`ex03`/`project` 的直接应用）；"RAII 句柄 + 显式 `sync()`/`close()`"是车端资源封装的标准形态
-- **连接与句柄类**：socket 连接、数据库连接、互斥锁（`std::lock_guard` 就是 RAII 锁，CP.20）——"获取即初始化、析构即释放"是并发/网络代码防泄漏的骨架（承接 ph08 并发、ph09 网络）
+- **连接与句柄类**：socket 连接、文件句柄、互斥锁（`std::lock_guard` 就是 RAII 锁，CP.20）——"获取即初始化、析构即释放"是并发/网络代码防泄漏的骨架（承接 ph08 并发、ph09 网络）
 - **C 库互操作边界**：封装 C 库返回的 `FILE*`、`sqlite3*`、`zlib` 流等，用自定义 deleter 或手写 RAII 类把"谁释放"从调用方责任变成类型内置（`ex05`/`project`）
 - **旧代码改造**：把"malloc + 多处 early return 手动 free"改造成 `unique_ptr` 托管——错误路径不再需要逐条配对 free（`sol-04` 实测三条路径差值全为 0）
 

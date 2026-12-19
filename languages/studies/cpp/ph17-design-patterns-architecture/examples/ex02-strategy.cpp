@@ -103,7 +103,7 @@ int main() {
     const LogRecord info{"INFO", "startup complete", 1700000000};
     const LogRecord err{"ERROR", "disk full", 1700000001};
 
-    // ---- 载体 A：默认 PLAIN，运行期换成 KV ----
+    // ---- 载体 A：默认 PLAIN，运行期换成键值格式 ----
     LoggerClassic a(std::make_unique<PlainFormatter>(), std::cout);
     a.log(info);  // 输出: INFO startup complete
     a.set_formatter(std::make_unique<KeyValueFormatter>());

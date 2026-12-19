@@ -908,7 +908,7 @@ public:
 - 分配次数优化
 - SIMD 友好的内存布局
 - 向量距离计算 benchmark
-- 查询执行热点分析
+- 处理管线热点分析
 
 ### 必会概念
 
@@ -1075,7 +1075,7 @@ tasks.push(3);
 
 - LRU Cache
 - 任务调度器
-- 查询计划树 demo
+- 信号处理树 demo
 - 内存池
 
 ### 阶段验收
@@ -1175,7 +1175,7 @@ std::optional<double> decode_speed(uint8_t bus, uint32_t id, FrameView f);
 
 ### 目标
 
-面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。
+面向向量检索系统、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。
 
 ### 学习内容
 

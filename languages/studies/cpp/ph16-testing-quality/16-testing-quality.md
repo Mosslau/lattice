@@ -28,7 +28,7 @@ C++ 没有内建测试与格式化设施（对比 Go 的 `go test`/`gofmt`、Rus
 | lint（贝尔实验室） | 1979 | 静态分析概念诞生：编译器之外再查一遍 |
 | SUnit / JUnit | 1994 / 1997 | xUnit 范式确立：TestCase + 断言 + 自动汇总 |
 | CppUnit | 2000 | xUnit 移植到 C++（手工注册用例） |
-| cppcheck | 2007 | 独立解析、无需编译数据库的轻量静态分析 |
+| cppcheck | 2007 | 独立解析、无需编译命令索引的轻量静态分析 |
 | GoogleTest | 2008 | 自动注册、EXPECT/ASSERT 分离——C++ 测试事实标准 |
 | Catch（→ Catch2 v2 / v3） | 2010 / 2016 / 2022 | header-only + TEST_CASE/SECTION 另一极 |
 | clang-format | 2013~2014 | 格式自动化——2014 随 Clang 3.4 作为新工具发布 |
@@ -152,7 +152,7 @@ CheckOptions:                # 单个检查的参数
 
 **工程接入三件套**：① 大项目先生成 `compile_commands.json`（CMake `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`），clang-tidy 才能拿到与真实构建一致的编译参数；② CMake 可直接挂检查：`-DCMAKE_CXX_CLANG_TIDY="clang-tidy;-warnings-as-errors=*"`（编译即检查，告警即失败）；③ 多文件并行用 `run-clang-tidy`（Homebrew LLVM 自带）。局部豁免用 `// NOLINT(检查名)` 行尾注释——豁免要具体点名，不裸写 `// NOLINT`。
 
-**cppcheck**（本机未安装，以下未在本环境验证）：走「独立解析、不需要编译数据库」的轻量路线，典型用法 `cppcheck --enable=warning,performance,portability --std=c++20 src/`。与 clang-tidy 的分工：clang-tidy 跟着编译走（语义精确、需要编译环境），cppcheck 独立扫（零配置、快、对未完成/跨平台代码友好）。两者检查集不同，严肃项目**两个都跑**（roadmap 学习内容要求）。
+**cppcheck**（本机未安装，以下未在本环境验证）：走「独立解析、不需要编译命令索引」的轻量路线，典型用法 `cppcheck --enable=warning,performance,portability --std=c++20 src/`。与 clang-tidy 的分工：clang-tidy 跟着编译走（语义精确、需要编译环境），cppcheck 独立扫（零配置、快、对未完成/跨平台代码友好）。两者检查集不同，严肃项目**两个都跑**（roadmap 学习内容要求）。
 
 > ⚠️ 检查族不是全开就好：如 `modernize-use-trailing-return-type`（强制尾置返回）、`bugprone-exception-escape`（main 里的 vector 分配也报）在多数项目要显式豁免——豁免理由写进配置注释（范例见 `exercises/sol-02.clang-tidy`）。
 

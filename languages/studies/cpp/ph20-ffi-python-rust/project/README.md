@@ -32,7 +32,7 @@ C++ 核心类 `vindex::flat_index`（`add` 累加向量、`search` 按平方 L2 
 
 - **Rust 消费同一 ABI**：`vec_index_api.h` 手抄成 extern "C"（参考 examples/ex04-stats-ffi.rs 手法，单文件 rustc 直链 `-L /tmp -l vecindex`）——roadmap 推荐项目「Rust 调用 C++ 距离计算模块」的等价物，README 的顶格项目落法一致
 - **cxx 深绑定**：把 `flat_index` 用 `#[cxx::bridge]` 暴露成 Rust 类（`&Vec<f32>` 自动翻译 rust::Vec），对比手工 C ABI 的胶水量（examples/ex04-cxx-bridge 手法）
-- **pybind11 包装查询组件**：改用 `py::class_<flat_index>` + `<pybind11/stl.h>` 绑类（参考 examples/ex03），让 Python 拿到原生类而不是 ctypes 句柄——roadmap 推荐项目「pybind11 包装 C++ 查询执行组件」的索引版
+- **pybind11 包装检索组件**：改用 `py::class_<flat_index>` + `<pybind11/stl.h>` 绑类（参考 examples/ex03），让 Python 拿到原生类而不是 ctypes 句柄——roadmap 推荐项目「pybind11 包装 C++ 检索组件」的索引版
 - **上游接口升级**：给 `vec_index_api.h` 加 `bulk_add`（一次传 `(ids, dim, data, n)`）并递增版本号，观察绑定方与调用方如何同步升级——把 ph19 版本兼容纪律放到多语言场景重演
 - **错误注入测试**：用 Python 侧构造 cap=topk 边界、超大 topk、dim=0 的查询等输入跑一遍互操作错误路径矩阵；若配 ASan 构建可顺带验证跨语言 use-after-free 是否被抓到
 - **真向量库方向**：换 HNSW/IVF-PQ 实现、加 SIMD 距离、做持久化——正式进入 roadmap 第 23 节向量检索与 AI 推理引擎方向，本项目的 C ABI 头可原样成为它的对外契约

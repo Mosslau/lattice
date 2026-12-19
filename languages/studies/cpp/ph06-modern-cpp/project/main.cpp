@@ -17,7 +17,7 @@ namespace {
 // 生成样例配置文件（含注释 / 空行 / 各种类型 / 坏行）
 void write_sample(const char* path) {
     std::ofstream out(path);
-    out << "# 数据库连接配置（# 注释）\n"
+    out << "# 车载信号配置（# 注释）\n"
         << "\n"
         << "host = 127.0.0.1\n"
         << "port = 5432\n"

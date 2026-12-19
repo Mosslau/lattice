@@ -1,10 +1,10 @@
 # C++ 向量检索与 AI 推理引擎阶段
 
-> 面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 与推理服务方向：承接 ph22 的车端/端侧推理封装与 INT8 量化纪律，进入「向量检索 + AI 推理引擎」——用 L2/Cosine/IP 距离、SIMD 内核、HNSW/IVF/PQ 图索引与量化、metadata filter、向量索引持久化、Faiss 阅读，以及 KV Cache/batching/serving runtime 概念，走完 C++ 学习路线的最后一个编号阶段。
+> 面向向量检索系统、RAG 检索、Faiss、CUDA/TensorRT 与推理服务方向：承接 ph22 的车端/端侧推理封装与 INT8 量化纪律，进入「向量检索 + AI 推理引擎」——用 L2/Cosine/IP 距离、SIMD 内核、HNSW/IVF/PQ 图索引与量化、metadata filter、向量索引持久化、Faiss 阅读，以及 KV Cache/batching/serving runtime 概念，走完 C++ 学习路线的最后一个编号阶段。
 
 ## 1. 概述
 
-本阶段是学习路线的第 23 步，也是 **C++ 路线（ph01~ph23）的收官阶段**（roadmap §23 即最后一节，其后再无编号阶段，只有「附录：阶段性项目验收标准」）。roadmap §23 的目标一句话：面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。ph22 结束时你手里是一套经过车端约束检验的端侧 C++ 能力：固定容量容器、无锁 SPSC 队列、CAN/DBC 编解码、INT8 量化推理与延迟测量。本阶段把同一批纪律搬进向量检索与推理引擎：**当"数据"变成高维向量、"查询"变成"找最近邻"、"推理"从单车小模型变成批量服务时，C++ 的连续内存布局、量化、SIMD、缓存与延迟测量如何放大成工业级能力**。可复用的是文件 IO 纪律、连续内存与性能方法论、数据结构与资源管理；新学的是向量侧结构（距离内核、图索引、量化、SIMD）与 serving 运行时（KV Cache、batching）。
+本阶段是学习路线的第 23 步，也是 **C++ 路线（ph01~ph23）的收官阶段**（roadmap §23 即最后一节，其后再无编号阶段，只有「附录：阶段性项目验收标准」）。roadmap §23 的目标一句话：面向向量检索系统、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。ph22 结束时你手里是一套经过车端约束检验的端侧 C++ 能力：固定容量容器、无锁 SPSC 队列、CAN/DBC 编解码、INT8 量化推理与延迟测量。本阶段把同一批纪律搬进向量检索与推理引擎：**当"数据"变成高维向量、"查询"变成"找最近邻"、"推理"从单车小模型变成批量服务时，C++ 的连续内存布局、量化、SIMD、缓存与延迟测量如何放大成工业级能力**。可复用的是文件 IO 纪律、连续内存与性能方法论、数据结构与资源管理；新学的是向量侧结构（距离内核、图索引、量化、SIMD）与 serving 运行时（KV Cache、batching）。
 
 | 核心维度 | 覆盖内容 |
 |---------|---------|
@@ -46,7 +46,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 
 向量检索的两条血脉——**「近似最近邻（ANN）算法」与「支撑它的工程库」**——分别来自 1990 年代的算法研究与 2010 年代起的工业需求，又在 2017~2023 年被深度学习与 RAG 点燃。**设计哲学一句话：高维空间里"最近邻"的精确答案几乎总是退化成全库扫描，所以一切 ANN 结构都是在做同一件事——用"只访问数据的一小部分"换"答案偶尔不是最精确"；召回率、延迟、内存是永远的三角，量化与图索引只是把三角形的两条边往下压的不同杠杆**。
 
-算法线从「把空间切碎」开始：1970 年代的 metric space 索引（k-d tree、M-tree）是"树切空间"，但高维下树会退化（维度灾难：几乎所有点都离查询等距地远，剪枝失效）；1998 年 Indyk & Motwani 提出 **LSH（Locality-Sensitive Hashing）**，第一次给出 ANN 的随机化理论框架——按"相近的点大概率撞同一桶"来哈希，用桶过滤掉大多数点；2011 年 Jégou 等人的 **PQ（Product Quantization）** 把"压缩"引进 ANN——把向量切成子空间分别量化，用码本替换原始 float，把内存缩小一两个数量级；Malkov 等人在 2011~2016 年把方向从"切空间"换成"连图"——**NSW（Navigable Small World）** 用图上的贪心游走找近邻，2016 年 arXiv 的 **HNSW（Hierarchical NSW）** 在 NSW 上叠了"跳表式分层"：高层边稀疏、负责把游走"导航"到对的邻域，底层边密集、负责精确收尾——这正是 ph21 学的 SkipList 的图版（层高几何分布、从高层向下定位）。HNSW 今天仍是"召回/延迟/内存"综合最好的 CPU 图索引之一。工程线从「谁把这些结构做成可用的库」展开：Meta 的 FAIR 团队 2017 年开源 **Faiss**（论文 "Billion-scale similarity search with GPUs"），把精确扫描（IndexFlat）、倒排（IndexIVF）、量化（IndexPQ/ScalarQuantizer）、图（IndexHNSW）统一进 `index_factory` 的字符串 DSL——"IVF4096,PQ32" 一行创建出工业级索引，成为理解向量检索工程化的**第一 C++ 读本**；2019 年起 DiskANN（微软，SSD 友好的图索引）、ScaNN（谷歌）、Milvus（向量数据库）相继出现，把 ANN 从"库"推向"系统"；2020 年 Lewis 等人的 **RAG 论文** 让"检索增强生成"成为概念，2023 年 LLM 浪潮把 RAG 变成刚需，向量数据库/检索组件随之爆发——这条路线的每个 C++ 结构（SIMD 内核、倒排、图、量化）都在这波里重回聚光灯。
+算法线从「把空间切碎」开始：1970 年代的 metric space 索引（k-d tree、M-tree）是"树切空间"，但高维下树会退化（维度灾难：几乎所有点都离查询等距地远，剪枝失效）；1998 年 Indyk & Motwani 提出 **LSH（Locality-Sensitive Hashing）**，第一次给出 ANN 的随机化理论框架——按"相近的点大概率撞同一桶"来哈希，用桶过滤掉大多数点；2011 年 Jégou 等人的 **PQ（Product Quantization）** 把"压缩"引进 ANN——把向量切成子空间分别量化，用码本替换原始 float，把内存缩小一两个数量级；Malkov 等人在 2011~2016 年把方向从"切空间"换成"连图"——**NSW（Navigable Small World）** 用图上的贪心游走找近邻，2016 年 arXiv 的 **HNSW（Hierarchical NSW）** 在 NSW 上叠了"跳表式分层"：高层边稀疏、负责把游走"导航"到对的邻域，底层边密集、负责精确收尾——这正是 ph21 学的 SkipList 的图版（层高几何分布、从高层向下定位）。HNSW 今天仍是"召回/延迟/内存"综合最好的 CPU 图索引之一。工程线从「谁把这些结构做成可用的库」展开：Meta 的 FAIR 团队 2017 年开源 **Faiss**（论文 "Billion-scale similarity search with GPUs"），把精确扫描（IndexFlat）、倒排（IndexIVF）、量化（IndexPQ/ScalarQuantizer）、图（IndexHNSW）统一进 `index_factory` 的字符串 DSL——"IVF4096,PQ32" 一行创建出工业级索引，成为理解向量检索工程化的**第一 C++ 读本**；2019 年起 DiskANN（微软，SSD 友好的图索引）、ScaNN（谷歌）、Milvus（向量检索系统）相继出现，把 ANN 从"库"推向"系统"；2020 年 Lewis 等人的 **RAG 论文** 让"检索增强生成"成为概念，2023 年 LLM 浪潮把 RAG 变成刚需，向量检索系统/检索组件随之爆发——这条路线的每个 C++ 结构（SIMD 内核、倒排、图、量化）都在这波里重回聚光灯。
 
 推理引擎是另一条相对年轻的线：Transformer 的自回归解码天然暴露了「算力密集的 prefill 与带宽密集的 decode」分裂。**服务端批处理（batching）** 在传统 DL 推理服务（NVIDIA TensorRT 2017、Triton）里已是常态——把多个请求拼成一个 batch 摊薄权重读取；但 LLM 的 decode 让"整批同步结束再收新请求"浪费严重，2022 年 **Orca** 提出 **continuous batching**（请求粒度调度，做完一个补一个）；**KV Cache** 是自回归的必然产物（每生成一步要把历史 K/V 投影缓存下来，否则每步都重算整个前缀），它的内存占用随模型结构确定增长，2023 年 **vLLM 的 PagedAttention** 把 KV Cache 管成"显存里的页表"解决碎片——经典页缓存/资源池的思想在这里以显存页表形态出现。CUDA（2007）提供了通用 GPU 编程模型，cuDNN（2014）与 TensorRT 先后把"算子库"与"推理编译引擎"产品化，C++ 始终是这条栈的底层语言。
 
@@ -291,7 +291,7 @@ PQ 编码一条向量（d=128 → m=4 段，k=256 码字/段）：
 
 ### 3.8 Faiss 使用与源码阅读引导：index_factory 三索引 API + 一个模块解剖
 
-Faiss（Meta 2017 开源）是"向量检索的 LevelDB"：C++ 实现、单一索引族接口、工业验证。**先会用，再读源码**。使用面（examples/ex07 / exercises/练习 5）：
+Faiss（Meta 2017 开源）是"向量检索的工业标准 C++ 库"：单一索引族接口、经过大规模验证。**先会用，再读源码**。使用面（examples/ex07 / exercises/练习 5）：
 
 ```cpp
 // Faiss 最小使用（节选；依赖 faiss 库，编译命令见 ex07 文件头）
@@ -468,7 +468,7 @@ exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force
 5. **IVF 管"少算"、PQ 管"少存"**：nlist/nprobe 对价召回，m/k 对价内存；`IVF4096,PQ32` 就是两个杠杆串起来（3.5/4.4）
 6. **metadata filter 必须"候选复查"**：倒排前置在 ANN 上收益放大，但复查谓词不可省；向量库的删除/更新靠版本号判断可见性（3.6/ex05）
 7. **向量索引持久化 = 不可变快照 + 原子替换 + 校验尾**：增量日志与合并是多代快照的扩展（3.7/ex06/project）
-8. **Faiss 是向量检索的 LevelDB**：index_factory 字符串选算法、train/add/search 生命周期显式、统一抽象基类；读它从 IndexFlat + 字符串解析开始（3.8/ex07）
+8. **Faiss 是向量检索的工业级 C++ 范本**：index_factory 字符串选算法、train/add/search 生命周期显式、统一抽象基类；读它从 IndexFlat + 字符串解析开始（3.8/ex07）
 9. **KV Cache 的字节由模型结构唯一决定**：MHA 512 KiB/token vs GQA 128 KiB/token；KV 账本决定并发上限；PagedAttention 是显存里的资源池（3.9/ex08）
 10. **CUDA/TensorRT 对 CPU 版 C++ 是"换执行模型"不是"换语言"**：距离内核的归约在 GPU 上是树形归约、plugin 的 enqueue 是裸指针边界——概念与 ABI 纪律先于硬件（3.10/3.11，未在本环境验证）
 

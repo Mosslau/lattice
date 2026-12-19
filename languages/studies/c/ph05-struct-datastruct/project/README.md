@@ -1,6 +1,6 @@
-# 阶段项目：内存表 / HashMap KV 表（kvstore）
+# 阶段项目：字符串哈希表 strmap（链地址法）
 
-对应 roadmap ph05 推荐项目第一个「内存表 / HashMap KV 表」。用链地址法哈希表实现一个支持字符串键值的内存 KV 存储，附带 `main.c` 用 assert 自测。
+对应 roadmap ph05 推荐项目第一个「字符串哈希表 strmap」。用链地址法哈希表实现一个支持字符串键值的内存 KV 存储，附带 `main.c` 用 assert 自测。
 
 ## 需求
 
@@ -23,9 +23,9 @@
 
 ## 验收标准
 
-- [ ] `gcc -Wall -Wextra -std=c99 kv.c main.c -o kvstore` 编译零警告
-- [ ] 运行 `./kvstore` 全部 assert 通过（输出「全部 assert 通过」）
-- [ ] 用 `valgrind --leak-check=full ./kvstore` 检查 `definitely lost` 为 0（本机无 valgrind 时改用 `-fsanitize=address`）
+- [ ] `gcc -Wall -Wextra -std=c99 strmap.c main.c -o strmap` 编译零警告
+- [ ] 运行 `./strmap` 全部 assert 通过（输出「全部 assert 通过」）
+- [ ] 用 `valgrind --leak-check=full ./strmap` 检查 `definitely lost` 为 0（本机无 valgrind 时改用 `-fsanitize=address`）
 - [ ] 删除键后 `get` 返回 0、`contains` 返回 0
 
 ## 扩展方向
@@ -37,6 +37,6 @@
 ## 验证环境
 
 - Apple clang（gcc 兼容），`-Wall -Wextra -std=c99`
-- 编译：`gcc -Wall -Wextra -std=c99 kv.c main.c -o kvstore`
-- 运行：`./kvstore`
+- 编译：`gcc -Wall -Wextra -std=c99 strmap.c main.c -o strmap`
+- 运行：`./strmap`
 - 验证状态：已验证

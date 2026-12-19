@@ -758,7 +758,7 @@ C struct 的本质是**精确控制内存布局的聚合类型**——没有语�
 
 ### 阶段项目
 
-本阶段综合项目见 [project/](./project/)：**内存表 / HashMap KV 表**（kvstore，链地址法哈希表实现字符串键值存储，支持 put/get/delete/遍历）。
+本阶段综合项目见 [project/](./project/)：**字符串哈希表 strmap**（链地址法哈希表实现字符串键值存储，支持 put/get/delete/遍历）。
 
 - [ ] 完成 exercises 全部练习并复盘
 - [ ] 独立完成 project（通过 README 验收标准）

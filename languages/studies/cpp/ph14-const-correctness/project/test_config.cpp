@@ -69,7 +69,7 @@ int main() {
     std::printf("=== 配置只读接口自测开始 ===\n");
 
     const std::string text =
-        "# 数据库配置\n"
+        "# 车辆配置\n"
         "host = 127.0.0.1\n"
         "port = 5432\n"
         "\n"
