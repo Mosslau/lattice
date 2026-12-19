@@ -1,7 +1,7 @@
 // 来源：exercises/ 练习 5 —— 简单 TMP 模板元编程（题目见 exercises/README.md，题解分离）
 // 一句话说明：编译期计算 —— Factorial/Fibonacci 递归实例化 + typelist
 //             Length/Contains 基本变换，全部 static_assert 验证（零运行时代码）。
-// 验证环境：Apple clang 17（g++ 兼容），C++17（折叠表达式）
+// 验证环境：Apple clang（g++ 兼容），C++17（折叠表达式）
 // 编译：g++ -Wall -Wextra -std=c++17 sol-05-simple-tmp.cpp -o sol-05-simple-tmp
 // 运行：./sol-05-simple-tmp
 // 验证状态：已验证

@@ -43,6 +43,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
+- Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
 - 构建：`make`；测试：`make test`（含 ASan 变体）；演示：`make run`；清理：`make clean`
 - 验证状态：已验证（双编译器零警告、输出一致；普通版 + ASan 版自测 16 组检查 0 组失败；demo 三命令与错误路径退出码实测；clean 无残留）

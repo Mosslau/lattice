@@ -1,5 +1,5 @@
 // examples/ex05-mmap.c —— mmap/munmap/msync 与 mmap vs read 实测对比（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
 // 编译：cc -Wall -Wextra -std=c11 ex05-mmap.c -o ex05
 // 运行：./ex05（演示文件写 /tmp/ph13-ex05-*.bin，运行后删除，退出码 0）
 // 注意：耗时数字与机器相关，以下为本文档引用的一次实测值。

@@ -5,7 +5,7 @@
 // 本实现把「池结构」与「对象生命周期」分离：只管理字节块，块索引 = 结构身份；
 // chunk 内存用 unique_ptr<char[]> 持有（R.11，无裸 new/delete），池自身 Rule of Zero。
 // 边界：block_size=0 拒绝构造；越界索引 at() 抛 out_of_range；固定池耗尽 alloc 返回 nullopt。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra sol-04-memory-pool.cpp -o /tmp/ph21-sol04 && /tmp/ph21-sol04
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <cstddef>

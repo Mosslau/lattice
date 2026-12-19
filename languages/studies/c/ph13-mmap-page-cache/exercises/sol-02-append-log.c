@@ -4,7 +4,7 @@
  *   write 成功只代表进了 Page Cache, fsync 之后才谈持久化。
  * 实测: 追加 3 条, fsync 后回放 3 条全部一致; 文件共 31 字节。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-02-append-log.c -o sol02
 // 运行：./sol02（写 /tmp/ph13-sol02.log 后删除, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）

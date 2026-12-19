@@ -1,7 +1,7 @@
 // 来源：06-file-io.md 第 6 章示例 2 —— CSV 文件解析器（fgets + strtok/sscanf）
 // 参考实现复用自 examples/ex02-csv-parser.c（题解分离：题目见 README.md）
 // 对应 roadmap 练习"CSV 文件解析"与推荐项目"CSV 解析器"
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex02-csv-parser.c -o ex02-csv-parser
 // 运行：./ex02-csv-parser students.csv   （样例数据见同目录 students.csv）
 // 验证状态：已验证

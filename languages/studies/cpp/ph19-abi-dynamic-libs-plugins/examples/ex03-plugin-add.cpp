@@ -3,7 +3,7 @@
 // 宿主在运行期 dlopen/dlsym 按名字找它们。这个文件与 ex03-plugin-mul.cpp
 // 是「同一接口、不同实现」的两个插件——宿主源码一行不改就能换实现。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译（macOS dylib；Linux 换成 -fPIC -shared 输出 .so）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib ex03-plugin-add.cpp -o /tmp/libop_add.dylib
 // 验证状态：已验证（双编译器实测：编译零警告）

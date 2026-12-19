@@ -1,19 +1,19 @@
 # examples —— C++ 向量检索与 AI 推理引擎方向阶段完整示例
 
-验证环境（实测）：macOS arm64，Apple clang 21.0.0（`/usr/bin/clang++`，默认 PATH）+ Homebrew clang 21.1.8（`/opt/homebrew/opt/llvm/bin/clang++`，交叉核对）、libc++。**ex01~ex06、ex08 均已在本环境 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（退出码 0）**；ex03 另做 Homebrew clang 交叉编译核对（SIMD 数字双编译器同量级）。ex07 依赖 Faiss：本机 brew 写入受限，故 faiss 1.9.0 采用 **/tmp 源码构建**（摘除 OpenMP 强制依赖 + 自备 omp 桩头/桩库满足编译链接，单线程 generic 构建），ex07 已借此实测——编译零错误，唯一 warning 来自 faiss 第三方头文件内部（`unused parameter 'id'`，非本文件代码），绝对 QPS 与官方发行版不同，看曲线不看绝对值。以下命令在 examples/ 目录内执行；可执行文件一律输出到 /tmp，数据/快照文件一律写 /tmp 且退出自删，仓库不落二进制。
+验证环境（实测）：macOS arm64，Apple clang（`/usr/bin/clang++`，默认 PATH）+ Homebrew clang（`/opt/homebrew/opt/llvm/bin/clang++`，交叉核对）、libc++。**ex01~ex06、ex08 均已在本环境 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（退出码 0）**；ex03 另做 Homebrew clang 交叉编译核对（SIMD 数字双编译器同量级）。ex07 依赖 Faiss：本机 brew 写入受限，故 faiss 1.9.0 采用 **/tmp 源码构建**（摘除 OpenMP 强制依赖 + 自备 omp 桩头/桩库满足编译链接，单线程 generic 构建），ex07 已借此实测——编译零错误，唯一 warning 来自 faiss 第三方头文件内部（`unused parameter 'id'`，非本文件代码），绝对 QPS 与官方发行版不同，看曲线不看绝对值。以下命令在 examples/ 目录内执行；可执行文件一律输出到 /tmp，数据/快照文件一律写 /tmp 且退出自删，仓库不落二进制。
 
 代码遵循 cpp-coding-standards：无裸 new/delete（R.11，容器与 unique_ptr 拥有资源）、`const`/`enum class` 默认、文件描述符 RAII 封装（ex06）、教学性简化以注释注明。
 
 | 文件 | 对应主文档 | 一句话内容 | 验证状态 |
 |------|-----------|-----------|----------|
-| `ex01-distance-metrics.cpp` | 3.1 | L2 / Inner Product / Cosine 定义、恒等式、归一化后三排序同序实证 | 已验证（Apple clang 21.0.0） |
-| `ex02-brute-force-topk.cpp` | 3.2 | flat top-k（容量堆维护）+ 与全排序 ground truth 对照 + QPS 实测 | 已验证（Apple clang 21.0.0） |
-| `ex03-simd-distance.cpp` | 3.3 | 距离 SIMD：标量基线 / 手写 NEON / `-O3 -ffast-math` 自动向量化，三种构建同机实测 | 已验证（Apple clang 21.0.0 + Homebrew clang 21.1.8） |
-| `ex04-hnsw-toy.cpp` | 3.4 | toy HNSW：随机层高插入 + 分层图 + ef 搜索，recall 与耗时对暴力检索实测 | 已验证（Apple clang 21.0.0） |
-| `ex05-metadata-filter.cpp` | 3.6 | metadata filter：search-then-filter vs filter-then-search（倒排 tag），谓词检查次数断言 | 已验证（Apple clang 21.0.0） |
-| `ex06-index-persistence.cpp` | 3.7 | 向量索引持久化：定长 header + id 表 + 行主序矩阵 + FNV 校验尾；temp+fsync+rename；篡改检测 | 已验证（Apple clang 21.0.0） |
-| `ex07-faiss-bench.cpp` | 3.5/3.8 | Faiss：Flat / IVF(nprobe 扫描) / HNSW(efSearch 扫描) 的 recall-延迟曲线（聚类高斯数据） | 已验证（Apple clang 21.0.0 + faiss 1.9.0 /tmp 源码构建） |
-| `ex08-inference-serving-concepts.cpp` | 3.9 | 推理服务概念（CPU 确定性账本模型）：KV Cache 字节公式、(batch,seq) 内存表、continuous batching 调度模拟 | 已验证（Apple clang 21.0.0，验证的是账本模型输出） |
+| `ex01-distance-metrics.cpp` | 3.1 | L2 / Inner Product / Cosine 定义、恒等式、归一化后三排序同序实证 | 已验证（Apple clang） |
+| `ex02-brute-force-topk.cpp` | 3.2 | flat top-k（容量堆维护）+ 与全排序 ground truth 对照 + QPS 实测 | 已验证（Apple clang） |
+| `ex03-simd-distance.cpp` | 3.3 | 距离 SIMD：标量基线 / 手写 NEON / `-O3 -ffast-math` 自动向量化，三种构建同机实测 | 已验证（Apple clang + Homebrew clang） |
+| `ex04-hnsw-toy.cpp` | 3.4 | toy HNSW：随机层高插入 + 分层图 + ef 搜索，recall 与耗时对暴力检索实测 | 已验证（Apple clang） |
+| `ex05-metadata-filter.cpp` | 3.6 | metadata filter：search-then-filter vs filter-then-search（倒排 tag），谓词检查次数断言 | 已验证（Apple clang） |
+| `ex06-index-persistence.cpp` | 3.7 | 向量索引持久化：定长 header + id 表 + 行主序矩阵 + FNV 校验尾；temp+fsync+rename；篡改检测 | 已验证（Apple clang） |
+| `ex07-faiss-bench.cpp` | 3.5/3.8 | Faiss：Flat / IVF(nprobe 扫描) / HNSW(efSearch 扫描) 的 recall-延迟曲线（聚类高斯数据） | 已验证（Apple clang + faiss 1.9.0 /tmp 源码构建） |
+| `ex08-inference-serving-concepts.cpp` | 3.9 | 推理服务概念（CPU 确定性账本模型）：KV Cache 字节公式、(batch,seq) 内存表、continuous batching 调度模拟 | 已验证（Apple clang，验证的是账本模型输出） |
 
 ## 统一编译运行命令
 
@@ -34,7 +34,7 @@ clang++ -std=c++20 -O2 -Wall -Wextra ex01-distance-metrics.cpp -o /tmp/ph23-ex01
 
 ## 示例 3：SIMD 距离计算（ex03-simd-distance.cpp）
 
-对应主文档 3.3 与 roadmap §23 练习「距离 benchmark + SIMD 优化」。教学点：三条实现路径（标量串行链 / 手写 NEON 4 宽累加 / 编译器自动向量化）+ 基准纪律（L2 内数据防带宽压扁、预热、7 轮取中位数、volatile sink 防死代码消除——开发时踩过 `-O3 -ffast-math` 下整段循环被删除的坑）。实测（Apple clang 21.0.0，dim=128、数据 4MB L2 内）：
+对应主文档 3.3 与 roadmap §23 练习「距离 benchmark + SIMD 优化」。教学点：三条实现路径（标量串行链 / 手写 NEON 4 宽累加 / 编译器自动向量化）+ 基准纪律（L2 内数据防带宽压扁、预热、7 轮取中位数、volatile sink 防死代码消除——开发时踩过 `-O3 -ffast-math` 下整段循环被删除的坑）。实测（Apple clang，dim=128、数据 4MB L2 内）：
 
 ```text
 -O2:             l2_scalar  49.4 ns/op     l2_neon  17.9 ns/op   → 2.76x
@@ -69,7 +69,7 @@ recall@10 = 98.55%；同机同 query：HNSW 36.4 µs vs brute force 115.9 µs（
 
 ## 示例 7：Faiss 三索引 bench（ex07-faiss-bench.cpp）
 
-对应主文档 3.5/3.8 与 roadmap §23「使用 Faiss 建索引测召回率」。教学点：① `index_factory("结构,度量")` 是理解 Faiss 工程结构的入口，train/add/search 生命周期显式；② Flat 恒 recall=1.0（精确基线）；③ 用**聚类高斯数据**（Faiss 官方 demo 同款形态）扫 nprobe / efSearch，观察 recall 与耗时同向。实测（Apple clang 21.0.0 + faiss 1.9.0 /tmp 构建，聚类高斯 n=100000×64 维）：
+对应主文档 3.5/3.8 与 roadmap §23「使用 Faiss 建索引测召回率」。教学点：① `index_factory("结构,度量")` 是理解 Faiss 工程结构的入口，train/add/search 生命周期显式；② Flat 恒 recall=1.0（精确基线）；③ 用**聚类高斯数据**（Faiss 官方 demo 同款形态）扫 nprobe / efSearch，观察 recall 与耗时同向。实测（Apple clang + faiss 1.9.0 /tmp 构建，聚类高斯 n=100000×64 维）：
 
 ```text
 Flat(L2)          recall=1.0000    102.0 µs/query
@@ -99,11 +99,11 @@ clang++ -std=c++17 -O2 -Wall -Wextra ex07-faiss-bench.cpp -o /tmp/ph23-ex07 -lfa
 
 | 示例 | 工具链 | 状态 |
 |------|--------|------|
-| ex01-distance-metrics | Apple clang 21.0.0 | 已验证（零警告、断言全绿） |
-| ex02-brute-force-topk | Apple clang 21.0.0 | 已验证 |
-| ex03-simd-distance | Apple clang 21.0.0（-O2 与 -O3 -ffast-math）+ Homebrew clang 21.1.8 | 已验证（三形态、双编译器） |
-| ex04-hnsw-toy | Apple clang 21.0.0 | 已验证 |
-| ex05-metadata-filter | Apple clang 21.0.0 | 已验证 |
-| ex06-index-persistence | Apple clang 21.0.0 | 已验证 |
-| ex07-faiss-bench | Apple clang 21.0.0 + faiss 1.9.0（/tmp 源码构建） | 已验证（recall-延迟曲线；单线程 generic 构建） |
-| ex08-inference-serving-concepts | Apple clang 21.0.0 | 已验证（账本模型输出；GPU 部分未在本环境验证） |
+| ex01-distance-metrics | Apple clang | 已验证（零警告、断言全绿） |
+| ex02-brute-force-topk | Apple clang | 已验证 |
+| ex03-simd-distance | Apple clang（-O2 与 -O3 -ffast-math）+ Homebrew clang | 已验证（三形态、双编译器） |
+| ex04-hnsw-toy | Apple clang | 已验证 |
+| ex05-metadata-filter | Apple clang | 已验证 |
+| ex06-index-persistence | Apple clang | 已验证 |
+| ex07-faiss-bench | Apple clang + faiss 1.9.0（/tmp 源码构建） | 已验证（recall-延迟曲线；单线程 generic 构建） |
+| ex08-inference-serving-concepts | Apple clang | 已验证（账本模型输出；GPU 部分未在本环境验证） |

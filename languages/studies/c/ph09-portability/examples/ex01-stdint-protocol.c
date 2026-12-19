@@ -3,7 +3,7 @@
  * "尺寸契约"写进编译期; 结构体上"线"逐字段 memcpy, 规避对齐填充的平台差异;
  * 位域布局是实现定义的, 跨平台协议慎用
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex01-stdint-protocol.c -o ex01
 // 运行：./ex01
 // 验证状态：已验证（-std=c11 零警告；sizeof(proto_header_t)==16 断言通过）

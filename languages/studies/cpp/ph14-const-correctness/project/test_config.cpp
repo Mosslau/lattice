@@ -1,7 +1,7 @@
 // test_config.cpp —— 配置读取只读接口自测（ph14 project）
 // 验证：解析正确性、查询/缺失、keys、const 接口完整性（成员指针类型断言）、
 //       mutable 统计实测、只读快照（拷贝即快照）、string_view 视图稳定性。
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致，普通版 + ASan 版）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致，普通版 + ASan 版）：
 //   === 配置只读接口自测开始 ===
 //   [1] 解析：3 条有效条目（注释/空行被跳过），条目视图零拷贝
 //     size = 3（期望 3）
@@ -19,7 +19,7 @@
 //     视图 v_host 仍 = "127.0.0.1"（entries_ 只读，查询不失效视图）
 //   === 自测结束：16 组检查，0 组失败 ===
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra test_config.cpp -o build/test_config
 // 运行：    build/test_config（make test 含 ASan 变体）
 // 验证状态：已验证（两种编译器均零警告，普通版 + ASan 版输出一致）

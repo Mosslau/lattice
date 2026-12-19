@@ -1,7 +1,7 @@
 // 来源：exercises/ 练习 1 —— 泛型 Max（题目见 exercises/README.md，题解分离）
 // 一句话说明：单 T 版本处理同类型比较；双参类型版本用 std::common_type_t
 //             让混合类型（int/double）返回公共类型 double。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-01-generic-max.cpp -o sol-01-generic-max
 // 运行：./sol-01-generic-max
 // 验证状态：已验证

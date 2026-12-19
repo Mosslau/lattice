@@ -1,5 +1,5 @@
 // sol-02-echo.cpp —— 练习 2 参考实现：TCP echo server（RAII socket + 阻塞收发 + 超时）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra sol-02-echo.cpp -o sol-02
 // 运行：
 //   ./sol-02 selftest               —— 自动验证：fork 子进程连本机回环，回显一致

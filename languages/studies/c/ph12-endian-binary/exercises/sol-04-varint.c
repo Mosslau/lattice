@@ -4,7 +4,7 @@
  * 实测: 6 组边界值编码字节序列与往返全部正确; {0x80,0x80} 判非法;
  *   连续解码 3 个 varint 结果正确。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-04-varint.c -o sol04
 // 运行：./sol04（边界往返 + 非法输入 + 连续解码, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）
@@ -86,7 +86,7 @@ int main(void) {
     return ok ? 0 : 1;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * == 边界值往返 ==
  * 0            = 0          → [00] (1 字节) → 解码 0 一致
  * 127          = 127        → [7f] (1 字节) → 解码 127 一致

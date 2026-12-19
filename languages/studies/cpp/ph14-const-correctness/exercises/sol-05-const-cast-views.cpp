@@ -3,7 +3,7 @@
 //              用诚实的非 const 引用参数重构（正例对照）；再用 string_view / span
 //              把只读接口改成观察不拥有的视图形态。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 气味识别：to_upper_sneaky(const std::string&) 内 const_cast 改写实参
 //     s="hello" 调用后变 "HELLO"（const& 承诺被破坏——调用方以为只读）
 //   [2] 正例重构：to_upper(std::string&) 接口诚实，零 cast
@@ -15,7 +15,7 @@
 //     average(vector) = 3.0
 //     average(C 数组) = 4.5
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-05-const-cast-views.cpp -o /tmp/ph14-sol-05
 // 运行：    /tmp/ph14-sol-05
 // 验证状态：已验证（两种编译器均零警告，输出一致）

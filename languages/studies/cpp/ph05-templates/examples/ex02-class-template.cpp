@@ -1,7 +1,7 @@
 // 来源：05-templates.md 第 6 章示例 2 —— 类模板 Stack<T> + 全特化/偏特化
 // 一句话说明：同一个模板家族三个版本 —— 主模板（vector）、bool 全特化（deque 位压缩）、
 //             指针偏特化（自动解引用），演示编译器选「最特化」版本。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-class-template.cpp -o ex02-class-template
 // 运行：./ex02-class-template
 // 验证状态：已验证

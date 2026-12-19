@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 3 —— 优先级任务调度参考实现
 // 一句话说明：priority_queue 小顶堆调度，operator< 双键比较——
 //             priority 小的先执行，同 priority 按入队序号 seq 严格 FIFO。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-03-priority-tasks.cpp -o sol-03-priority-tasks
 // 运行：./sol-03-priority-tasks
 // 验证状态：已验证

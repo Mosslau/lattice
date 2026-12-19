@@ -1,5 +1,5 @@
 // ex02-rule-of-five.cpp —— Rule of Five（C.21）：手写析构就必须把五个都写对
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex02-rule-of-five.cpp -o /tmp/ph13-ex02
 // 运行：/tmp/ph13-ex02
 // 对照实验（故意出错路径，演示"只写析构"的后果，必须配合 ASan）：

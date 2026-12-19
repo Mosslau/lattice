@@ -1,6 +1,6 @@
 /* sol-02-ubsan-fix.c —— 参考实现: 用 UBSan 复现并修复整数类 UB
  * 坏版本(3 处整数 UB: 有符号溢出 / INT_MIN/-1 / 1<<31)的实测报告
- * (Apple clang 21.0.0, cc -fsanitize=undefined -g, 默认 recover 报错后继续):
+ * (Apple clang, cc -fsanitize=undefined -g, 默认 recover 报错后继续):
  *   runtime error: signed integer overflow: 2147483647 + 1 cannot be
  *     represented in type 'int'
  *   runtime error: division of -2147483648 by -1 cannot be represented in
@@ -11,7 +11,7 @@
  *     则在第一处溢出直接 SIGABRT, 退出码 134——CI 里"报错即失败"靠它）
  * 修复思路: 先判断再运算; 位运算改用无符号类型并把移位位数约束在 [0, 32)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -fsanitize=undefined -fno-sanitize-recover=undefined sol-02-ubsan-fix.c -o sol02
 // 运行：./sol02（3 处 UB 全部被拦截并打印说明, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 加 -fsanitize=undefined 运行零报告）

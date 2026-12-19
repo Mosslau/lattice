@@ -2,9 +2,9 @@
 
 > 先自己做，再对照 sol-* 参考实现。每题标注难度（★~★★★）。
 
-完成顺序建议：按 1~4 顺序完成。练习 1~4 与 roadmap ph17「练习」小节一一对应（策略模式封装协议解析 / 观察者实现状态变化通知 / IStorage 接口抽象 / IExecutor 接口抽象）。参考实现在 `sol-*` 文件中，做完再看。
+完成顺序建议：按 1~4 顺序完成。练习 1~4 与 roadmap ph17「练习」小节一一对应（策略模式封装协议解析 / 观察者实现状态变化通知 / IModelRuntime 接口抽象 / IPipelineStage 接口抽象）。参考实现在 `sol-*` 文件中，做完再看。
 
-> ⚠️ 每题都要求 `clang++ -std=c++17 -Wall -Wextra` 零警告、退出码语义正确（0 全过 / 非 0 有失败）——这是 ph16 留下的工程纪律，本阶段继续执行。参考实现**已验证**（Apple clang 21.0.0 本机实测：编译零警告、运行自测通过），请先自己做再对照。
+> ⚠️ 每题都要求 `clang++ -std=c++17 -Wall -Wextra` 零警告、退出码语义正确（0 全过 / 非 0 有失败）——这是 ph16 留下的工程纪律，本阶段继续执行。参考实现**已验证**（Apple clang 本机实测：编译零警告、运行自测通过），请先自己做再对照。
 
 ## 练习 1：用策略模式封装协议解析（★★★）
 
@@ -29,27 +29,27 @@
 - **验收**：运行输出每个订阅者的通知次数；退订者不再增长；重复赋值不产生通知；程序退出前无悬挂访问（ASan 构建零报告可加分）
 - **提示**：句柄要禁拷贝、可移动（一次订阅对应唯一句柄）；通知期间回调可能修改订阅表，想想怎么防迭代器失效（参考实现 `sol-02-observer.cpp`）
 
-## 练习 3：为存储引擎抽象 IStorage 接口（★★★）
+## 练习 3：为端侧推理抽象 IModelRuntime 接口（★★★）
 
-- **目标**：设计存储抽象接口，让上层服务不依赖任何具体存储实现（roadmap：为存储引擎抽象 IStorage 接口）
+- **目标**：设计推理后端抽象接口，让上层服务不依赖任何具体推理实现（roadmap：为端侧推理抽象 IModelRuntime 接口）
 - **要求**：
-    - 定义 `IStorage` 纯虚接口：`put(key, value)` / `get(key)`（返回 `std::optional<std::string>`，缺键返回 `std::nullopt`）/ `remove(key)` / `size()`（现存键数）
-    - 实现两个互不相同的实现：**MemoryStorage**（哈希表直存）与 **JournaledStorage**（内部只追加日志：set/删除墓碑两种条目，`get` 时从最新条目往前找——换一种内部设计演示「同一接口、不同内部结构」）
-    - 写一个上层 `KVClient`，只依赖 `IStorage&`（构造注入），提供 `put/get/remove/overwrite` 业务语义
-    - 同一个 KVClient 分别注入两个实现，跑同一组操作序列，可观察结果必须一致
-- **验收**：两组操作序列的输出逐行一致；`get` 缺键返回空、覆盖写取到新值、remove 后再 get 为空；能说出为什么上层不依赖具体存储类
-- **提示**：先写接口再写两个实现，最后才写 KVClient——「面向接口」的顺序会强迫你把接口设计成最小够用（参考实现 `sol-03-istorage.cpp`）
+    - 定义 `IModelRuntime` 纯虚接口：`name()` / `predict(const std::vector<double>& x)`（返回模型输出）
+    - 实现两个内部设计不同的实现：**LinearRuntime**（线性点积 + 偏置）与 **BiasRuntime**（常量偏置，便于对拍）
+    - 写一个上层 `Layer`，只依赖 `IModelRuntime&`（构造注入），提供 `run/name` 语义
+    - 同一个 `Layer` 分别注入两个实现，跑同一输入，输出符合各自模型语义
+- **验收**：`Layer.run(x)` 结果与手算一致；`Layer.name()` 透传后端名；能说出为什么上层不依赖具体推理类
+- **提示**：先写接口再写两个实现，最后才写 Layer——「面向接口」的顺序会强迫你把接口设计成最小够用（参考实现 `sol-03-imodel-runtime.cpp`）
 
-## 练习 4：为查询执行器抽象 IExecutor 接口（★★★）
+## 练习 4：为处理管线抽象 IPipelineStage 接口（★★★）
 
-- **目标**：设计 pull 模型（拉取式）执行器接口，用组合把执行节点搭成管道（roadmap：为查询执行器抽象 IExecutor 接口）
+- **目标**：设计阶段接口，用组合把多个处理阶段搭成管线（roadmap：为处理管线抽象 IPipelineStage 接口）
 - **要求**：
-    - 定义 `IExecutor` 纯虚接口：`open()` / `next()`（无更多行返回 `std::nullopt`）/ `close()` / `describe()`（返回节点描述，用于打印执行计划）
-    - 行类型自带（如 `Row{int id; std::string name; int score;}`）
-    - 实现三个节点：**ScanExecutor**（扫内存行源，非拥有引用注入）、**FilterExecutor**（包上游节点 + 谓词 `std::function<bool(const Row&)>`，谓词不通过就继续向上游拉）、**LimitExecutor**（包上游 + 行数上限）
-    - 执行器组合即管道：`scan → filter(score>=60) → limit(2)`，把结果行逐行取出打印
-    - 谓词、上限是「参数」，在组合处注入——同一个 ScanExecutor 可复用于不同管道
-- **验收**：打印出执行计划（三个 describe）与结果行；换个谓词重建管道结果随之变化；`next()` 拉空后返回空（结束语义正确）
-- **提示**：每个包装节点**独占持有**上游（`std::unique_ptr<IExecutor>` 成员），生命周期沿管道自然传递；`FilterExecutor::next()` 是「循环拉直到满足谓词或上游耗尽」（参考实现 `sol-04-iexecutor.cpp`）
+    - 定义 `IPipelineStage` 纯虚接口：`process(Signal&, std::string& err)` / `describe()`
+    - 信号类型自带（如 `Signal{std::string name; double value;}`）
+    - 实现两个阶段：**RangeStage**（按名称过滤，超范围返回错误）、**ScaleStage**（按名称做单位换算，如 km/h → m/s）
+    - 用 `Pipeline`（`std::vector<std::unique_ptr<IPipelineStage>>`）组合阶段，演示 `run()` 与 `describe()` 输出
+    - 参数（范围、系数）在组合处注入——同一个阶段可复用于不同信号名
+- **验收**：打印管线描述与换算结果；越界输入返回错误并保留现场；能说明接口隔离如何让阶段独立替换
+- **提示**：管线用 `std::vector<std::unique_ptr<IPipelineStage>>` 持有阶段；`describe()` 拼接阶段描述（参考实现 `sol-04-pipeline-stage.cpp`）
 
 > **提示**：练习 1~4 分别对应主文档 3.3（策略）/ 3.4（观察者）/ 3.7（接口抽象）/ 3.8（分层与模块边界）与 examples/ex02、ex03 及 project/ 的同主题实现——先看题目自己写，卡住再看 examples/ 的载体技术（不是抄答案，是学手法）。

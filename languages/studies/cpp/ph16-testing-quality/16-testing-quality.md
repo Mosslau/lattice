@@ -36,7 +36,7 @@ C++ 没有内建测试与格式化设施（对比 Go 的 `go test`/`gofmt`、Rus
 | llvm-cov source-based coverage | ~2016 | 按源码区域精确计数，告别 gcov 行计数的优化失真 |
 | GitHub Actions | 2019 | CI 配置入仓库（pipeline as code）成为主流 |
 
-本文示例以 **C++20** 为基线（与 ph11~ph15 一致：roadmap 主线使用 C++20），验证工具链 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**，质量工具均为 **Homebrew LLVM 21.1.8**（clang-tidy / clang-format / llvm-cov / llvm-profdata，位于 `/opt/homebrew/opt/llvm/bin/`）。本阶段示例除标注「未在本环境验证」者外均已实测。质量工具的命令行接口是各工具**最稳定**的部分之一（clang-tidy 的 `--config-file`、clang-format 的 `--style`/`--dry-run` 多年未变）——本阶段讲的「怎么配、怎么进 CI」长期有效，变的只是检查规则的默认集。
+本文示例以 **C++20** 为基线（与 ph11~ph15 一致：roadmap 主线使用 C++20），验证工具链 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**，质量工具均为 **Homebrew LLVM 21.1.8**（clang-tidy / clang-format / llvm-cov / llvm-profdata，位于 `/opt/homebrew/opt/llvm/bin/`）。本阶段示例除标注「未在本环境验证」者外均已实测。质量工具的命令行接口是各工具**最稳定**的部分之一（clang-tidy 的 `--config-file`、clang-format 的 `--style`/`--dry-run` 多年未变）——本阶段讲的「怎么配、怎么进 CI」长期有效，变的只是检查规则的默认集。
 
 ## 3. 语法与参数
 
@@ -251,7 +251,7 @@ check: matrix          # 自检：四种构建全部运行、零报告（退出�
 3. **优化级别用 `-O1`**：比 `-O0` 更接近发布代码形状又保留调试信息；ph15 实测越界类报告在 `-O0`/`-O1`/`-O2` 三档均触发，「必须 `-O0`」的旧说法不准确（演示用 `-O0` 只为行号稳定）；
 4. **平台差异要实测、写进构建脚本**——本机（macOS arm64）实测：
 
-| Sanitizer | Apple clang 21.0.0 | Homebrew clang 21.1.8 |
+| Sanitizer | Apple clang | Homebrew clang |
 |-----------|--------------------|-----------------------|
 | ASan | ✅ 可用 | ❌ **运行时初始化即挂起**（连 hello world 都卡住，实测） |
 | UBSan | ✅ 可用 | ✅ 可用 |
@@ -280,7 +280,7 @@ llvm-cov report /tmp/test_cov -instr-profile=/tmp/cov.profdata     # 汇总表
 llvm-cov show /tmp/test_cov -instr-profile=/tmp/cov.profdata       # 逐行计数
 ```
 
-实测报告（llvm-cov 21.1.8 的 `report` 默认同时出行/区域/分支三列，数字见下）：`grade.h` 行/区域覆盖 **100%**、分支 90%，`test_main.cpp` 行 79.31% / 区域 73.33% / 分支 50%——行与区域缺口全在「失败打印」分支（只有测试失败才执行），TOTAL 行 86.36% / 区域 86.67% / 分支 72.22%。**覆盖率的价值是发现没测到的路，不是追 100% 的数字**：失败处理分支盖不到是健康的，反过来为凑数字写「只调用不断言」的测试是自欺欺人。工具链注意：profraw 格式版本与 llvm-cov 版本要匹配——同用 Homebrew LLVM 21.1.8 最稳（Apple clang 21.0.0 生成的 profraw 实测也能被读，但别赌跨大版本）。
+实测报告（llvm-cov 21.1.8 的 `report` 默认同时出行/区域/分支三列，数字见下）：`grade.h` 行/区域覆盖 **100%**、分支 90%，`test_main.cpp` 行 79.31% / 区域 73.33% / 分支 50%——行与区域缺口全在「失败打印」分支（只有测试失败才执行），TOTAL 行 86.36% / 区域 86.67% / 分支 72.22%。**覆盖率的价值是发现没测到的路，不是追 100% 的数字**：失败处理分支盖不到是健康的，反过来为凑数字写「只调用不断言」的测试是自欺欺人。工具链注意：profraw 格式版本与 llvm-cov 版本要匹配——同用 Homebrew LLVM 21.1.8 最稳（Apple clang 生成的 profraw 实测也能被读，但别赌跨大版本）。
 
 gcov 路线本机实测（Apple clang）：`c++ --coverage` **分两步编译**（先 `-c` 再链接——一把梭生成的 `.gcno` 文件名带输出前缀、gcov 找不到），`gcov -n test_main.cpp` 报行覆盖 78.57%。`lcov`/`genhtml` 本机未安装（未在本环境验证），Linux CI 用法：`lcov --capture --directory build --output-file cov.info && genhtml cov.info -o html`（见 ex06）。
 
@@ -516,7 +516,7 @@ llvm-cov： 源码 ──▶ -fcoverage-mapping 把计数器直接绑到「源�
 
 ## 6. 代码示例
 
-> 说明：ex01~ex05 均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8，LLVM 工具 21.1.8）实际构建运行验证（已验证），默认构建 `-std=c++20 -Wall -Wextra` 双编译器零警告；ex06（CI）本机无 docker，未在本环境验证。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
+> 说明：ex01~ex05 均在本机（macOS arm64，Apple clang + Homebrew clang，LLVM 工具 21.1.8）实际构建运行验证（已验证），默认构建 `-std=c++20 -Wall -Wextra` 双编译器零警告；ex06（CI）本机无 docker，未在本环境验证。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
 
 ### 示例 1：单元测试（examples/ex01-*）
 
@@ -563,7 +563,7 @@ public:
 
 对应 roadmap 学习内容「ASan、TSan、UBSan」与练习「开启 ASan/TSan 构建」，承接 ph15 的工具结论。
 
-实测（Apple clang 21.0.0）：`make check` 四种构建（normal / ASan / ASan+UBSan / TSan）均输出 `parallel_sum=60`、退出码 0、零报告；`make demo-oob`（故意越界版）报 `ERROR: AddressSanitizer: heap-buffer-overflow` + `WRITE of size 4`、退出码 134。Makefile 全文含本机平台差异实测（Homebrew clang ASan 挂起 / LSan 不可用，见 3.4 表）。
+实测（Apple clang）：`make check` 四种构建（normal / ASan / ASan+UBSan / TSan）均输出 `parallel_sum=60`、退出码 0、零报告；`make demo-oob`（故意越界版）报 `ERROR: AddressSanitizer: heap-buffer-overflow` + `WRITE of size 4`、退出码 134。Makefile 全文含本机平台差异实测（Homebrew clang ASan 挂起 / LSan 不可用，见 3.4 表）。
 
 ### 示例 5：覆盖率报告（examples/ex05-coverage/）
 

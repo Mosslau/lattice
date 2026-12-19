@@ -43,6 +43,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
+- Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
 - 构建：`make`；测试：`make test`（含 ASan 变体）；演示：`make run`；清理：`make clean`
 - 验证状态：已验证（双编译器零警告；普通版 + ASan 版自测全部通过；异常路径 fd 计数归零实测；demo 三子命令与错误路径退出码实测；clean 无残留；泄漏检测 LSan 在 macOS 不支持，fd 泄漏改用 `/dev/fd` 计数实测）

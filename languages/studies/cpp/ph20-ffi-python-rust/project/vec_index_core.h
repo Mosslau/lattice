@@ -1,5 +1,5 @@
 // vec_index_core.h —— C++ 核心：brute-force 向量索引（纯 C++，不出任何二进制边界）
-// 验证环境：Apple clang 21.0.0（C++20）
+// 验证环境：Apple clang（C++20）
 // 验证状态：已验证（经 C 包装层 + C 驱动 + Python ctypes 双侧实测）
 // 边界声明：这是「玩具级」最近邻库——只做暴力线性扫描 + L2 距离，无 ANN 近似索引、
 //           无 SIMD、无持久化、无并发；真实向量库的 HNSW/IVF-PQ/SIMD 属于 roadmap

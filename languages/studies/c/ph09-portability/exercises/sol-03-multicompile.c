@@ -5,7 +5,7 @@
  * 注意: 本文件刻意只用块注释(不用行注释), 因为 C89 严格模式(-pedantic-errors)
  *       下 // 注释是错误; C89 分支的声明放在独立块的块首, 避免"声明与语句混排"
  *
- * 验证环境：Apple clang 21.0.0（cc）+ Homebrew clang 21.1.8，macOS（Darwin arm64）；
+ * 验证环境：Apple clang（cc）+ Homebrew clang，macOS（Darwin arm64）；
  *          本机 gcc 即 Apple clang（未提供真实 GCC）——在 Linux 上用 gcc 同理
  * 编译：cc -Wall -Wextra -std=c11 sol-03-multicompile.c -o sol03a
  *       clang -Wall -Wextra -std=c11 sol-03-multicompile.c -o sol03b   # 双编译器对照

@@ -1,6 +1,6 @@
 # C++ 现代 C++（C++11~C++23）阶段
 
-> 面向高性能系统、存储引擎方向，本阶段从 C++11 起掌握现代写法——用类型推断、智能指针、lambda 与类型安全格式化，告别裸资源和样板代码。
+> 面向高性能系统、嵌入式/车载与端侧 AI 方向，本阶段从 C++11 起掌握现代写法——用类型推断、智能指针、lambda 与类型安全格式化，告别裸资源和样板代码。
 
 ## 1. 概述
 
@@ -32,7 +32,7 @@ C++11（2011）是现代 C++ 的分水岭，Stroustrup 形容它"像一门新语
 
 演进主线是**在保持零成本抽象的前提下消灭样板与裸资源**：每个版本都在"更安全"与"不增加运行时开销"之间平衡——这正是嵌入式、推理引擎与高性能系统最看重的语言特质。
 
-本文示例以 **C++17** 为基线（optional/variant/结构化绑定/CTAD 可用），示例 5（std::format/std::println）需 **C++23**（编译加 `-std=c++23`），验证工具链 Apple clang 17（g++ 兼容）。
+本文示例以 **C++17** 为基线（optional/variant/结构化绑定/CTAD 可用），示例 5（std::format/std::println）需 **C++23**（编译加 `-std=c++23`），验证工具链 Apple clang（g++ 兼容）。
 
 ## 3. 语法与参数
 
@@ -363,7 +363,7 @@ void demo_closure() {
 
 ## 6. 代码示例
 
-> 说明：每个示例的完整可运行文件在 [`examples/`](./examples/) 目录。验证环境 Apple clang 17（g++ 兼容）：示例 1~4 编译命令统一 `g++ -Wall -Wextra -std=c++17`，示例 5 涉及 `<format>`/`<print>` 用 `-std=c++23`，完整命令见 examples/README.md。
+> 说明：每个示例的完整可运行文件在 [`examples/`](./examples/) 目录。验证环境 Apple clang（g++ 兼容）：示例 1~4 编译命令统一 `g++ -Wall -Wextra -std=c++17`，示例 5 涉及 `<format>`/`<print>` 用 `-std=c++23`，完整命令见 examples/README.md。
 
 ### 示例 1：智能指针管理资源（make_unique / make_shared，RAII 替代裸 new/delete）
 

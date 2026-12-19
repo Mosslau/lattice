@@ -1,5 +1,5 @@
 // ex03-const-reference-params.cpp —— const 引用参数：接口承诺"只读"，且大对象零拷贝（F.16）
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex03-const-reference-params.cpp -o /tmp/ph14-ex03
 // 运行：/tmp/ph14-ex03
 #include <cstdio>

@@ -1,6 +1,6 @@
 # C++ 标准、编译器与可移植性阶段
 
-> 面向高性能系统、存储引擎方向，本阶段能看懂 C++ 标准演进（C++11~C++23）与三大编译器（GCC/Clang/MSVC）的差异，会用平台宏与条件编译隔离平台相关代码，能识别 ABI 与标准库实现差异带来的二进制兼容风险，让"能编译"升级为"同一份代码多编译器多平台都能构建"。
+> 面向高性能系统、嵌入式/车载与端侧 AI 方向，本阶段能看懂 C++ 标准演进（C++11~C++23）与三大编译器（GCC/Clang/MSVC）的差异，会用平台宏与条件编译隔离平台相关代码，能识别 ABI 与标准库实现差异带来的二进制兼容风险，让"能编译"升级为"同一份代码多编译器多平台都能构建"。
 
 ## 1. 概述
 
@@ -22,7 +22,7 @@
 
 C++ 标准由 ISO/IEC 14882 规定，节奏是"**标准先行、编译器跟进**"：1998 年 C++98 确立模板、STL、异常、RTTI 等核心能力，此后近十年几乎停滞（2003 年只有一次小修）；2011 年 C++11 带来语言史上最大的一次现代化——`auto`、lambda、移动语义、智能指针、`nullptr`；此后进入三年一版的节奏：C++14 小步改进（泛型 lambda、auto 返回类型推导）、C++17 补全实用特性（结构化绑定、if constexpr、std::filesystem、string_view）、C++20 大规模扩展（concepts、ranges、协程、modules、std::format）、C++23 收尾（std::print、std::expected、mdspan）。关键认知：**标准是"文档"先发布，编译器逐个特性实现，且三大编译器节奏不一**——查支持度要看特性表，查标准细节看权威参考。
 
-| 标准 | 发布时间 | 标志性特性 | 支持现状（本机 Apple clang 21 实测；GCC/MSVC 未在本环境验证） |
+| 标准 | 发布时间 | 标志性特性 | 支持现状（本机 Apple clang 实测；GCC/MSVC 未在本环境验证） |
 |------|---------|-----------|-------------------------------------------------------------|
 | C++98 | 1998 | 模板、STL、异常、RTTI | 全支持（后续标准的基线） |
 | C++11 | 2011 | auto、lambda、移动语义、智能指针、nullptr | 全支持 |
@@ -33,7 +33,7 @@ C++ 标准由 ISO/IEC 14882 规定，节奏是"**标准先行、编译器跟进*
 
 三年一版让 C++ 持续吸收现代语言特性，但也放大了"**编译器支持和语言标准不是完全同步**"：C++20 发布几年后，三大编译器仍没把全部特性实现完——modules 在 GCC 上支持不完整、MSVC 与 Clang 各有各的编译标志（ph10 已见）；C++23 的 mdspan 至今只有部分实现。可移植代码因此要以"**三套编译器共同支持的特性交集**"为基准，写之前查特性表而不是想当然。权威参考：cppreference（含各标准版本差异与跨编译器 Compiler support 特性表）、isocpp.org（标准委员会官网，含 FAQ 与提案）；编译器侧分别是 gcc.gnu.org/projects/cxx-status.html、clang.llvm.org/cxx_status.html、learn.microsoft.com 的 C++ 标准符合性表。
 
-本文示例以 **C++20** 为基线（roadmap 自第 6 节起主线使用 C++20 特性，`-std=c++20` 是当前稳定度与功能的平衡点；特性边界演示同时用 `-std=c++14/17/20` 对照），验证工具链为 **Apple clang 21.0.0（`c++`/`g++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的内容如实标注「未在本环境验证」。`__cplusplus`/特性测试宏/平台宏这一套语法是 C++ 生态里**最稳定、最值得先掌握**的可移植性基础：二十多年没大变，学会后长期复用。
+本文示例以 **C++20** 为基线（roadmap 自第 6 节起主线使用 C++20 特性，`-std=c++20` 是当前稳定度与功能的平衡点；特性边界演示同时用 `-std=c++14/17/20` 对照），验证工具链为 **Apple clang（`c++`/`g++`，g++ 兼容）+ Homebrew clang（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的内容如实标注「未在本环境验证」。`__cplusplus`/特性测试宏/平台宏这一套语法是 C++ 生态里**最稳定、最值得先掌握**的可移植性基础：二十多年没大变，学会后长期复用。
 
 ## 3. 语法与参数
 
@@ -59,7 +59,7 @@ C++ 标准由 ISO/IEC 14882 规定，节奏是"**标准先行、编译器跟进*
 
 - 本机实测（已验证）：`-std=c++14/17/20/23` 分别得到 `201402L/201703L/202002L/202302L`，Apple clang 与 Homebrew clang 一致
 - **坑：MSVC 默认把 `__cplusplus` 报成 199711L**——除非加 `/Zc:__cplusplus`（微软文档值，未在本环境验证）
-- **坑：不写 `-std=` 时默认标准各家不同**——本机实测 Apple clang 21 默认 `gnu++14`（`__cplusplus=201402L`），Homebrew clang 21 默认 `gnu++17`（`201703L`）；GCC 默认 `gnu++17`（据公开资料，未验证）、MSVC 默认 C++14（需 `/std:` 显式指定，据公开资料，未验证）。**判标准前先确认 `-std=` 真的生效了**
+- **坑：不写 `-std=` 时默认标准各家不同**——本机实测 Apple clang 默认 `gnu++14`（`__cplusplus=201402L`），Homebrew clang 默认 `gnu++17`（`201703L`）；GCC 默认 `gnu++17`（据公开资料，未验证）、MSVC 默认 C++14（需 `/std:` 显式指定，据公开资料，未验证）。**判标准前先确认 `-std=` 真的生效了**
 - **特性测试宏（Feature Test Macro）**：`__has_include(头文件)` 判断头文件是否存在（C++17 标准化）、`__has_cpp_attribute(属性)` 判断属性支持（见 3.4）、C++20 起标准化的 `__cpp_*`/`__cpp_lib_*` 系列（如 `__cpp_lib_filesystem`、`__cpp_concepts`）精确到单个特性
 - 判断"能不能用某个特性"优先用特性测试宏：`#if __has_include(<optional>)` 回答"这个库在不在"，比 `#if __cplusplus >= 201703L` 回答"编译器声称什么标准"更贴近真相
 
@@ -145,7 +145,7 @@ struct Pragmatic { int value = 2; };
 
 要点：
 
-- 用 `__has_cpp_attribute(名字)` 判断属性支持度，返回值是引入版本。本机实测（已验证，Apple clang 21）：`deprecated` = 201309（C++14）、`nodiscard` = 201907、`likely` = 201803
+- 用 `__has_cpp_attribute(名字)` 判断属性支持度，返回值是引入版本。本机实测（已验证，Apple clang）：`deprecated` = 201309（C++14）、`nodiscard` = 201907、`likely` = 201803
 - **公共 API 要退役时用 `[[deprecated("改用新接口")]]` 过渡**，比直接删掉/静默改掉安全；`[[nodiscard]]` 适合"忽略返回值必然出 bug"的函数（如打开资源类的接口）
 - **坑：老代码里的 `__attribute__((deprecated))`/`__declspec(deprecated)` 是编译器私有写法**，新代码一律用标准属性；特性检测写法见 3.1
 
@@ -173,7 +173,7 @@ int main() {
 }
 ```
 
-本机实测输出（已验证，Apple clang 21 与 Homebrew clang 21 一致）：
+本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 
 ```text
 int8_t=1  int16_t=2  int32_t=4  int64_t=8
@@ -220,7 +220,7 @@ roundtrip=16909060 (OK)
 
 **必会概念：GCC、Clang、MSVC 是三个独立实现，标准支持、预定义宏、告警体系各有差异**（本机实测列；未实测列如实标注）：
 
-| 维度 | Apple clang 21（本机实测） | Homebrew clang 21（本机实测） | GCC | MSVC |
+| 维度 | Apple clang（本机实测） | Homebrew clang（本机实测） | GCC | MSVC |
 |------|---------------------------|------------------------------|-----|------|
 | 默认标准 | gnu++14（`__cplusplus=201402L`） | gnu++17（`201703L`） | gnu++17（据公开资料，未验证） | C++14（需 `/std:c++17` 等显式指定，据公开资料，未验证） |
 | 常用警告 | `-Wall -Wextra -Wpedantic` | 同左 | 同左 | `/W4`、`/WX`（警告即错误） |
@@ -294,7 +294,7 @@ c++filt __Z1fi                             # 3. 还原：f(int)
 - **GCC** 稳健：实现保守但成熟，是 Linux 服务器默认选择，长尾平台支持最好
 - **MSVC** 跟随生态需求：Windows 生态优先，Modules 支持落地早，但 `__cplusplus` 等宏行为与 GCC/Clang 不一致
 - 标准三年一版、编译器按季度/年度发版 → **特性表上"部分支持/待实现"长期存在**（C++20 发布几年后 modules 仍未三家完全一致，见 3.7）
-- 同一特性在不同编译器下的"宽容度"不同：旧标准模式下新特性会被当**扩展**接受并告警。本机实测（已验证，Apple clang 21）：`-std=c++14` 下结构化绑定只是 `-Wc++17-extensions` 警告（报 `decomposition declarations are a C++17 extension`），而 `-pedantic-errors` 才把它升级为错误；concepts 在 C++14/17 下直接报 `unknown type name 'concept'` 编译错误（见 6. 示例 3）
+- 同一特性在不同编译器下的"宽容度"不同：旧标准模式下新特性会被当**扩展**接受并告警。本机实测（已验证，Apple clang）：`-std=c++14` 下结构化绑定只是 `-Wc++17-extensions` 警告（报 `decomposition declarations are a C++17 extension`），而 `-pedantic-errors` 才把它升级为错误；concepts 在 C++14/17 下直接报 `unknown type name 'concept'` 编译错误（见 6. 示例 3）
 - 实践结论：**写可移植代码 = 以多套编译器共同支持的交集为准 + 特性测试宏探测 + CI 矩阵验证 + `-Wpedantic` 抓非标准扩展**；把"换编译器报错"当常态演练，而不是最后一刻的惊吓
 
 ## 5. 使用场景
@@ -318,7 +318,7 @@ c++filt __Z1fi                             # 3. 还原：f(int)
 
 ## 6. 代码示例
 
-> 说明：示例均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra` 零警告；Windows 分支用 `-D_WIN32` 在本机交叉验证。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
+> 说明：示例均在本机（macOS arm64，Apple clang + Homebrew clang）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra` 零警告；Windows 分支用 `-D_WIN32` 在本机交叉验证。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
 
 ### 示例 1：平台分支 + 特性检测（examples/ex03-condcompile.cpp）
 
@@ -373,7 +373,7 @@ c++      -std=c++20 -Wall -c warn.cpp -o /dev/null
 clang++  -std=c++20 -Wall -c warn.cpp -o /dev/null
 ```
 
-实测输出（已验证，Apple clang 21 与 Homebrew clang 21 完全一致）：
+实测输出（已验证，Apple clang 与 Homebrew clang 完全一致）：
 
 ```text
 warn.cpp:3:11: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
@@ -383,7 +383,7 @@ warn.cpp:10:15: warning: result of comparison of constant 0 with expression of t
 2 warnings and 1 error generated.
 ```
 
-要点：**clang 21 把链式比较当 error（不是 warning）**，而赋值当条件只是 `-Wparentheses` 警告 + fix-it 修复建议；同一告警的命名各家不同（Clang `-Wtautological-constant-compare` 本机实测，GCC `-Wbool-compare` 据公开资料未验证）。**坑：只依赖某一个编译器的告警会漏报另一家的视角**——跨编译器项目在 CI 矩阵里多套都开，`-Werror`/`/WX` 把告警升级为错误。修复版（`==` + 显式 `&&`）双编译器零警告，见 `exercises/sol-01-fix-warnings.cpp`。
+要点：**Apple clang 把链式比较当 error（不是 warning）**，而赋值当条件只是 `-Wparentheses` 警告 + fix-it 修复建议；同一告警的命名各家不同（Clang `-Wtautological-constant-compare` 本机实测，GCC `-Wbool-compare` 据公开资料未验证）。**坑：只依赖某一个编译器的告警会漏报另一家的视角**——跨编译器项目在 CI 矩阵里多套都开，`-Werror`/`/WX` 把告警升级为错误。修复版（`==` + 显式 `&&`）双编译器零警告，见 `exercises/sol-01-fix-warnings.cpp`。
 
 ### 示例 3：C++14 → C++17 → C++20 特性边界（文档内嵌演示）
 
@@ -411,7 +411,7 @@ c++ -std=c++17 features.cpp -o /dev/null   # 期望报错（只剩 concepts）
 c++ -std=c++20 features.cpp -o feat && ./feat
 ```
 
-实测输出（已验证，Apple clang 21，行号随文件内容略有出入）：
+实测输出（已验证，Apple clang，行号随文件内容略有出入）：
 
 ```text
 # -std=c++14（摘录）：
@@ -450,14 +450,14 @@ clang++ -std=c++20 -Wall -Wextra ex04-compilers.cpp -o /tmp/ex04-hb && /tmp/ex04
 实测输出（已验证，节选）：
 
 ```text
-# Apple clang 21.0.0（c++）:
+# Apple clang（c++）:
 compiler family: Clang
   __clang_major__ = 21, __clang_minor__ = 0
   __GNUC__        = 4.2.1 (GCC 主版本号；Clang 下是兼容值)
   __cplusplus     = 202002
   __VERSION__     = "Apple LLVM 21.0.0 (clang-2100.1.1.101)"
 
-# Homebrew clang 21.1.8（clang++）:
+# Homebrew clang（clang++）:
 compiler family: Clang
   __clang_major__ = 21, __clang_minor__ = 1
   __GNUC__        = 4.2.1 (GCC 主版本号；Clang 下是兼容值)

@@ -1,5 +1,5 @@
 // sol-04-filexfer.cpp —— 练习 4 参考实现：文件传输工具（send/verify 子命令 + FNV-1a 校验）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra sol-04-filexfer.cpp -o sol-04
 // 运行：
 //   ./sol-04 selftest               —— 自动验证：随机文件 → send → verify 通过；篡改 → verify 失败

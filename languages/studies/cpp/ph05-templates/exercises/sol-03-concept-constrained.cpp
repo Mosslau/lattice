@@ -1,7 +1,7 @@
 // 来源：exercises/ 练习 3 —— concept 约束泛型函数（题目见 exercises/README.md，题解分离）
 // 一句话说明：自定义 concept Numeric 约束泛型 sum，简写形式与 requires 子句
 //             是等价写法；string 传入时编译期报 constraints not satisfied。
-// 验证环境：Apple clang 17（g++ 兼容），C++20（涉及 concept）
+// 验证环境：Apple clang（g++ 兼容），C++20（涉及 concept）
 // 编译：g++ -Wall -Wextra -std=c++20 sol-03-concept-constrained.cpp -o sol-03-concept-constrained
 // 运行：./sol-03-concept-constrained
 // 验证状态：已验证

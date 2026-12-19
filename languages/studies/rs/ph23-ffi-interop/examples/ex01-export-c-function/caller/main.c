@@ -3,7 +3,7 @@
  * 教学要点：本文件刻意【手工写 extern 声明】而不引入生成的头文件——与 ex05
  * （cbindgen 自动生成头文件）形成对照，演示「手工声明易漏/易错，生成器保同步」。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 编译/链接/运行命令（在 examples/ex01-export-c-function/ 下执行，假设已 cargo build --release）：
  *   # 1. 先构建 Rust 库（cdylib + staticlib 同时产出）
  *   export PATH="$HOME/.cargo/bin:$PATH"

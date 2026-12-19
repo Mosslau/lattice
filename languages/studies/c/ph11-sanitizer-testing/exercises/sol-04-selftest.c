@@ -2,11 +2,11 @@
  * 练习要点: 给 check_len / is_leap 写自测, 故意留一个 off-by-one 让测试
  *   失败、定位、修复——测试的价值在于能抓住回归。
  * 实测: 全部用例通过时输出 11 个 [PASS] + "自测通过: 11 个断言全部通过",
- *   退出码 0（Apple clang 21.0.0 实测）。
+ *   退出码 0（Apple clang 实测）。
  * 反证: 把 is_leap 的 `y % 400 == 0` 改成 `y % 400 != 0` 后重编译,
  *   5 个闰年相关用例应 [FAIL]（实测 5 个, 退出码 1）——"故意引入 bug"验证法。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -O1 -g sol-04-selftest.c -o sol04
 // 运行：./sol04（11 个断言全过, 退出码 0; CI 用法: ./sol04 && echo OK）
 // 验证状态：已验证（-Wall -Wextra 零警告; 加 -fsanitize=address,undefined 运行零报告）

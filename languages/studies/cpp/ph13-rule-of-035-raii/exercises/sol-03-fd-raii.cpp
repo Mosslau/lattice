@@ -2,7 +2,7 @@
 // 练习 3 要求：unique_fd move-only、析构 close、用 fcntl(F_GETFD) 实测句柄确已关闭、
 //   异常路径不泄漏。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致；
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致；
 // fd 编号 3/4/5/6 每次运行可能不同）：
 //   [1] socketpair 建立双向通道
 //     open fd=3
@@ -27,7 +27,7 @@
 //     close(fd=4)（析构自动调用）
 //     close(fd=3)（析构自动调用）
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-03-fd-raii.cpp -o /tmp/ph13-sol-03
 // 运行：    /tmp/ph13-sol-03
 // 验证状态：已验证（两种编译器均零警告；fcntl 实测作用域外 fd 已 EBADF）

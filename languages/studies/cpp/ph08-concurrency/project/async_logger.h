@@ -1,5 +1,5 @@
 // async_logger.h —— 异步日志系统接口
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 自包含头文件：只依赖标准库
 #ifndef PH08_ASYNC_LOGGER_H
 #define PH08_ASYNC_LOGGER_H

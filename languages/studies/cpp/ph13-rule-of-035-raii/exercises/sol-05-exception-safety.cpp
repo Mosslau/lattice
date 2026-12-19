@@ -3,7 +3,7 @@
 //   (b) assign() 提供强保证（copy-and-swap），失败时目标对象原封不动。
 //   用计数器与"按需抛异常"的源对象实测两条性质。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 构造：第二个资源失败 → 第一个随成员析构，存活归零
 //     ctor 主缓冲 64B（存活 1）
 //     dtor 主缓冲 64B（存活 0）
@@ -38,7 +38,7 @@
 //     dtor 备用缓冲 16B（存活 1）
 //     dtor 主缓冲 16B（存活 0）
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-05-exception-safety.cpp -o /tmp/ph13-sol-05
 // 运行：    /tmp/ph13-sol-05
 // 验证状态：已验证（两种编译器均零警告；异常路径实测零泄漏、目标不变）

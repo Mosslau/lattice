@@ -2,7 +2,7 @@
  * 把"int/long 声明"的协议头改成 uint16_t/uint32_t 固定宽度, 加 _Static_assert
  * 尺寸契约; 提供 pack/unpack 打包解包函数, 字段打印一律用 PRIx32/PRIx64 格式宏
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-01-protocol-fields.c -o sol01
 // 运行：./sol01（题目与验收见 exercises/README 练习 1）
 // 验证状态：已验证（-std=c11 零警告; 打包→解包往返一致, 尺寸断言通过）

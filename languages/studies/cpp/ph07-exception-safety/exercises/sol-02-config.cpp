@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/exercises/README.md 练习 2
 // 说明：配置读取模块——key=value 解析 + 类型转换 + 默认值 + 明确异常
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 exercises/sol-02-config.cpp -o sol02
 // 运行：./sol02
 // 验证状态：已验证

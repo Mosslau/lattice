@@ -1,7 +1,7 @@
 # exercises —— 现代 C++ 阶段练习
 
 > 先自己做，再对照 sol-* 参考实现。每题标注难度（★~★★★）。
-> 验证环境：Apple clang 17（g++ 兼容）。练习 3 涉及 `<format>`/`<print>` 用 `-std=c++23`，其余用 `-std=c++17`。
+> 验证环境：Apple clang（g++ 兼容）。练习 3 涉及 `<format>`/`<print>` 用 `-std=c++23`，其余用 `-std=c++17`。
 > 建议完成顺序：1 → 2 → 3 → 4 → 5。
 
 ## 练习 1：用 unique_ptr 管理对象（★）

@@ -1,7 +1,7 @@
 // 来源：04-stl.md 第 6 章示例 3 —— 优先级任务调度（priority_queue + 自定义比较）
 // 一句话说明：用 std::priority_queue 按优先级处理任务，operator< 反向实现小顶堆，
 //             数字越小的优先级越高、先被弹出。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex03-priority-tasks.cpp -o ex03-priority-tasks
 // 运行：./ex03-priority-tasks
 // 验证状态：已验证

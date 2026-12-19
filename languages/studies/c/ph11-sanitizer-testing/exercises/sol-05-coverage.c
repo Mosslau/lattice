@@ -1,5 +1,5 @@
 /* sol-05-coverage.c —— 参考实现: 生成覆盖率报告并补测
- * 第一版(只跑合法路径)的实测覆盖(Apple clang 21.0.0 + Apple gcov, macOS;
+ * 第一版(只跑合法路径)的实测覆盖(Apple clang + Apple gcov, macOS;
  * 本机 .gcda 名带可执行名前缀 sol05-sol-05-coverage.gcda, Linux gcc 直接
  * 是 sol-05-coverage.gcda):
  *   Lines executed:72.73% of 22      ← report_corrupt 的行显示 #####
@@ -12,7 +12,7 @@
  * 覆盖率的用途是指引补测, 不是数字本身——报告里的 ##### 与 taken 0%
  * 就是"没测到的路径"清单。
  */
-// 验证环境：Apple clang 21.0.0（cc）+ Apple gcov（/usr/bin/gcov），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc）+ Apple gcov（/usr/bin/gcov），macOS（Darwin arm64）
 // 编译：cc --coverage -g sol-05-coverage.c -o sol05（--coverage 即插桩编译）
 // 运行：./sol05                → 第一版路径(只走合法路径)
 //       ./sol05 full           → 补测版(触发错误分支 + 调用 report_corrupt)

@@ -11,7 +11,7 @@
 //      （调 ts_destroy）→ lib 后析构（dlclose）。顺序由语言保证，人不会忘。
 //   4. 输出会显示每个对象析构发生在 dlclose 之前（看打印顺序即可验证）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 前置：先按 ex05-plugin-object.cpp 文件头编译 /tmp/libtextstats.dylib
 // 编译宿主：
 //   clang++ -std=c++20 -Wall -Wextra ex05-lifecycle-host.cpp -o /tmp/ph19cpp-ex05-host

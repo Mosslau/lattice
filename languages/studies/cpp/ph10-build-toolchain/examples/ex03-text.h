@@ -1,5 +1,5 @@
 // ex03-text.h —— 动态库示例：头文件（声明）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 使用方式：ex03-dynlib.cpp 编译为动态库 libex03.dylib，ex03-main.cpp 链接之
 #ifndef EX03_TEXT_H
 #define EX03_TEXT_H

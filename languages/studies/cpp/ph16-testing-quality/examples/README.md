@@ -1,6 +1,6 @@
 # examples —— C++ 测试、静态分析与代码规范阶段完整示例
 
-验证环境：macOS arm64，Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`），C++20（libc++）；clang-tidy / clang-format / llvm-cov / llvm-profdata 均为 Homebrew LLVM 21.1.8（`/opt/homebrew/opt/llvm/bin/`）。ex01~ex05 已在本环境实际构建运行验证（已验证），双编译器 `-std=c++20 -Wall -Wextra` **零警告**；ex06（CI 配置）本机无 docker，**未在本环境验证**。**全部构建产物输出到 /tmp 或各自 build/，验证后清理，仓库不落二进制**。
+验证环境：macOS arm64，Apple clang（`c++`）+ Homebrew clang（`clang++`），C++20（libc++）；clang-tidy / clang-format / llvm-cov / llvm-profdata 均为 Homebrew LLVM 21.1.8（`/opt/homebrew/opt/llvm/bin/`）。ex01~ex05 已在本环境实际构建运行验证（已验证），双编译器 `-std=c++20 -Wall -Wextra` **零警告**；ex06（CI 配置）本机无 docker，**未在本环境验证**。**全部构建产物输出到 /tmp 或各自 build/，验证后清理，仓库不落二进制**。
 
 ## 本机工具探测结论（写文档前逐一实测）
 
@@ -39,7 +39,7 @@ c++ -std=c++20 -Wall -Wextra ex01-test-mini.cpp -o /tmp/ph16cpp-ex01 && /tmp/ph1
 # 2. GoogleTest / Catch2 版：见 ex01-test-gtest.cpp / ex01-test-catch2.cpp 文件头（未在本环境验证）
 ```
 
-本机实测（Apple clang 21.0.0）：输出 `[运行]/[通过] CalculatorTest.Add` 等 3 个用例 + `[汇总] 3 个用例，0 个失败`，退出码 0。要点：**测试程序的退出码就是 CI 信号**；`TEST` 用例靠全局注册器在 main 之前自动登记（GoogleTest 同原理）；`EXPECT`（失败后继续）与 `ASSERT`（失败即中止）的区别见 gtest 版注释。
+本机实测（Apple clang）：输出 `[运行]/[通过] CalculatorTest.Add` 等 3 个用例 + `[汇总] 3 个用例，0 个失败`，退出码 0。要点：**测试程序的退出码就是 CI 信号**；`TEST` 用例靠全局注册器在 main 之前自动登记（GoogleTest 同原理）；`EXPECT`（失败后继续）与 `ASSERT`（失败即中止）的区别见 gtest 版注释。
 
 ## 示例 2：clang-tidy（ex02-tidy-demo.cpp + ex02.clang-tidy）
 
@@ -81,7 +81,7 @@ make demo-oob
 make clean
 ```
 
-本机实测（Apple clang 21.0.0）：`make check` 四种构建均输出 `parallel_sum=60`、退出码 0、零 Sanitizer 报告；`make demo-oob` 报 `ERROR: AddressSanitizer: heap-buffer-overflow` + `WRITE of size 4`（退出码 134）。要点：TSan 与 ASan **不能同进程共存**（ph15 3.5），必须独立二进制；**本机 Homebrew clang 21.1.8 的 ASan 运行时初始化即挂起**（实测，Makefile 文件头有记录），Sanitizer 构建一律用 Apple clang；LSan 在 macOS 不可用（Apple clang 编译报错，Homebrew 运行挂起）。
+本机实测（Apple clang）：`make check` 四种构建均输出 `parallel_sum=60`、退出码 0、零 Sanitizer 报告；`make demo-oob` 报 `ERROR: AddressSanitizer: heap-buffer-overflow` + `WRITE of size 4`（退出码 134）。要点：TSan 与 ASan **不能同进程共存**（ph15 3.5），必须独立二进制；**本机 Homebrew clang 的 ASan 运行时初始化即挂起**（实测，Makefile 文件头有记录），Sanitizer 构建一律用 Apple clang；LSan 在 macOS 不可用（Apple clang 编译报错，Homebrew 运行挂起）。
 
 ## 示例 5：覆盖率（ex05-coverage/）
 

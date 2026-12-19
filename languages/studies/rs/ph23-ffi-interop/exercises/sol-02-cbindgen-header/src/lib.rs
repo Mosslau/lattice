@@ -4,7 +4,7 @@
 //! C 侧 include 头文件计算 1/2 + 1/3。
 //! 教学点：这里的每段 doc 注释都会被 cbindgen 原样搬进 .h——
 //! 先写对 Rust 侧注释，头文件文档就有了。
-//! 验证环境：cargo/rustc 1.92.0 + cbindgen 0.27.0 + Apple clang 21.0.0，本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + cbindgen 0.27.0 + Apple clang，本机实测「已验证」。
 
 use std::os::raw::c_longlong;
 

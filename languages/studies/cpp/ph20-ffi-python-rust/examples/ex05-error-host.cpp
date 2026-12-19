@@ -1,5 +1,5 @@
 // ex05-error-host.cpp —— 异常 → 错误码 → 错误路径逐条触发
-// 验证环境：Apple clang 21.0.0（C++20）；前置：先按 ex01 编出 /tmp/libvtest.dylib
+// 验证环境：Apple clang（C++20）；前置：先按 ex01 编出 /tmp/libvtest.dylib
 // 构建/运行（examples/ 目录内）：
 //   clang++ -std=c++20 -Wall -Wextra ex05-error-host.cpp -L/tmp -lvtest -o /tmp/ph20-ex05
 //   /tmp/ph20-ex05

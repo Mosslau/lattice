@@ -47,4 +47,4 @@
   - 在注释里说明 Python / Rust 侧如何消费：Python `byref(c_int)` 读 err_out、`c_char_p` 读 errstr；Rust `*mut c_int` + `*const c_char`
 - **验收**：`cc -Wall -Wextra -std=c11` 零警告；运行输出每个错误码的 errstr 与设计一致、PASS 计数全过、退出码 0
 
-> **提示**：练习 1~4 依次对应主文档 3.6（Python ctypes）、3.5（C++ 调 C 与包装层）、3.7（Rust FFI）、3.4（错误码与错误消息）的知识与 examples/ 对应示例——先独立完成，再对照 `sol-*` 复盘。所有 sol 文件头的「验证环境/编译/运行/验证状态」块里的数字与输出均来自本机（Apple clang 21.0.0 + Python 3.13.9 + rustc 1.92.0，macOS arm64）实测。
+> **提示**：练习 1~4 依次对应主文档 3.6（Python ctypes）、3.5（C++ 调 C 与包装层）、3.7（Rust FFI）、3.4（错误码与错误消息）的知识与 examples/ 对应示例——先独立完成，再对照 `sol-*` 复盘。所有 sol 文件头的「验证环境/编译/运行/验证状态」块里的数字与输出均来自本机（Apple clang + Python 3.13.9 + rustc 1.92.0，macOS arm64）实测。

@@ -1,5 +1,5 @@
 // examples/ex03-fsync.c —— fsync/fdatasync 的语义与耗时实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
 // 编译：cc -Wall -Wextra -std=c11 ex03-fsync.c -o ex03
 // 运行：./ex03（演示文件写 /tmp/ph13-ex03-*.bin，运行后删除，退出码 0）
 // 注意：耗时数字与机器/磁盘相关，以下为本文档引用的一次实测值；你的机器上

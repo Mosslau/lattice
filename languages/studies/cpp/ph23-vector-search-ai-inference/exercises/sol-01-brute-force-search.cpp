@@ -7,7 +7,7 @@
 //   ② top-k = 容量 k 的最大堆：堆顶是"当前第 k 差"，新距离更小就替换；
 //   ③ 距离评估计数（可观测"暴力检索到底算了几次距离"）。
 // 资源管理：纯 std::vector 持有（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra sol-01-brute-force-search.cpp -o /tmp/ph23-sol01 && /tmp/ph23-sol01
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

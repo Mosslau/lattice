@@ -1,5 +1,5 @@
 // 来源：project/ —— kvstore 内存表自测（assert 全过则输出一行）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99
 // 编译：gcc -Wall -Wextra -std=c99 kv.c main.c -o kvstore
 // 运行：./kvstore
 // 验证状态：已验证

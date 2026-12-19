@@ -41,6 +41,6 @@
 
 ## 验证环境
 
-- Apple clang 21（g++ 兼容），`-std=c++20 -Wall -Wextra`，GNU Make 3.81，产物在 `build/`（Release 在 `build-release/`）
+- Apple clang（g++ 兼容），`-std=c++20 -Wall -Wextra`，GNU Make 3.81，产物在 `build/`（Release 在 `build-release/`）
 - 构建：`make`；测试：`make test`；Release：`make release`；清理：`make clean`
 - 验证状态：已验证（编译零警告 + 全部断言通过 + 增量/头依赖 touch 实测 + Debug/Release 双轨互不污染；验证在 /tmp 副本中进行，仓库无产物残留）

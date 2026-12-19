@@ -1,6 +1,6 @@
 # examples —— 异常、安全与工程规范阶段完整示例
 
-验证环境：Apple clang 17（g++ 兼容），`-Wall -Wextra -std=c++17`。
+验证环境：Apple clang（g++ 兼容），`-Wall -Wextra -std=c++17`。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -18,4 +18,4 @@
 - ex04 的 mutex 是「线程安全预留」——ph08 之前单线程即可运行，加锁为后续并发打底
 - ex05 的 `assert` 仅在 debug 构建生效；`static_assert` 在编译期检查
 
-五个示例均已在 Apple clang 17（g++ 兼容）下以 `-Wall -Wextra -std=c++17` 编译零警告并运行验证（已验证）。
+五个示例均已在 Apple clang（g++ 兼容）下以 `-Wall -Wextra -std=c++17` 编译零警告并运行验证（已验证）。

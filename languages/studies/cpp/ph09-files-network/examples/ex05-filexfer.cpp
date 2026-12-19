@@ -1,5 +1,5 @@
 // ex05-filexfer.cpp —— 文件传输工具：二进制分块读写 + 校验和
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex05-filexfer.cpp -o ex05
 // 运行：
 //   ./ex05 selftest               —— 自动验证：生成随机文件 → 分块复制 → 校验一致

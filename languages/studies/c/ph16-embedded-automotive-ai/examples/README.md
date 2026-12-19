@@ -2,7 +2,7 @@
 
 本目录是主文档第 6 章示例 1~6 的完整可运行版，覆盖 roadmap ph16「学习内容」的六大块：MMIO 寄存器与位操作（ex01）、CAN 帧与 DBC 信号编解码（ex02）、环形缓冲与滑窗特征（ex03）、INT8 定点量化推理（ex04）、向量距离与 top-K（ex05）、行程状态机与 DTC 关联（ex06）。
 
-验证环境（本机实测）：**Apple clang 17.0.0**（`cc`，macOS arm64）。全部 C 代码 `cc -Wall -Wextra -std=c11` 编译零警告，示例退出码 0；产物一律写 `/tmp/ph16c-ex/`，仓库零残留。
+验证环境（本机实测）：**Apple clang**（`cc`，macOS arm64）。全部 C 代码 `cc -Wall -Wextra -std=c11` 编译零警告，示例退出码 0；产物一律写 `/tmp/ph16c-ex/`，仓库零残留。
 
 ## 一键构建与运行
 

@@ -1,7 +1,7 @@
 // 来源：05-templates.md 第 6 章示例 4 —— 自定义 concept + requires 约束
 // 一句话说明：自定义 concept Printable 与标准 concept std::integral、
 //             std::ranges::range 组合约束；非法实参（如 double 传给 gcd）编译报错。
-// 验证环境：Apple clang 17（g++ 兼容），C++20（涉及 concept / std::ranges）
+// 验证环境：Apple clang（g++ 兼容），C++20（涉及 concept / std::ranges）
 // 编译：g++ -Wall -Wextra -std=c++20 ex04-concept-requires.cpp -o ex04-concept-requires
 // 运行：./ex04-concept-requires
 // 验证状态：已验证

@@ -1,7 +1,7 @@
 // ex01-stl-selection.cpp —— 线性结构工程选型：array/vector/deque/list/queue/stack
 // 对应主文档 3.1。教学点：vector 是默认容器（连续内存 + O(1) 下标 + 摊还 O(1) 尾插）；
 // deque 双端 O(1)；list 只有「迭代器稳定 + O(1) 删除」硬需求才用；queue/stack 是适配器。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex01-stl-selection.cpp -o /tmp/ph21-ex01 && /tmp/ph21-ex01
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <array>

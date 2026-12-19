@@ -1,5 +1,5 @@
 // 来源：exercises/README.md 练习 3 —— 64 字节固定块内存池参考实现
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 sol-03-mem-pool.c -o sol-03-mem-pool
 // 运行：./sol-03-mem-pool
 // 验证状态：已验证

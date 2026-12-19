@@ -12,7 +12,7 @@
 //     data\config.json
 //     newline bytes: 0x0D 0x0A
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 验证状态：双分支编译零警告已在本环境验证（编译命令见上）；上方具体输出为按代码逻辑
 //           推演（join_path 的结果 + newline() 的十六进制字节，每字节 "0x%02X "），
 //           未在本环境实跑复核

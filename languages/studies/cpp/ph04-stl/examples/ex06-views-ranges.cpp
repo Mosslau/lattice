@@ -1,7 +1,7 @@
 // 来源：04-stl.md 第 6 章示例 6 —— string_view / span / ranges 组合（C++20）
 // 一句话说明：三个零开销抽象的组合演示——string_view 收字符串、span 收连续内存、
 //             ranges 管道式过滤变换；本示例需要 C++20，编译命令与示例 1~5 不同。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：g++ -Wall -Wextra -std=c++20 ex06-views-ranges.cpp -o ex06-views-ranges
 // 运行：./ex06-views-ranges
 // 验证状态：已验证

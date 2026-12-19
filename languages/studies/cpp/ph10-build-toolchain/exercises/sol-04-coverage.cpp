@@ -1,7 +1,7 @@
 // sol-04-coverage.cpp —— 练习 4 参考实现：--coverage + gcov 覆盖率报告
 // 待覆盖库 classify() 有 4 个分支；main 刻意只测分支 1/2/3（95/85/75 分），
 // 留下"return 'D'"（<70 分支）不测，让 gcov 输出里的 ##### 有内容可读。
-// 验证环境：Apple clang 21（g++ 兼容），C++20，/usr/bin/gcov（llvm-cov gcov 亦可）
+// 验证环境：Apple clang（g++ 兼容），C++20，/usr/bin/gcov（llvm-cov gcov 亦可）
 // 编译（覆盖率构建，-O0 -g 勿与 -O2 混用）：c++ -std=c++20 -O0 -g --coverage \
 //              sol-04-coverage.cpp -o sol-04-coverage
 // 运行：./sol-04-coverage            # 生成 .gcda 数据

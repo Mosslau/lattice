@@ -1,6 +1,6 @@
 /* 故意出错示例：栈越界写入 —— 必须用 -fsanitize=address 编译运行，否则勿运行 */
 // 来源：exercises/README.md 练习 4 —— ASan 检查参考实现
-// 验证环境：Apple clang 17（gcc 兼容）
+// 验证环境：Apple clang（gcc 兼容）
 // 编译：gcc -fsanitize=address -g -Wall -Wextra -std=c99 sol-04-buggy-bounds.c -o sol-04-buggy-bounds
 // 运行：./sol-04-buggy-bounds    （预期：ASan 报 stack-buffer-overflow 后中止）
 // 验证状态：编译通过（ASan 二进制在本环境沙箱内运行受限，报错输出请读者本机验证；编译时 -Warray-bounds

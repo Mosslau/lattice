@@ -1,6 +1,6 @@
 # examples —— C++ ABI、动态库与插件机制阶段完整示例
 
-验证环境（实测）：macOS arm64，Apple clang 21.0.0（`clang++`）+ Homebrew clang 21.1.8（`/opt/homebrew/opt/llvm/bin/clang++`），C++20（libc++）。**6 个示例全部已验证**（双编译器 `-std=c++20 -Wall -Wextra` 本机实测：编译零警告、运行通过、断言自测全绿、退出码 0）。代码写法以零警告为目标：无裸 new/delete（R.11——ex05 插件对象的新建/销毁是**教学主题**，注释已说明为何 C ABI 边界必须由同一侧创建销毁，见主文档 3.8）、RAII（R.1）、`const` 优先（Con.1/ES.25）、无魔法数字（ES.45）。**动态库与可执行产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下命令均在 examples/ 目录内执行。
+验证环境（实测）：macOS arm64，Apple clang（`clang++`）+ Homebrew clang（`/opt/homebrew/opt/llvm/bin/clang++`），C++20（libc++）。**6 个示例全部已验证**（双编译器 `-std=c++20 -Wall -Wextra` 本机实测：编译零警告、运行通过、断言自测全绿、退出码 0）。代码写法以零警告为目标：无裸 new/delete（R.11——ex05 插件对象的新建/销毁是**教学主题**，注释已说明为何 C ABI 边界必须由同一侧创建销毁，见主文档 3.8）、RAII（R.1）、`const` 优先（Con.1/ES.25）、无魔法数字（ES.45）。**动态库与可执行产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下命令均在 examples/ 目录内执行。
 
 | 文件 | 说明 | 编译/运行 | 验证状态 |
 |------|------|-----------|----------|

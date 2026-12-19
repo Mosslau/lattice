@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 4 —— 用 STL 重写链表项目参考实现
 // 一句话说明：同一份「联系人名单」逻辑分别用 std::list 与 std::vector 实现，
 //             中间插入/删除都通过 find 定位 + insert/erase 完成，注释对比复杂度。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-04-stl-list.cpp -o sol-04-stl-list
 // 运行：./sol-04-stl-list
 // 验证状态：已验证

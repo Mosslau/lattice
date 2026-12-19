@@ -3,12 +3,12 @@
 // 对象适配器把 LegacyTextSink 包成 ILogSink（组合优先于继承）；C 风格自由函数也能用
 // 函数适配器（std::function）接进来；适配器只转接口不转语义——语义错位是适配器的坑。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 examples/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra ex04-adapter.cpp -o /tmp/ph17cpp-ex04
 // 运行：/tmp/ph17cpp-ex04
 // 预期输出：三种来源各一行（见 main() 内注释）
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <cstdio>
 #include <iostream>
 #include <memory>

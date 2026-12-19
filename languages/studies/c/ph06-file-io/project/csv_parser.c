@@ -1,5 +1,5 @@
 // 来源：project/ —— CSV 解析器实现（三重校验 + 坏行报告 + 排序）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99
 // 编译：gcc -Wall -Wextra -std=c99 csv_parser.c main.c -o csvparser
 // 验证状态：已验证
 #include "csv_parser.h"

@@ -29,7 +29,7 @@ Rule of 0/3/5 是 C++ 社区在**实践教训**中沉淀出来的设计纪律，
 | C++17 | 2017 | 保证拷贝省略（见 ph12）；`std::string_view` 等借用类型普及，资源所有权与借用的边界更清晰 |
 | C++20/23 | 2020/2023 | 特殊成员生成规则与 RAII 语义无变化；本阶段所有规则原样适用 |
 
-本文示例以 **C++20** 为基线（与 ph11/ph12 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；本阶段用到的 `inline` 静态成员变量需 C++17+，`std::exchange` 需 C++14+，均在 C++20 内），验证工具链为 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。特殊成员函数的隐式生成规则（C++11 定型）与 RAII（从 C++98 起就是 C++ 的核心）是这门语言**最稳定**的部分——二十多年没有实质变化，学会了长期复用。
+本文示例以 **C++20** 为基线（与 ph11/ph12 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；本阶段用到的 `inline` 静态成员变量需 C++17+，`std::exchange` 需 C++14+，均在 C++20 内），验证工具链为 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。特殊成员函数的隐式生成规则（C++11 定型）与 RAII（从 C++98 起就是 C++ 的核心）是这门语言**最稳定**的部分——二十多年没有实质变化，学会了长期复用。
 
 ## 3. 语法与参数
 
@@ -329,7 +329,7 @@ class WithThrowingMove {
 
 ## 6. 代码示例
 
-> 说明：示例均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`，双编译器零警告、输出一致（ex02/ex04 仅指针地址不同，属正常）。**ex02 的 `-DPH13_SHALLOW` 是故意出错路径**：必须用 `-fsanitize=address` 编译运行，否则 double-free 是未定义行为。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
+> 说明：示例均在本机（macOS arm64，Apple clang + Homebrew clang）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`，双编译器零警告、输出一致（ex02/ex04 仅指针地址不同，属正常）。**ex02 的 `-DPH13_SHALLOW` 是故意出错路径**：必须用 `-fsanitize=address` 编译运行，否则 double-free 是未定义行为。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
 
 ### 示例 1：Rule of Zero（examples/ex01-rule-of-zero.cpp）
 

@@ -4,7 +4,7 @@
 // 在运行时取到真实符号名，再用 __cxa_demangle 反解回人可读名，并演示「签名
 // 变化 → mangled 名变化 → 链接期即报错」的 ABI 护栏机制。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -Wall -Wextra ex01-mangling-demangle.cpp -o /tmp/ph19cpp-ex01
 // 运行：/tmp/ph19cpp-ex01
@@ -12,7 +12,7 @@
 // Mach-O 的 nm 输出会给每个 C/C++ 符号再加一个 _ 前缀，见 nm 输出：__Z...）：
 //   nm /tmp/ph19cpp-ex01 | c++filt        # 直接反解全部符号（c++filt 容忍 Mach-O 前缀）
 //   nm /tmp/ph19cpp-ex01 | grep '_Z'
-// 验证状态：已验证（Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器
+// 验证状态：已验证（Apple clang 与 Homebrew clang 双编译器
 //   -std=c++20 -Wall -Wextra 实测：编译零警告、运行通过、断言全绿）
 
 #include <array>

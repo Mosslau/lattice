@@ -1,5 +1,5 @@
 // exercises/sol-04-raii-file.cpp —— 用 RAII 管理文件句柄参考实现
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-04-raii-file.cpp -o sol04
 // 运行：./sol04
 // 已验证：本环境编译零警告，全部断言通过

@@ -1,5 +1,5 @@
 // ex05-jthread-stop.cpp —— jthread + stop_token 协作式取消（C++20）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread ex05-jthread-stop.cpp -o ex05
 // 运行：./ex05（输出若干 tick 后打印 cleanup 并退出，无需手动 join）
 #include <chrono>

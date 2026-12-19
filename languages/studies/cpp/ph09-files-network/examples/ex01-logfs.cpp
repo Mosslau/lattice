@@ -1,5 +1,5 @@
 // ex01-logfs.cpp —— 日志文件系统：fstream 追加写 + 时间戳 + 错误处理
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex01-logfs.cpp -o ex01
 // 运行：./ex01（追加 3 条日志到 /tmp/ph09_app.log 并回读显示）
 // 验证状态：已验证（编译零警告 + 运行通过）

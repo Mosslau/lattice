@@ -1,5 +1,5 @@
 /* ex05-frame.c —— length-prefix frame：增量式流式解析（安全示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex05-frame.c -o ex05
  * 运行：./ex05
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -116,7 +116,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * 原始字节流 25 字节, 含 3 个 frame
  * 喂入 5 字节 → 完整 frame
  *   解出 frame: "hi" (2 字节)

@@ -3,7 +3,7 @@
 // 相对 examples/ex03 的增量要求：① 提供「按键访问顺序快照」接口，让 LRU 语义可被断言；
 // ② 支持 set_capacity 动态改容量（变小立即淘汰到符合新容量）；③ cap=0 显式处理。
 // 复杂度：get/put/set_capacity 均摊 O(1)（set_capacity 的总淘汰量为 O(淘汰数)）。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra sol-01-resizable-lru.cpp -o /tmp/ph21-sol01 && /tmp/ph21-sol01
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <cstddef>

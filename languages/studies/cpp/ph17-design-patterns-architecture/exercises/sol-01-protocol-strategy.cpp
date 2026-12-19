@@ -2,12 +2,12 @@
 // 思路：分帧规则 = 可替换策略（分隔符 / 长度前缀）；上下文 FrameDecoder 持策略、运行期可换，
 // 换协议不改解析器本体；长度前缀帧头越界抛可诊断异常。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 exercises/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra sol-01-protocol-strategy.cpp -o /tmp/ph17cpp-sol01
 // 运行：/tmp/ph17cpp-sol01
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
 // 预期输出：两个策略的解析演示 + 断言行 + 全部通过，退出码 0
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <cstdint>
 #include <iostream>
 #include <memory>

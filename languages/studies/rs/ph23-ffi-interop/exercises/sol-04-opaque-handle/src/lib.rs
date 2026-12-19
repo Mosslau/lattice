@@ -12,7 +12,7 @@
 //!
 //! unsafe 边界最小化：裸指针只在 `extern "C"` shim 里出现；判空在最外层，
 //! 通过句柄访问内部一律先在 shim 里转回 `&mut VecStore`。
-//! 验证环境：cargo/rustc 1.92.0 + Apple clang 21.0.0（macOS arm64），本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + Apple clang（macOS arm64），本机实测「已验证」。
 
 use std::os::raw::{c_double, c_int, c_longlong};
 use std::ptr;

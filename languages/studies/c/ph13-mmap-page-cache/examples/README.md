@@ -1,6 +1,6 @@
 # examples —— C 语言 mmap、Page Cache 与可靠文件 IO 阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64，Apple Silicon 内置 SSD），全部示例统一 `cc -Wall -Wextra -std=c11` 零警告编译，输出为本机实测。
+验证环境：Apple clang（`cc`，macOS Darwin arm64，Apple Silicon 内置 SSD），全部示例统一 `cc -Wall -Wextra -std=c11` 零警告编译，输出为本机实测。
 
 | 文件 | 说明 | 编译 | 运行 | 验证状态 |
 |------|------|------|------|----------|

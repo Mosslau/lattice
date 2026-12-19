@@ -3,7 +3,7 @@
 //   不清且拷贝赋值存在双重释放风险。请重构为"所有权通过类型体现"的现代写法：
 //   拥有用 unique_ptr（移动即可转移所有权）、借用用 const&/string_view。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   name = alice
 //   moved name = alice
 //   size = 1
@@ -20,7 +20,7 @@
 //   - 借用接口：profile() 返回 const&（只读借用）、name() 返回 string_view（不拷贝）
 //   - Rule of Zero（C.20）：不用手写任何特殊成员函数，编译器生成的即正确
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-05-ownership-refactor.cpp -o /tmp/sol-05
 //           c++ -std=c++20 -Wall -Wextra -fsanitize=address -g sol-05-ownership-refactor.cpp -o /tmp/sol-05-asan
 // 运行：    /tmp/sol-05

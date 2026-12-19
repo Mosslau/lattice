@@ -1,5 +1,5 @@
 // main.cpp —— 异步日志系统自测入口：多线程压测 + 结果校验
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建：make；运行：./async_logger_demo
 #include "async_logger.h"
 

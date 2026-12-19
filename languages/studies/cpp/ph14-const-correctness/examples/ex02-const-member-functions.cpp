@@ -1,5 +1,5 @@
 // ex02-const-member-functions.cpp —— const 成员函数与 const 对象（Con.2）
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex02-const-member-functions.cpp -o /tmp/ph14-ex02
 // 运行：/tmp/ph14-ex02
 #include <cstdio>

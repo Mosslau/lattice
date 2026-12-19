@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 1 —— 词频统计与 Top-K 参考实现
 // 一句话说明：unordered_map 统计词频 → vector 排序输出 Top-3，
 //             频次并列时按词典序稳定排序（比较器二次比较）。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-01-word-freq.cpp -o sol-01-word-freq
 // 运行：./sol-01-word-freq
 // 验证状态：已验证

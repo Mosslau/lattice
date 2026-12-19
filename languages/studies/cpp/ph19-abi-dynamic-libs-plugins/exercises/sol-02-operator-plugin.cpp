@@ -6,7 +6,7 @@
 //   extern "C" const char* op_name(void);                        // 算子名
 //   extern "C" long long op_sum(const long long* xs, long long n); // 对数组求和
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 编译：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib sol-02-operator-plugin.cpp -o /tmp/libop_sum.dylib
 // 验证状态：已验证（编译零警告）

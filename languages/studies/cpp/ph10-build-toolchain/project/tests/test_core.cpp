@@ -1,6 +1,6 @@
 // tests/test_core.cpp —— ph10 工程模板：tests 测试目标
 // 简单断言自测：全过退出码 0；任意失败打印并退出 1（真实项目用测试框架，ph16 深入）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建/运行：make test（或 make && ./build/test_core）
 // 验证状态：已验证（编译零警告 + 全部断言通过）
 #include "core/stats_utils.h"

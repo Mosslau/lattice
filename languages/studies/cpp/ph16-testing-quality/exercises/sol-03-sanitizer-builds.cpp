@@ -2,8 +2,8 @@
 // 同一份源码三种构建，全部应零报告通过；本文件本身不含 bug——Sanitizer 构建的意义是
 // 「在插桩下复跑既有测试/负载」，让潜伏的 UB 现形（承接 ph15：工具是复现手段）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0（c++）
-// ⚠️ Sanitizer 构建一律用 Apple clang：Homebrew clang 21.1.8 的 ASan 运行时在本机
+// 验证环境：macOS arm64，Apple clang（c++）
+// ⚠️ Sanitizer 构建一律用 Apple clang：Homebrew clang 的 ASan 运行时在本机
 //    初始化即挂起、TSan 崩溃（examples/ex04 Makefile 文件头有实测记录）。
 //
 // 构建矩阵（三条命令即「开启 ASan/TSan 构建」的最小答案；已验证均零报告、退出码 0）：

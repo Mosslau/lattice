@@ -1,6 +1,6 @@
 /* sol-01 的 C 侧验收程序：main.c —— 动态与静态两种链接方式各验一次。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 命令（在 sol-01-c-callable/ 下执行）：
  *   export PATH="$HOME/.cargo/bin:$PATH"
  *   export CARGO_TARGET_DIR=/tmp/ph23-sol01-target

@@ -1,5 +1,5 @@
 // examples/ex05-logging.c —— 日志系统：级别/阈值过滤/trace id/诊断（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex05-logging.c -o /tmp/ph15c-ex/ex05
 // 运行：/tmp/ph15c-ex/ex05（无外部产物，退出码 0；实测输出见文件尾注释）
 #include <stdio.h>
@@ -75,7 +75,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === ex05 日志系统 ===
  * -- 场景 1: 阈值=DEBUG, 四级全输出 --
  * [13:29:22][DEBUG][trace=1a2b][ex05-logging.c:56] 收到请求, 开始解析

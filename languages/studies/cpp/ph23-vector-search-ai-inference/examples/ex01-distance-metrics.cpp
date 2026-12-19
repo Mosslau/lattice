@@ -9,7 +9,7 @@
 //   ④ 工程注记：检索"相似度"通常取分数越大越相似（IP/Cosine），L2 越小越近；
 //      浮点累积差异用相对误差断言（教学演示不依赖逐位相等）。
 // 资源管理：纯 std::vector，无裸指针（cpp-coding-standards R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -Wall -Wextra ex01-distance-metrics.cpp -o /tmp/ph23-ex01 && /tmp/ph23-ex01
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

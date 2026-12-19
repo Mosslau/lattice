@@ -1,5 +1,5 @@
 // test_math.cpp —— CMake 多目标示例：测试（ctest 注册）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 运行：ctest --test-dir build --output-on-failure（或直接 ./build/test_math）
 // 验证状态：已验证（编译零警告 + ctest 通过）
 #include "math.h"

@@ -32,7 +32,7 @@
 
 **`->` 运算符的由来**：早期 `*p.x` 因 `.` 优先级高于 `*` 导致 `*(p.x)` 的歧义，Ritchie 于是引入 `p->x` 作为 `(*p).x` 的语法糖——把解引用和成员访问合为一步。
 
-本文示例以 **C99** 为基线（编译加 `-Wall -Wextra -std=c99`），验证工具链 Apple clang 17（gcc 兼容）。
+本文示例以 **C99** 为基线（编译加 `-Wall -Wextra -std=c99`），验证工具链 Apple clang（gcc 兼容）。
 
 ## 3. 语法与参数
 
@@ -226,7 +226,7 @@ int main(void) {
 
 ## 6. 代码示例
 
-> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang 17（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`（命令见 examples/README.md）。
+> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`（命令见 examples/README.md）。
 
 ### 示例 1：单链表（增删查改 + 完整生命周期）
 

@@ -1,7 +1,7 @@
 // file_info.cpp —— 基于 std::filesystem 的可移植实现
 // 教学点：路径规范化、文件元数据这类"标准库已替你跨平台"的能力，直接用
 // std::filesystem（C++17），适配层只留给 filesystem 管不到的 API。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra file_info.cpp main.cpp path_util.cpp -o /tmp/ftool
 // 运行：    /tmp/ftool info <路径>   /tmp/ftool ls <目录>
 // 验证状态：已验证（两种编译器均零警告；POSIX 分支的 gmtime_r 实际编译运行通过，

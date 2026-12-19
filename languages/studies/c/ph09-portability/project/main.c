@@ -6,7 +6,7 @@
  * 两者之差等于本轮写入 802 行即通过——连续运行互不影响; 同时校验每个
  * 文件头(magic/header_size)。
  *
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 -pthread
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 -pthread
  * 编译：make；运行/测试：make test（或 ./logdemo）
  * 验证状态：已验证（退出码 0, 连续运行自检均通过）
  */

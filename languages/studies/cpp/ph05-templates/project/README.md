@@ -40,7 +40,7 @@
 
 ## 验证环境
 
-- Apple clang 17（g++ 兼容），标准 C++20（requires 约束子句）
+- Apple clang（g++ 兼容），标准 C++20（requires 约束子句）
 - 编译：`g++ -Wall -Wextra -std=c++20 main.cpp -o ring_buffer`
 - 运行：`./ring_buffer`
 - 验证状态：已验证

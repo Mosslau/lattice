@@ -1,5 +1,5 @@
 /* sol-02-uaf-fix.c —— 参考实现: 修复越界写与 use-after-free
- * 坏版本(故意)的实测报告(Apple clang 21.0.0, cc -fsanitize=address):
+ * 坏版本(故意)的实测报告(Apple clang, cc -fsanitize=address):
  *   ERROR: AddressSanitizer: stack-buffer-overflow on address ... WRITE of size 4
  *   ERROR: AddressSanitizer: heap-use-after-free on address ... READ of size 4
  *   ERROR: AddressSanitizer: attempting double-free on ...
@@ -8,7 +8,7 @@
  * 修复思路: 索引先检查; free 后立即置 NULL —— free(NULL) 合法, 置 NULL 后
  * 既防"再解引用"也把"重复 free"变成无害的 free(NULL)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-02-uaf-fix.c -o sol02
 // 运行：./sol02（越界被拦截、释放后不再访问, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 修复版加 -fsanitize=address 运行零报告）

@@ -2,7 +2,7 @@
 // 教学点：链接期绑定 dylib；host 里声明 cppside::rect_diagonal 展示 C++ 符号
 // 也能跨库链接（练习要求之外的小对照，见文件头注释）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 前置：先按 sol-01-geometry-lib.cpp 文件头编译 /tmp/libgeo.dylib
 // 编译宿主：
 //   clang++ -std=c++20 -Wall -Wextra sol-01-host.cpp -L/tmp -lgeo -o /tmp/ph19cpp-sol01-host

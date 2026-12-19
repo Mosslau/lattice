@@ -24,11 +24,11 @@
 - [ ] recall 行 = 1.0000（flat 精确检索，对照**独立** double 全排序，非自证）
 - [ ] 能输出 QPS、P95（排序样本 95 分位）、内存（索引账本 MiB 与进程峰值 RSS MiB）
 - [ ] 持久化：save→load 后检索结果逐位一致；篡改快照一字节 → `load` 抛错（已验证）
-- [ ] `make cross`（Homebrew clang 21.1.8）零警告断言全绿；`make sanitize`（ASan/UBSan）零报告（已验证）
+- [ ] `make cross`（Homebrew clang）零警告断言全绿；`make sanitize`（ASan/UBSan）零报告（已验证）
 - [ ] `make clean` 零残留（产物与数据文件全在 /tmp）
 - [ ] 能口头说清：为什么查询用恒等式 `d²=|a|²+|q|²-2a·q` 比逐元素差平方省一次访存；为什么快照能"损坏即拒绝服务"（不可变 + 校验尾）；NEON 版与标量版数字差距受什么限制（内存带宽 vs 计算）
 
-## 实测（本机：macOS arm64，Apple clang 21.0.0，`make bench` / `make bench_scalar` 同参数 100000×64 维、300 查询、k=10）
+## 实测（本机：macOS arm64，Apple clang，`make bench` / `make bench_scalar` 同参数 100000×64 维、300 查询、k=10）
 
 ```text
 == vsearch bench: n=100000 dim=64 nq=300 k=10 metric=l2 backend=NEON  ==
@@ -54,7 +54,7 @@ latency     :  P50 1170 µs | P95 3373 µs | P99 4237 µs
 make clean && make test         # 1. 自测（验收入口，退出码 0）
 make bench                      # 2. SIMD 版实测表
 make bench_scalar               # 3. 同一源码标量版实测表 → 与 2 对照
-make cross                      # 4. Homebrew clang 21.1.8 交叉核对（可选）
+make cross                      # 4. Homebrew clang 交叉核对（可选）
 make sanitize                   # 5. ASan/UBSan 复跑（先 make clean）
 make clean                      # 6. 清理 /tmp 产物与数据
 ```

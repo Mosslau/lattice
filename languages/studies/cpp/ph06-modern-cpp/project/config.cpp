@@ -1,7 +1,7 @@
 // 来源：project/ —— 配置管理模块实现
 // 一句话说明：load 用 unique_ptr<char[]> 管理读入缓冲（RAII 替代裸 new[]/delete[]），
 //             string_view 零拷贝视图逐行解析；值类型用 variant 按内容自动推断。
-// 验证环境：Apple clang 17（g++ 兼容），C++23（涉及 <format>）
+// 验证环境：Apple clang（g++ 兼容），C++23（涉及 <format>）
 // 编译：g++ -Wall -Wextra -std=c++23 config.cpp main.cpp -o config_app
 // 验证状态：已验证
 #include "config.h"

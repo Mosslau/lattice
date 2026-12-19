@@ -6,7 +6,7 @@
 //   -DEX03_UAF          必须用 c++ -std=c++20 -Wall -Wextra -O0 -g -fsanitize=address 编译运行
 //   -DEX03_DOUBLE_FREE  同上
 // 默认（无 -D）编译零警告：打印安全释放三模式（delete 后置空 / RAII / unique_ptr），可任意运行。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex03-uaf-double-free.cpp -o /tmp/ph15-ex03
 // 运行：    /tmp/ph15-ex03
 // 验证状态：已验证（默认零警告；两个变体报告实测记录于本文件底部注释）
@@ -71,8 +71,8 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0，-O0/-O1/-O2 -g 均触发，ASan+UBSan 组合构建同）：
-//   [默认] 输出 [1]~[4]；-Wall -Wextra 零警告（Homebrew clang 21.1.8 同）
+// 本机实测（Apple clang，-O0/-O1/-O2 -g 均触发，ASan+UBSan 组合构建同）：
+//   [默认] 输出 [1]~[4]；-Wall -Wextra 零警告（Homebrew clang 同）
 //   [-DEX03_UAF + ASan] 退出码 134：
 //     ERROR: AddressSanitizer: heap-use-after-free on address 0x... at pc ...
 //     WRITE of size 4 at ... thread T0

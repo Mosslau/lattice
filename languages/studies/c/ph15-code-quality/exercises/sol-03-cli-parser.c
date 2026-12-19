@@ -5,7 +5,7 @@
  *   于不同命令（再配一张"命令动作"函数指针表即成通用 CLI 框架）。
  * 实测: 支持 --port 8080 -h 10.0.0.1 -v --workers 4 与非法选项/缺值路径。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：mkdir -p /tmp/ph15c-sol && cc -Wall -Wextra -std=c11 sol-03-cli-parser.c -o /tmp/ph15c-sol/sol03
 // 运行：/tmp/ph15c-sol/sol03（内部 argv 演示, 无外部产物, 退出码 0）
 // 验证状态：已验证（零警告; 4 用例断言全过、退出码 0, 实测见文件尾）
@@ -164,7 +164,7 @@ int main(void) {
     return fails == 0 ? 0 : 1;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === sol-03 命令行解析器 ===
  * 用例1: --host 10.0.0.1 -p 8080 -v --workers 4 → rc=0 (ok)
  *    host=10.0.0.1 port=8080 verbose=1 workers=4

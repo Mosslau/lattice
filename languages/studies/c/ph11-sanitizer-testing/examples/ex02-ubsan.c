@@ -7,7 +7,7 @@
  * 编译（中止形态, CI 里"报错即失败"靠它）:
  *   cc -Wall -Wextra -std=c11 -fsanitize=undefined -fno-sanitize-recover=undefined -g ex02-ubsan.c -o ex02halt
  * 运行: ./ex02halt → 第一个错误处 SIGABRT, 退出码 134
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 验证状态: 已验证（两种形态的报告与退出码见 README 表格与主文档示例 2）
  */
 #include <limits.h>

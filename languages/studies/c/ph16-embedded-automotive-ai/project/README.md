@@ -17,7 +17,7 @@
 
 ## 验收标准
 
-- [x] `make` 零警告（`-Wall -Wextra -std=c11 -O2`，Apple clang 17.0.0 实测）
+- [x] `make` 零警告（`-Wall -Wextra -std=c11 -O2`，Apple clang 实测）
 - [x] `make test` 退出码 0，输出 `ph16-c-project OK`（实测四组自测通过：ring mean=11.50；speed=36.50 往返；score=25.7285 alert=1；trips=2 dtc1=P0301）
 - [x] `make demo` 退出码 0：2 段行程（trip#1 里程 0.0525 km / 最高 42.0 / 急加速 2 / DTC=P0301；trip#2 里程 0.0619 km / 最高 48.0 / 急加速 1 / DTC=(none)），告警 13 次，输出 `ph16-c-project demo OK`
 - [x] 同 ID 不同总线、越界编码、熄火态 DTC 均在 `test` 中被断言拒绝/忽略

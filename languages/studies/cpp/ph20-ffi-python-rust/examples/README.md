@@ -1,16 +1,16 @@
 # examples —— C++ 与 C / Python / Rust 互操作阶段完整示例
 
-验证环境（实测）：macOS arm64，Apple clang 21.0.0（`clang++`/`clang`，默认 PATH）+ Homebrew clang 21.1.8（仅 dylib 交叉编译核对）、Python 3.13.12（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`）、rustc/cargo 1.92.0（`export PATH="$HOME/.cargo/bin:$PATH"`）、cxx crate 1.0.199（cargo fetch 拉取成功）。**已在本环境实测**：ex01（C 包装层 + C 宿主，双 clang 交叉）、ex02 ctypes、ex04 rustc 直链与 ex04-cxx-bridge（cxx 双向桥）、ex05、ex06 的 Makefile 兜底路径。**未在本环境验证**：ex02-cffi 与 ex03（pybind11 未 pip 安装）、ex06 的 CMake 路径（本机未装 cmake）——这三处的安装与构建命令都已写在文件头。代码写法以零警告为目标（C++ `-Wall -Wextra`、C 宿主 `-Wall -Wextra`、Rust 无警告）；C 包装层 create/destroy 里的 new/delete 是「谁创建谁销毁」教学主题，注释已说明。**动态库/可执行/cargo target 一律输出到 /tmp 或构建后清理，仓库不落二进制**。以下命令在 examples/ 目录内执行。
+验证环境（实测）：macOS arm64，Apple clang（`clang++`/`clang`，默认 PATH）+ Homebrew clang（仅 dylib 交叉编译核对）、Python 3.13.12（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`）、rustc/cargo 1.92.0（`export PATH="$HOME/.cargo/bin:$PATH"`）、cxx crate 1.0.199（cargo fetch 拉取成功）。**已在本环境实测**：ex01（C 包装层 + C 宿主，双 clang 交叉）、ex02 ctypes、ex04 rustc 直链与 ex04-cxx-bridge（cxx 双向桥）、ex05、ex06 的 Makefile 兜底路径。**未在本环境验证**：ex02-cffi 与 ex03（pybind11 未 pip 安装）、ex06 的 CMake 路径（本机未装 cmake）——这三处的安装与构建命令都已写在文件头。代码写法以零警告为目标（C++ `-Wall -Wextra`、C 宿主 `-Wall -Wextra`、Rust 无警告）；C 包装层 create/destroy 里的 new/delete 是「谁创建谁销毁」教学主题，注释已说明。**动态库/可执行/cargo target 一律输出到 /tmp 或构建后清理，仓库不落二进制**。以下命令在 examples/ 目录内执行。
 
 | 文件 | 说明 | 验证状态 |
 |------|------|----------|
-| `ex01-stats-core.h` + `ex01-stats-c-api.h` + `ex01-stats-wrap.cpp` + `ex01-host-main.c` | C 包装层全流程：C++ 核心类 → opaque + 错误码 → C 宿主 include 链接调用；双编译器交叉 | 已验证（Apple clang 21.0.0 与 Homebrew clang 21.1.8 均零警告、运行断言全绿） |
+| `ex01-stats-core.h` + `ex01-stats-c-api.h` + `ex01-stats-wrap.cpp` + `ex01-host-main.c` | C 包装层全流程：C++ 核心类 → opaque + 错误码 → C 宿主 include 链接调用；双编译器交叉 | 已验证（Apple clang 与 Homebrew clang 均零警告、运行断言全绿） |
 | `ex02-stats-ctypes.py` | Python ctypes 调同一 C ABI：签名声明 + RAII 包装 + 错误路径 | 已验证（Python 3.13.12） |
 | `ex02-stats-cffi.py` | 同库的 cffi ABI 模式版本：声明字符串即文档 | 未在本环境验证（cffi 未 pip 安装；`python3 -m pip install cffi` 后即可跑） |
 | `ex03-greeter.h` + `ex03-greeter-bindings.cpp` + `ex03-test.py` | pybind11 绑 C++ 类：`py::class_` + STL 自动转换 + 异常自动翻译 | 未在本环境验证（pybind11 未 pip 安装；安装与构建命令见文件头） |
 | `ex04-stats-ffi.rs` | Rust extern "C" 裸 FFI 调同一 C ABI：单文件 rustc 直链 + RAII 壳 + Result 翻译 | 已验证（rustc 1.92.0） |
 | `ex04-cxx-bridge/` | cxx crate 双向桥（完整 cargo 工程）：Rust↔C++ 互相调用 + 类型翻译 | 已验证（cxx 1.0.199，首次构建需网络拉取 crate，本机成功） |
-| `ex05-error-host.cpp` | 异常 → 错误码：NULL/空样本/NaN 三条错误路径逐条触发并断言 | 已验证（Apple clang 21.0.0） |
+| `ex05-error-host.cpp` | 异常 → 错误码：NULL/空样本/NaN 三条错误路径逐条触发并断言 | 已验证（Apple clang） |
 | `ex06-cmake-cross-build/` | CMake 跨语言构建目标图 + 无 CMake 等价 Makefile | CMake 路径未在本环境验证（未装 cmake）；Makefile 路径已验证（make test 退出码 0） |
 
 > 依赖关系：ex02/ex04/ex05 都消费 ex01 编出的 `/tmp/libvtest.dylib`，请先跑 ex01 步骤 1。ex06 的 Makefile 会自动从 `../ex01-*` 重建该库。全部产物在 /tmp 或构建目录，examples/ 不落二进制。
@@ -115,12 +115,12 @@ cd ex06-cmake-cross-build && make clean && make test && make clean
 
 | 示例 | 工具链 | 状态 |
 |------|--------|------|
-| ex01（dylib + C 宿主） | Apple clang 21.0.0 + Homebrew clang 21.1.8 | 已验证（双编译器零警告、断言全绿） |
+| ex01（dylib + C 宿主） | Apple clang + Homebrew clang | 已验证（双编译器零警告、断言全绿） |
 | ex02 ctypes | Python 3.13.12 | 已验证 |
 | ex02 cffi | Python 3.13.12 + cffi（未安装） | 未在本环境验证 |
 | ex03 pybind11 | clang++ + pybind11（未安装） | 未在本环境验证 |
 | ex04 rustc 直链 | rustc 1.92.0 | 已验证 |
 | ex04-cxx-bridge | cargo 1.92.0 + cxx 1.0.199 | 已验证（首次需网络拉取 crate） |
-| ex05 错误路径宿主 | Apple clang 21.0.0 | 已验证 |
+| ex05 错误路径宿主 | Apple clang | 已验证 |
 | ex06 CMake 路径 | cmake（未安装） | 未在本环境验证 |
 | ex06 Makefile 兜底 | make + 上述工具链 | 已验证（make test 退出码 0） |

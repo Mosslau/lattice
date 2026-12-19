@@ -3,12 +3,12 @@
 // 第一大坑，本示例给出 RAII 退订 Token 方案（析构自动退订）；通知期间列表可能被改，
 // 用快照拷贝防迭代器失效；回调里的异常用 try/catch 隔离，防止一个订阅者打断全体。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 examples/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra ex03-observer.cpp -o /tmp/ph17cpp-ex03
 // 运行：/tmp/ph17cpp-ex03
 // 预期输出：见 main() 内注释（订阅→通知→退订→不再通知）
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <cstddef>
 #include <exception>
 #include <functional>

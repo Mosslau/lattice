@@ -4,7 +4,7 @@
  *   struct 布局由编译器决定(ph12 主文档 3.3), 不能当线上格式。
  * 实测: 3 条 record 全部正确解析, 截断缓冲区报"剩余 4 字节"。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-01-fixed-record.c -o sol01
 // 运行：./sol01（3 条 record + 截断检测, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）
@@ -81,7 +81,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * == 固定格式 record 解析 ==
  * record[0]: id=1 name=alice    score=95 level=3
  * record[1]: id=2 name=bob      score=87 level=2

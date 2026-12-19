@@ -36,7 +36,7 @@
 
 ## 验证环境
 
-- Apple clang 17（gcc 兼容），`-Wall -Wextra -std=c11`
+- Apple clang（gcc 兼容），`-Wall -Wextra -std=c11`
 - 构建：`make`
 - 运行：`./app main.c` / `./app -v main.c io.c`
 - 验证状态：已验证

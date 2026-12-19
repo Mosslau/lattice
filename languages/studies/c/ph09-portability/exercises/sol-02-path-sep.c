@@ -2,7 +2,7 @@
  * 路径分隔符 + 目录创建(mkdir/_mkdir)与目录删除(rmdir/_rmdir)收敛成平台抽象,
  * 业务代码零 #ifdef; 文件删除用 ISO C 的 remove(), 天然跨平台
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-02-path-sep.c -o sol02
 // 运行：./sol02（在 /tmp 下运行; 目录已存在(EEXIST)时继续, 可重复运行）
 // 验证状态：已验证（POSIX 分支: 目录创建/写入/删除文件/rmdir 全流程通过,

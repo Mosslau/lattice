@@ -65,11 +65,11 @@
 
 | 练习 | 参考实现 | 工具链 | 状态 |
 |------|---------|--------|------|
-| 1 brute-force search | `sol-01-brute-force-search.cpp` | Apple clang 21.0.0 | 已验证（零警告、断言全绿） |
-| 2 三种距离 | `sol-02-distance-triple.cpp` | Apple clang 21.0.0 | 已验证 |
-| 3 距离 benchmark + SIMD | `sol-03-distance-bench-simd.cpp` | Apple clang 21.0.0（两种形态） | 已验证（含 Homebrew clang 交叉核对） |
-| 4 HNSW 基础搜索 | `sol-04-hnsw-basic-search.cpp` | Apple clang 21.0.0 | 已验证 |
-| 5 Faiss IVF/HNSW recall | `sol-05-faiss-recall.cpp` | Faiss 1.9.0（/tmp 源码构建）+ Apple clang 21.0.0 | 已验证（recall-耗时曲线表，见文件头输出节选） |
+| 1 brute-force search | `sol-01-brute-force-search.cpp` | Apple clang | 已验证（零警告、断言全绿） |
+| 2 三种距离 | `sol-02-distance-triple.cpp` | Apple clang | 已验证 |
+| 3 距离 benchmark + SIMD | `sol-03-distance-bench-simd.cpp` | Apple clang（两种形态） | 已验证（含 Homebrew clang 交叉核对） |
+| 4 HNSW 基础搜索 | `sol-04-hnsw-basic-search.cpp` | Apple clang | 已验证 |
+| 5 Faiss IVF/HNSW recall | `sol-05-faiss-recall.cpp` | Faiss 1.9.0（/tmp 源码构建）+ Apple clang | 已验证（recall-耗时曲线表，见文件头输出节选） |
 
 统一命令示例（每个 sol-* 文件头注释自带其命令；产物一律输出到 /tmp）：
 

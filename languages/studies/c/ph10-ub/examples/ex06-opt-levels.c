@@ -5,7 +5,7 @@
  * 教学点: 编译器假设有符号加法不会溢出, 于是把 (a+1) > a 常量折叠为恒真(1);
  * 这正是"UB 可能在优化级别变化后暴露"(roadmap 必会概念)的活教材。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -O0 ex06-opt-levels.c -o ex06o0   （-O2 同理换 -o ex06o2）
 //       cc -Wall -Wextra -std=c11 -O1 -fsanitize=undefined -fno-sanitize-recover=all -g ex06-opt-levels.c -o ex06ub
 // 运行：./ex06o0（输出 0）; ./ex06o2（输出 1）; ./ex06ub（UBSan 报错中止）

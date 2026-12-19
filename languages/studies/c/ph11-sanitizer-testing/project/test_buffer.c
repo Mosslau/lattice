@@ -3,7 +3,7 @@
  * FAIL 非零则退出码非 0 —— make test / CI 里"一键运行"的入口。
  * 覆盖: 边界输入(空/恰好满/越界/远界) + 错误路径(NULL 参数/扩容失败) +
  *   append-only 语义。
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 编译: make test（见 Makefile）; 或 cc -Wall -Wextra -std=c11 -O1 -g buffer.c test_buffer.c -o test_buffer
  * 运行: ./test_buffer
  * 验证状态: 已验证（Makefile 全目标实测, 见 README 验收标准）

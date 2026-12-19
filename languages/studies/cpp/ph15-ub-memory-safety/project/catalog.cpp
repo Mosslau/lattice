@@ -5,7 +5,7 @@
 //   demos   循环触发坏版本（每个被 Sanitizer 中止后继续下一个）——见 Makefile
 //   <name>  触发某类坏版本；<name> good 运行其好版本
 // 本文件为安全代码：-Wall -Wextra 零警告；好版本全部在 Sanitizer 下零报告。
-// 验证环境：Apple clang 21.0.0（c++）+ Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）+ Homebrew clang（clang++），C++20
 #include "ub_catalog.h"
 
 #include <bit>

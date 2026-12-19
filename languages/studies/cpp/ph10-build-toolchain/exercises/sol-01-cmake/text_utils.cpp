@@ -1,5 +1,5 @@
 // sol-01-cmake/text_utils.cpp —— 练习 1 参考实现：库实现
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建：由 CMakeLists.txt 的 add_library(text_utils STATIC ...) 负责
 #include "text_utils.h"
 

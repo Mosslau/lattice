@@ -38,11 +38,11 @@ GoF 书把 23 个模式按目的分成三类：**创建型**（对象怎么产�
 | C++11/14 全面可用 | 2011~2014 | `unique_ptr`/`std::function`/lambda 让 GoF 可被现代载体重写 |
 | C++17 | 2017 | 本阶段基线：`std::optional`/`string_view`/结构化绑定补齐教学所需 |
 
-本文示例以 **C++17** 为基线（模式讨论的是结构与意图，对标准版本不敏感——C++17 已集齐本阶段所需的一切现代设施（`std::function`、`unique_ptr`/`shared_ptr`、`std::optional`、`string_view`、结构化绑定），且是现存大量 C++ 工程的实际基线；ph11~ph16 主线示例以 C++20 演示语言前沿，本阶段刻意回到更保守的工程基线，凸显「模式本身与语言新旧无关」），验证工具链 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**，统一 `-std=c++17 -Wall -Wextra`。本阶段用到的语言设施（智能指针、`std::function`、lambda）自 C++11/17 定型后多年未变——**模式教学所依赖的语法是 C++ 最稳定的部分之一**，本笔记的写法长期有效。
+本文示例以 **C++17** 为基线（模式讨论的是结构与意图，对标准版本不敏感——C++17 已集齐本阶段所需的一切现代设施（`std::function`、`unique_ptr`/`shared_ptr`、`std::optional`、`string_view`、结构化绑定），且是现存大量 C++ 工程的实际基线；ph11~ph16 主线示例以 C++20 演示语言前沿，本阶段刻意回到更保守的工程基线，凸显「模式本身与语言新旧无关」），验证工具链 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**，统一 `-std=c++17 -Wall -Wextra`。本阶段用到的语言设施（智能指针、`std::function`、lambda）自 C++11/17 定型后多年未变——**模式教学所依赖的语法是 C++ 最稳定的部分之一**，本笔记的写法长期有效。
 
 ## 3. 语法与参数
 
-> 本节代码块为**教学骨架**：为聚焦单个模式做了裁剪。完整可运行文件见第 6 节与 [`examples/`](./examples/)，构建/运行命令见 examples/README.md（全部已验证：Apple clang 21 本机实测编译零警告、运行通过）。
+> 本节代码块为**教学骨架**：为聚焦单个模式做了裁剪。完整可运行文件见第 6 节与 [`examples/`](./examples/)，构建/运行命令见 examples/README.md（全部已验证：Apple clang 本机实测编译零警告、运行通过）。
 
 ### 3.1 先立框架：模式的两种载体与「组合优于继承」
 
@@ -279,24 +279,18 @@ pimpl 陷阱：① `unique_ptr<Impl>` 的析构/移动若内联在头文件，�
 
 ### 3.8 分层架构与模块边界
 
-分层是把「关注点」切成纵向切片，让每层只回答一类问题。数据库/存储类 C++ 工程的典型分层（本阶段 project/ 即此结构的 demo 版）：
+分层是把「关注点」切成纵向切片，让每层只回答一类问题。车载信号处理管线的典型分层（本阶段 project/ 即此结构的 demo 版）：
 
 ```text
 ┌─ main.cpp         组合根：建对象、接线、启动（只有这里知道具体实现）       ┐
-│      │ 只依赖 QueryEngine（组装层接口）                                  │
-├─ 组装层 QueryEngine 注册表、规格校验、管道工厂、执行、事件               │
-│      │ 只依赖 IExecutor / IStorage 抽象                                 │
-├─ 执行层 IExecutor + 各执行节点（Scan/Filter/Project/Limit）             │
-│      │ 只依赖 IStorage 抽象（叶子节点是唯一接触存储之处）                │
-├─ 存储层 IStorage 契约 + MemoryTable 实现                                │
+│      │ 只依赖 SignalRuntime（组装层接口）                                │
+├─ 组装层 SignalRuntime 解码器注册表、管线组装、处理、事件                 │
+│      │ 只依赖 ISignalDecoder / IPipelineStage 抽象                       │
+├─ 管线层 IPipelineStage + 各阶段（RangeFilterStage / ThresholdAlertStage）│
+│      │ 只依赖 Signal 模型与 IAlertObserver 抽象                          │
+├─ 解码层 ISignalDecoder 契约 + SpeedDecoder / IgnitionDecoder 实现        │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-
-**依赖方向规则**：高层依赖低层**抽象**、低层不反向依赖高层、同层尽量不互相依赖——依赖箭头自上而下单向。违反它的症状是**循环依赖**（头文件 A include B、B include A → 编译失败或脆弱的顺序耦合），三种断法：把共用的部分提成接口/数据、用依赖倒置让高层定义抽象而低层实现它、用事件把「A 调用 B」改成「A 广播、B 订阅」。roadmap 必会概念「**架构设计要服务测试和演进**」：分层让测试能逐层进行（存储换实现、执行器加节点、UI 换壳，都不炸其他层），也让演进有落脚点——本阶段 project/ 的「换一个 `MemoryTable` 实现只需改 `add_table` 一行」就是分层红利的最小演示。
-
-**模块边界的物理化**：逻辑分层要落到物理边界才守得住——目录结构（每层一个目录）、命名空间（`storage::`/`executor::` 等）、**头文件所有权**（谁的头文件谁改，跨层 include 即跨层依赖，ph10 的构建目标拆分在此复用）。检查手段很朴素：`grep '#include'` 看依赖方向、`nm` 看符号归属（ph10 工具）、把「高层的 .cpp 直接 include 低层实现头」视为设计事故。分层不是越多越好：两层能讲清的事别拆五层——每多一层多一份间接与转发样板。
-
-> 本阶段只要「接口 + 实现分层」的组织骨架，**真实车载/端侧系统实现（CAN/DBC 编解码、OTA 状态机、INT8 推理封装）属于 [ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)**，这里用最小内存表演示的是「层怎么切、依赖怎么走」，不是完整系统本身。
 
 ### 3.9 事件驱动设计：回调、事件对象与发布-订阅
 
@@ -338,7 +332,7 @@ SOLID 是五个设计原则的缩写，本阶段把 roadmap 点名的模式与�
 | ISP 接口隔离 | 客户端不依赖用不到的方法 | I.4（精确强类型接口） | 3.7 小接口、pimpl |
 | DIP 依赖倒置 | 高层不依赖低层，都依赖抽象 | R.20/I.11（所有权经接口） | 3.6 依赖注入、3.8 分层 |
 
-C++ 落地时的三个特有坑：① **LSP 与 const 承诺**：基类接口标了 const（Con.2），派生类实现偷偷改状态或用 `mutable` 绕过——用 const 写进契约、靠 review 与工具守（ph14 的「接口即承诺」在此复用）；② **值切片**：按值传多态对象会切成基类子对象——多态对象必须经指针/引用传递（F.16 的例外，练习与 project 全程用 `unique_ptr<IExecutor>` 正是为躲此坑）；③ **override 语义**：漏写 `override` 的「重写」其实是隐藏（name hiding），基类接口变更会静默断掉派生——编译器不报错，ph16 的 clang-tidy `modernize-use-override` 门禁就是为抓这个。最后一条元纪律（roadmap 必会概念）：**SOLID 与模式都是沟通语言，不是套模板**——每引入一层抽象都该能回答「它服务哪个真实变化点」，为抽象而抽象（YAGNI 的张力）是比没有模式更贵的技术债。
+C++ 落地时的三个特有坑：① **LSP 与 const 承诺**：基类接口标了 const（Con.2），派生类实现偷偷改状态或用 `mutable` 绕过——用 const 写进契约、靠 review 与工具守（ph14 的「接口即承诺」在此复用）；② **值切片**：按值传多态对象会切成基类子对象——多态对象必须经指针/引用传递（F.16 的例外，练习与 project 全程用 `unique_ptr<IPipelineStage>` 正是为躲此坑）；③ **override 语义**：漏写 `override` 的「重写」其实是隐藏（name hiding），基类接口变更会静默断掉派生——编译器不报错，ph16 的 clang-tidy `modernize-use-override` 门禁就是为抓这个。最后一条元纪律（roadmap 必会概念）：**SOLID 与模式都是沟通语言，不是套模板**——每引入一层抽象都该能回答「它服务哪个真实变化点」，为抽象而抽象（YAGNI 的张力）是比没有模式更贵的技术债。
 
 ## 4. 底层原理
 
@@ -364,7 +358,7 @@ C++ 落地时的三个特有坑：① **LSP 与 const 承诺**：基类接口标
 
 ### 4.4 物理分层：include 方向就是依赖方向
 
-编译期视角下，「模块 A 依赖模块 B」的物理形态是 **A 的翻译单元 include 了 B 的头文件**。于是物理边界纪律有三条：① **include 方向 == 依赖方向**——高层 .cpp 只 include 低层接口头（`executor.h` 依赖 `storage.h` 的 `IStorage`，绝不 include `MemoryTable` 的实现细节）；② **接口头要薄**——pimpl 让公开头只剩 `unique_ptr<Impl>` 与函数声明，include 依赖从「十几个私有头」降到「标准库几个头」，改私有成员不触发全量重编；③ **头文件自包含**（SF.11：每个头 include 它用到的全部声明）+ `#pragma once`（SF.8）——自包含头之间如果形成环，就是 3.8 说的循环依赖在编译期的显影。构建目标（ph10 的 CMake/Makefile 拆分）是这条纪律的机器执行者：每个逻辑层一个目标，链接器报的未定义符号就是跨层依赖漏网的证据。
+编译期视角下，「模块 A 依赖模块 B」的物理形态是 **A 的翻译单元 include 了 B 的头文件**。于是物理边界纪律有三条：① **include 方向 == 依赖方向**——高层 .cpp 只 include 低层接口头（`pipeline.h` 依赖 `signal.h` 的 `Signal` / `ISignalDecoder` 抽象，绝不 include 具体解码器实现细节）；② **接口头要薄**——pimpl 让公开头只剩 `unique_ptr<Impl>` 与函数声明，include 依赖从「十几个私有头」降到「标准库几个头」，改私有成员不触发全量重编；③ **头文件自包含**（SF.11：每个头 include 它用到的全部声明）+ `#pragma once`（SF.8）——自包含头之间如果形成环，就是 3.8 说的循环依赖在编译期的显影。构建目标（ph10 的 CMake/Makefile 拆分）是这条纪律的机器执行者：每个逻辑层一个目标，链接器报的未定义符号就是跨层依赖漏网的证据。
 
 ## 5. 使用场景
 
@@ -393,7 +387,7 @@ C++ 落地时的三个特有坑：① **LSP 与 const 承诺**：基类接口标
 
 ## 6. 代码示例
 
-> 说明：`examples/`/`exercises/`/`project/` 全部代码**已验证**（Apple clang 21.0.0，`-std=c++17 -Wall -Wextra` 本机实测：编译零警告、examples/exercises 运行通过、`make test` 自测全绿）。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。下列命令在 examples/ 目录内执行。
+> 说明：`examples/`/`exercises/`/`project/` 全部代码**已验证**（Apple clang，`-std=c++17 -Wall -Wextra` 本机实测：编译零警告、examples/exercises 运行通过、`make test` 自测全绿）。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。下列命令在 examples/ 目录内执行。
 
 ### 示例 1：工厂（examples/ex01-factory.cpp）
 
@@ -531,7 +525,7 @@ clang++ -std=c++17 -Wall -Wextra ex05-di.cpp -o /tmp/ph17cpp-ex05
 
 - [ ] 能**解释模块职责**（roadmap 验收）：随手指出 project/ 里 storage/executor/engine 三层各回答什么问题、依赖箭头往哪指
 - [ ] 能**隔离硬件、协议和业务逻辑**（roadmap 验收）：能说出「协议解析该是业务层可替换的策略」「硬件差异该被接口 + 适配器挡住」「业务层不该知道存储是内存还是文件」
-- [ ] 能**通过接口 mock 依赖**（roadmap 验收）：能讲清 ex05 里 mock 网关为什么不用改 `OrderService`；自己给练习 3 的 `KVClient` 换一个假存储
+- [ ] 能**通过接口 mock 依赖**（roadmap 验收）：能讲清 ex05 里 mock 网关为什么不用改 `OrderService`；自己给练习 3 的 `Layer` 换一个假后端
 - [ ] 能画出对象图并标注每条边的所有权类型（unique/shared/裸观察），说出悬挂与泄漏的对应解法（4.3）
 - [ ] 能说清虚函数 vs `std::function` 在「存储、捕获、拷贝、开销」四个维度上的差别（3.1/4.2）
 - [ ] 能解释观察者生命周期三条路线（销毁顺序纪律 / RAII Token / weak_ptr）各自的适用前提（3.4）
@@ -544,11 +538,11 @@ clang++ -std=c++17 -Wall -Wextra ex05-di.cpp -o /tmp/ph17cpp-ex05
 
 ### 动手练习
 
-本阶段练习见 [`exercises/`](./exercises/)（题目在 exercises/README.md，参考实现 sol-* 先别看），共 4 题，与 roadmap ph17「练习」小节一一对应：策略模式封装协议解析（★★★）、观察者实现状态变化通知（★★★）、为存储引擎抽象 IStorage 接口（★★★）、为查询执行器抽象 IExecutor 接口（★★★）。每题要求 `clang++ -std=c++17 -Wall -Wextra` 零警告 + 退出码语义正确。完成 4 题后继续。
+本阶段练习见 [`exercises/`](./exercises/)（题目在 exercises/README.md，参考实现 sol-* 先别看），共 4 题，与 roadmap ph17「练习」小节一一对应：策略模式封装协议解析（★★★）、观察者实现状态变化通知（★★★）、为端侧推理抽象 IModelRuntime 接口（★★★）、为处理管线抽象 IPipelineStage 接口（★★★）。每题要求 `clang++ -std=c++17 -Wall -Wextra` 零警告 + 退出码语义正确。完成 4 题后继续。
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**查询执行器接口设计 demo**——接口 + 分层的小工程（`IStorage` → `IExecutor` → 组装层 `QueryEngine`），把本阶段几乎全部手法（接口抽象、分层与依赖方向、工厂组装、DI 注册表、完成事件、可诊断失败）收敛进一个可运行 demo（`make run`）与自测（`make test`）。roadmap 的另一个推荐项目「存储引擎模块分层 demo」的思路由 project/ 的 `IStorage` 抽象 + 练习 3 覆盖；**本项目是模块组织 demo，不是完整系统——真实车载/端侧实现属 [ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)，README 中已注明边界**。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**车载信号解码管线接口设计 demo**——接口 + 分层的小工程（`ISignalDecoder` → `IPipelineStage` → 组装层 `SignalRuntime`），把本阶段几乎全部手法（接口抽象、分层与依赖方向、工厂组装、DI 注册表、观察者告警、可诊断失败）收敛进一个可运行 demo（`make run`）与自测（`make test`）。**本项目是模块组织 demo，不是完整系统——真实 CAN/DBC 编解码、OTA 与 INT8 推理封装属 [ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)，README 中已注明边界**。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make clean && make test` 退出码 0、双编译器零警告）

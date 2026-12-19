@@ -1,5 +1,5 @@
 // sol-03-http.cpp —— 练习 3 参考实现：简单 HTTP server（解析请求行 + 200/404 + Content-Length）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra sol-03-http.cpp -o sol-03
 // 运行：
 //   ./sol-03 selftest               —— 自动验证：fork 子进程发 GET / 与 GET /nope

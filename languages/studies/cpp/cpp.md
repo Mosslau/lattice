@@ -96,7 +96,7 @@ private:
 - 学生类
 - Page/Block/Segment/VectorIndex 建模
 - Logger 类
-- IStorage / IIndex / IExecutor
+- ISignalBuffer / ISignalIndex / IModelExecutor
 
 ### 阶段验收
 
@@ -877,8 +877,8 @@ public:
 
 - 用策略模式封装协议解析
 - 用观察者实现状态变化通知
-- 为存储接口抽象 IStorage 接口（可平移到 IModelRuntime）
-- 为执行器抽象 IExecutor 接口（可平移到 ISignalDecoder）
+- 为端侧推理抽象 IModelRuntime 接口
+- 为处理管线抽象 IPipelineStage 接口
 
 ### 阶段验收
 
@@ -888,8 +888,8 @@ public:
 
 ### 推荐项目
 
-- 存储/执行器接口模块分层 demo（可替换为端侧推理/信号解码接口）
-- 查询执行器接口设计 demo
+- 端侧推理/信号处理管线模块分层 demo
+- 车载信号处理管线接口设计 demo
 
 ## 18. 性能优化与 Profiling 阶段
 
@@ -1088,7 +1088,7 @@ tasks.push(3);
 
 - LRU 缓存库
 - Bloom Filter
-- SkipList 有序内存 KV 结构（手写有序索引）
+- SkipList 有序信号索引（手写有序索引）
 - HNSW toy implementation
 
 ## 22. 嵌入式、车载与端侧 AI 工程阶段

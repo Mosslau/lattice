@@ -8,7 +8,7 @@
  * 编译: cc -Wall -Wextra -std=c11 -fsanitize=address,undefined -g ex05-combo.c -o ex05
  *   （CI 的标准组合: -fsanitize=address,undefined 一次编译两种都查;
  *     加 -fno-sanitize-recover=undefined 可让 UBSan 报错即中止）
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 验证状态: 已验证（三种模式输出见 README 表格与主文档示例 5）
  */
 #include <limits.h>

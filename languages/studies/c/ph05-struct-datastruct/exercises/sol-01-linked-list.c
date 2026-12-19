@@ -1,7 +1,7 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 1 —— 单链表（增删查改 + 完整生命周期）
 // 参考实现复用自 examples/ex01-linked-list.c（题解分离：题目见 README.md）
 // 设计要点：Node **head 二级指针修改头指针；list_destroy 最后置 NULL 防悬空
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex01-linked-list.c -o ex01-linked-list
 // 运行：./ex01-linked-list
 // 验证状态：已验证

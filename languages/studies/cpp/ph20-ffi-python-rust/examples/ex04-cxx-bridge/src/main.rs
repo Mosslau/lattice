@@ -1,5 +1,5 @@
 // ex04-cxx-bridge 的 cxx 双向桥：Rust 与 C++ 互相调用（主文档 3.4/4.5）
-// 验证环境：cxx crate 1.0.199 + rustc/cargo 1.92.0（Apple clang 21.0.0 作 C++ 编译器）
+// 验证环境：cxx crate 1.0.199 + rustc/cargo 1.92.0（Apple clang 作 C++ 编译器）
 // 构建/运行（ex04-cxx-bridge/ 目录内）：
 //   export PATH="$HOME/.cargo/bin:$PATH"
 //   cargo run

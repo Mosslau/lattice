@@ -6,7 +6,7 @@
 //   - 编译用 -Wno-uninitialized 抑制 bad_uninit 故意触发的 -Wuninitialized 警告
 //     （教学点：该警告本身就是“编译器在编译期就能拦一部分坑”的证据）；
 //   - 本文件不是零警告样板，坏版本故意触发警告/UB 的部分已在行内注释标明。
-// 验证环境：Apple clang 21.0.0（c++）+ Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）+ Homebrew clang（clang++），C++20
 #include <bit>
 #include <cstddef>
 #include <cstdint>

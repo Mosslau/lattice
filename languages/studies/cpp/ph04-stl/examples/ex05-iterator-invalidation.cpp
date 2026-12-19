@@ -1,7 +1,7 @@
 // 来源：04-stl.md 第 6 章示例 5 —— 迭代器失效演示与安全模式
 // 一句话说明：演示两种迭代器失效场景——遍历删除必须用 it = erase(it) 安全模式；
 //             push_back 扩容会使迭代器失效，reserve 可预防。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex05-iterator-invalidation.cpp -o ex05-iterator-invalidation
 // 运行：./ex05-iterator-invalidation
 // 验证状态：已验证

@@ -2,7 +2,7 @@
 // 自包含：被测函数 classify_temp() + 覆盖全部分支的测试。
 //
 // 验证环境：Homebrew clang++ 21.1.8 + llvm-profdata/llvm-cov 21.1.8（同版本最稳；
-//           Apple clang 21.0.0 生成的 profraw 实测也能被 llvm-cov 21.1.8 读取）
+//           Apple clang 生成的 profraw 实测也能被 llvm-cov 21.1.8 读取）
 // 三步流（已验证）：
 //   # 1. 插桩编译
 //   clang++ -std=c++20 -Wall -Wextra -O0 -g -fprofile-instr-generate -fcoverage-mapping \

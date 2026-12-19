@@ -38,7 +38,7 @@
 
 ## 验证环境
 
-- Apple clang 17（g++ 兼容），标准 C++23（`<format>`/`<print>` 可用）
+- Apple clang（g++ 兼容），标准 C++23（`<format>`/`<print>` 可用）
 - 编译：`g++ -Wall -Wextra -std=c++23 config.cpp main.cpp -o config_app`
 - 运行：`./config_app`（自测）/ `./config_app sample.conf`（CLI）
 - 运行产物 `sample.conf` 为样例数据（保留在仓库）；`config_app` 验证后 `rm` 清理

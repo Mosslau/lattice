@@ -4,7 +4,7 @@
 // 剩余时间相同按 id 小者优先（确定性 tie-break）。priority_queue 存 {剩余, id} 最小堆。
 // 输出：每个任务的完成时间；断言一条已知输入的全部完成时间。
 // 复杂度：O(总执行时长 × log n)；边界：无任务、任务之间有空闲期（跳时间）。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra sol-02-task-scheduler.cpp -o /tmp/ph21-sol02 && /tmp/ph21-sol02
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <functional>

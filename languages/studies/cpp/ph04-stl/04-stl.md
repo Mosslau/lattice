@@ -31,7 +31,7 @@ STL 标准库阶段的定位是：**从"手写数据结构"推进到"选对容�
 
 STL 的设计哲学是"正交分解"：容器只管存储，算法只管逻辑，迭代器是二者之间的协议。这一思想影响了 Java Collections、Rust std::collections 和 Python itertools。
 
-本文示例以 **C++17** 为基线（`string_view`、结构化绑定、`std::optional` 等本阶段主力特性均已就绪），现代工具链（gcc 10+、Apple clang 15+、MSVC 2019 16.10+）默认支持 C++17，编译时加 `-std=c++17` 即可；C++20 的 `std::span` / `std::ranges` 单独在示例 6 用 `-std=c++20` 演示。STL 的容器与算法是标准库中最稳定的部分——C++98 时代的 `vector`/`map`/`sort` 到今天语义基本不变，可以放心学。
+本文示例以 **C++17** 为基线（`string_view`、结构化绑定、`std::optional` 等本阶段主力特性均已就绪），现代工具链（gcc 10+、Apple clang+、MSVC 2019 16.10+）默认支持 C++17，编译时加 `-std=c++17` 即可；C++20 的 `std::span` / `std::ranges` 单独在示例 6 用 `-std=c++20` 演示。STL 的容器与算法是标准库中最稳定的部分——C++98 时代的 `vector`/`map`/`sort` 到今天语义基本不变，可以放心学。
 
 ## 3. 语法与参数
 
@@ -279,7 +279,7 @@ STL 的核心设计：算法通过迭代器操作数据，不依赖具体容器�
 
 ## 6. 代码示例
 
-> 每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，对应 `ex0*-*.cpp`。验证环境 Apple clang 17.0.0（g++ 兼容），示例 1~5 编译命令统一 `g++ -Wall -Wextra -std=c++17`（本环境零警告已验证）；示例 6 使用 C++20 的 `std::span` / `std::ranges`，编译命令为 `g++ -Wall -Wextra -std=c++20`。完整命令见 examples/README.md。
+> 每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，对应 `ex0*-*.cpp`。验证环境 Apple clang（g++ 兼容），示例 1~5 编译命令统一 `g++ -Wall -Wextra -std=c++17`（本环境零警告已验证）；示例 6 使用 C++20 的 `std::span` / `std::ranges`，编译命令为 `g++ -Wall -Wextra -std=c++20`。完整命令见 examples/README.md。
 
 ### 示例 1：词频统计（map vs unordered_map）
 

@@ -1,6 +1,6 @@
 # examples —— C 语言字节序、内存对齐与二进制格式解析阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64），全部示例统一 `cc -Wall -Wextra -std=c11` 零警告编译，输出为本机实测。
+验证环境：Apple clang（`cc`，macOS Darwin arm64），全部示例统一 `cc -Wall -Wextra -std=c11` 零警告编译，输出为本机实测。
 
 | 文件 | 说明 | 编译 | 运行 | 验证状态 |
 |------|------|------|------|----------|

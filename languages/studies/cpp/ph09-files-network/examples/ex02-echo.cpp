@@ -1,5 +1,5 @@
 // ex02-echo.cpp —— TCP echo server：RAII 封装 socket + 阻塞收发 + 超时
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex02-echo.cpp -o ex02
 // 运行：
 //   ./ex02 selftest               —— 自动验证：fork 子进程连本机回环，回显一致

@@ -1,7 +1,7 @@
 // ex01-pipeline.cpp —— 编译流水线四阶段演示源文件
 // 本文件本身是可运行程序；重点是配合 README/主文档用 -E / -S / -c / 链接
 // 四个命令观察"预处理 → 编译 → 汇编 → 链接"各阶段的中间产物。
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex01-pipeline.cpp -o ex01-pipeline
 // 运行：./ex01-pipeline（sum 应为 24，退出码 0）
 // 各阶段命令（产物全部输出到 /tmp，见 examples/README.md）

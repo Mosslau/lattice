@@ -7,7 +7,7 @@
 // 顺序为什么重要：版本校验之前调用业务函数 = 用新接口假设调旧实现，
 // 轻则返回值错位（sol-03 v1 的 behavior=10 会被当成 v2 语义），重则读越界。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 前置：按 sol-03-versioned-plugin.cpp 文件头编译 v1/v20/v21 三个库
 // 编译宿主：
 //   clang++ -std=c++20 -Wall -Wextra sol-03-host.cpp -o /tmp/ph19cpp-sol03-host

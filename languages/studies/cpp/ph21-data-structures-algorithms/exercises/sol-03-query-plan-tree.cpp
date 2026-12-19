@@ -5,7 +5,7 @@
 // ② 先序遍历打印计划；③ 递归统计节点数/叶子数/最大深度。子节点用 unique_ptr 持有（RAII）。
 // 边界：join/filter 的子树个数不合法时 estimate 抛 std::logic_error（显式校验）。
 // 复杂度：单次 estimate/统计 O(节点数)；与树深无关的递归深度受树的形状约束。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra sol-03-query-plan-tree.cpp -o /tmp/ph21-sol03 && /tmp/ph21-sol03
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <algorithm>

@@ -2,7 +2,7 @@
 // 覆盖：正常路径（push/pop 顺序、split/join）、异常路径（空 front、零容量）、
 // 边界（容量 1、覆盖最旧、空串/连续分隔符）。
 //
-// 验证环境：Apple clang 21.0.0 + Homebrew clang 21.1.8
+// 验证环境：Apple clang + Homebrew clang
 // 构建/运行：见同目录 Makefile（make test）；单独编译：
 //   c++ -std=c++20 -Wall -Wextra -I../examples test_stl_utils.cpp -o /tmp/ph16cpp-proj-test
 #include <optional>

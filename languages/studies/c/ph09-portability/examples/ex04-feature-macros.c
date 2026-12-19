@@ -2,7 +2,7 @@
  * __STDC_VERSION__ 判 C 标准版本(C99 起定义), 平台宏(_WIN32/__linux__/__APPLE__)
  * 与架构宏(__x86_64__/__aarch64__)由编译器预定义; 用 -std=c99/c11/c17 对比输出
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex04-feature-macros.c -o ex04
 // 运行：./ex04；或分别用 -std=c99 / -std=c17 重编对比 C 标准输出
 // 验证状态：已验证（-std=c99→C99、-std=c11→C11、-std=c17→C17 输出正确）

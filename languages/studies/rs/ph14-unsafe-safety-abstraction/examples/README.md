@@ -2,7 +2,7 @@
 
 对应主文档 `14-unsafe-safety-abstraction.md` 第 6 章示例 1~6。全部为纯 std 单文件（`rustc --edition 2021 -D warnings` 直接编译，零第三方依赖），产物统一输出 `/tmp/`，仓库零二进制残留。
 
-验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64），**全部已验证**（ex04 为「故意编译失败」，验证的是错误码）。
+验证环境：rustc 1.92.0 + Apple clang（macOS arm64），**全部已验证**（ex04 为「故意编译失败」，验证的是错误码）。
 
 | 文件 | 对应示例 | 说明 | 编译 | 运行 |
 |------|---------|------|------|------|
@@ -49,4 +49,4 @@ rustc --edition 2021 -D warnings -L /tmp -l dylib=mystrlib ex06-ffi-c-library.rs
 - ex01/ex02/ex05/ex06：`rustc --edition 2021 -D warnings` 编译零警告并运行验证（已验证）。
 - ex03：两种编译形态均实测，行为差异（poison 折叠 / 移位溢出 panic vs 静默出值）记录如上（已验证）。
 - ex04：预期编译失败，四个错误码与错误文本实测后写入（已验证）。
-- mystrlib.c：Apple clang 21.0.0 编译通过（-Wall -Wextra 零警告），与 ex06 联调实测（已验证）。
+- mystrlib.c：Apple clang 编译通过（-Wall -Wextra 零警告），与 ex06 联调实测（已验证）。

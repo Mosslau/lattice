@@ -1,6 +1,6 @@
 // ex01-stdint.cpp —— <cstdint> 固定宽度整数类型
 // 主题：跨平台代码不能假设 int/long 的宽度，固定宽度类型把"恰好 N 位"变成编译期承诺。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex01-stdint.cpp -o /tmp/ex01-stdint
 // 运行：    /tmp/ex01-stdint
 // 验证状态：已验证（两种编译器均零警告，输出一致）

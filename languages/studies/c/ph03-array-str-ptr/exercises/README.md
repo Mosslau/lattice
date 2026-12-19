@@ -1,7 +1,7 @@
 # ph03 数组、字符串、指针 练习
 
 > 先自己做，再对照 sol-* 参考实现。每题标注难度（★~★★★）。
-> 验证环境：Apple clang 17.0.0（gcc 兼容），标准 C99。编译统一加 `-Wall -Wextra -std=c99`。
+> 验证环境：Apple clang（gcc 兼容），标准 C99。编译统一加 `-Wall -Wextra -std=c99`。
 
 ## 练习 1：手写 strlen（★）
 

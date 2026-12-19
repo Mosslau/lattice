@@ -1,5 +1,5 @@
 // examples/ex06-handle-api.c —— handle-based API/opaque pointer：承接 ph14（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex06-handle-api.c -o /tmp/ph15c-ex/ex06
 // 运行：/tmp/ph15c-ex/ex06（无外部产物，退出码 0；实测输出见文件尾注释）
 #include <stdint.h>
@@ -161,7 +161,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === ex06 handle-based API (opaque pointer) ===
  * 编译平台: macOS (Apple) (条件编译宏 __APPLE__/__linux__/_WIN32 决定)
  * create 成功: name=demo-config (借用指针)

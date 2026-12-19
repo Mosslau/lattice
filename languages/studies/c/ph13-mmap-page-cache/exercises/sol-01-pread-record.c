@@ -4,7 +4,7 @@
  *   多线程共享同一 fd 时尤其重要（lseek+read 两步不是原子的, pread 是）。
  * 实测: 按索引读 record 3 / 7 全部命中, 读前读后 offset 恒为 0。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-01-pread-record.c -o sol01
 // 运行：./sol01（写 /tmp/ph13-sol01.bin 后删除, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）

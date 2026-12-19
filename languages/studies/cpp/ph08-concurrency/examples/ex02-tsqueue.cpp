@@ -1,5 +1,5 @@
 // ex02-tsqueue.cpp —— 线程安全队列：mutex + condition_variable（pop 非阻塞 / wait_pop 阻塞）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread ex02-tsqueue.cpp -o ex02
 // 运行：./ex02（输出 got 0 4 16 ... 81，最后 queue empty: true）
 #include <condition_variable>

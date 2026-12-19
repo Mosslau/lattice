@@ -1,7 +1,7 @@
 // project/main.cpp —— RAII 文件类（演示入口 + 断言式测试）
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
-// 编译：g++ -Wall -Wextra -std=c++17 main.cpp wal_file.cpp -o wal_file
-// 运行：./wal_file
+// 验证环境：Apple clang（g++ 兼容），C++17
+// 编译：g++ -Wall -Wextra -std=c++17 main.cpp canlog_file.cpp -o canlog_file
+// 运行：./canlog_file
 // 已验证：本环境编译零警告，全部断言通过
 #include <cassert>
 #include <cstdio>
@@ -9,7 +9,7 @@
 #include <iostream>
 #include <string>
 
-#include "wal_file.h"
+#include "canlog_file.h"
 
 int main() {
     const char* path = "/tmp/ph03_project_wal.log";
@@ -17,7 +17,7 @@ int main() {
 
     // 1. 基本追加 + flush + 离开作用域自动关闭
     {
-        WalFile wal(path);
+        CanLogFile wal(path);
         assert(wal);                               // 打开成功
         assert(wal.append("key1", "value1"));
         assert(wal.append("key2", "value2"));
@@ -26,8 +26,8 @@ int main() {
 
     // 2. 移动语义：移动后源对象失效，目标持有句柄
     {
-        WalFile wal(path);
-        WalFile moved = std::move(wal);            // 移动构造
+        CanLogFile wal(path);
+        CanLogFile moved = std::move(wal);            // 移动构造
         assert(!wal);                              // 源对象失效
         assert(moved);                             // 目标持有句柄
         assert(moved.append("key3", "value3"));

@@ -30,7 +30,7 @@ Go 高级 Go 阶段的目标是（引用 Roadmap）：**理解 Go 底层机制�
 | Go 1.21 | 2023 | `panic(nil)` 语义修正：recover 返回非 nil 的 `*runtime.PanicNilError`（旧行为 recover 得 nil，无法区分"没 panic"） |
 | Go 1.24 | 2025 | map 改用 Swiss map 实现（8 槽 group + ctrl 字节 + SIMD 探测，7/8 装载因子），替换经典的 hmap/bmap 桶链 |
 
-本文示例以 **go1.25.6** 为基线（本环境实际跑通——本阶段全部示例、练习、项目与实测数字均为 go1.25.6 / darwin / arm64 / Apple M4 Pro 上零第三方依赖的实测结果，可离线复现；cgo 实验另有本机 cc = Apple clang 21.0.0，CGO_ENABLED=1），验证工具链 go1.25.6（`go vet`、`go test -race`、`-gcflags=all=-d=checkptr=2`、`cc`/`ar` 全部可用）。需要特别说明版本敏感性：**map 内部结构在 Go 1.24 换代（Swiss map），panic(nil) 语义在 Go 1.21 修正，slice 扩容取整数字随架构变化**——本文全部标注了版本依赖点，读者在别的版本/架构上重跑，数字可能不同、规则相同；这正是"机制"与"实现细节"的分界。
+本文示例以 **go1.25.6** 为基线（本环境实际跑通——本阶段全部示例、练习、项目与实测数字均为 go1.25.6 / darwin / arm64 / Apple M4 Pro 上零第三方依赖的实测结果，可离线复现；cgo 实验另有本机 cc = Apple clang，CGO_ENABLED=1），验证工具链 go1.25.6（`go vet`、`go test -race`、`-gcflags=all=-d=checkptr=2`、`cc`/`ar` 全部可用）。需要特别说明版本敏感性：**map 内部结构在 Go 1.24 换代（Swiss map），panic(nil) 语义在 Go 1.21 修正，slice 扩容取整数字随架构变化**——本文全部标注了版本依赖点，读者在别的版本/架构上重跑，数字可能不同、规则相同；这正是"机制"与"实现细节"的分界。
 
 **本阶段涉及的版本敏感点速查**（机制稳定、实现细节随版本变——写代码时"按机制设计"，读他人代码时"按版本看实现"）：
 
@@ -174,7 +174,7 @@ func addVec(a, b []int32) []int32 {
 }
 ```
 
-**实测（本机 cc = clang 21.0.0，CGO_ENABLED=1，完整闭环跑通）**：写 `c_lib/addvec.c`（向量加法）→ `cc -c` 编成 `.o` → `ar rcs` 打包静态库 `/tmp/libaddvec.a` → cgo 链接 → Go 调用，输出 `addvec: [11 22 33 44]`；调 libm 的 `sin(pi/2)` 输出 `1.0`（与 `math.Sin` 一致）。**四个必须知道的点**：① **preamble 是 C 的天下**——`#cgo CFLAGS/LDFLAGS` 指定头文件路径与链接库；② **类型映射**：`C.int`（32 位）≠ Go 的 `int`（64 位），`C.size_t` 对应 `uintptr`；③ **切片 → C 指针要 `unsafe.Pointer(&s[0])` 桥接，C 侧不做边界检查**——越界是 C 的世界，这也是 cgo 让 Go 失去内存安全的入口之一（unsafe 是另一个）；④ **成本**：cgo 调用要跨越 Go/C 边界（栈切换、goroutine 绑定），比纯 Go 调用慢一个数量级——高频热路径避免 cgo。**cgo 的替代**：Go 生态内优先用 `syscall`/`golang.org/x/sys`（纯 Go 系统调用）；真需要 C 库时，用 cgo 封装成薄层、暴露 Go 风格 API（"cgo 只进不出"）。
+**实测（本机 cc = Apple clang，CGO_ENABLED=1，完整闭环跑通）**：写 `c_lib/addvec.c`（向量加法）→ `cc -c` 编成 `.o` → `ar rcs` 打包静态库 `/tmp/libaddvec.a` → cgo 链接 → Go 调用，输出 `addvec: [11 22 33 44]`；调 libm 的 `sin(pi/2)` 输出 `1.0`（与 `math.Sin` 一致）。**四个必须知道的点**：① **preamble 是 C 的天下**——`#cgo CFLAGS/LDFLAGS` 指定头文件路径与链接库；② **类型映射**：`C.int`（32 位）≠ Go 的 `int`（64 位），`C.size_t` 对应 `uintptr`；③ **切片 → C 指针要 `unsafe.Pointer(&s[0])` 桥接，C 侧不做边界检查**——越界是 C 的世界，这也是 cgo 让 Go 失去内存安全的入口之一（unsafe 是另一个）；④ **成本**：cgo 调用要跨越 Go/C 边界（栈切换、goroutine 绑定），比纯 Go 调用慢一个数量级——高频热路径避免 cgo。**cgo 的替代**：Go 生态内优先用 `syscall`/`golang.org/x/sys`（纯 Go 系统调用）；真需要 C 库时，用 cgo 封装成薄层、暴露 Go 风格 API（"cgo 只进不出"）。
 
 ## 4. 底层原理
 
@@ -328,7 +328,7 @@ G 阻塞（channel/锁/IO）时 M 不阻塞：P 换绑其他 M，阻塞的 G 醒
 
 ## 6. 代码示例
 
-> 以下示例均为完整可运行 Go module，位于 [`examples/`](./examples/) 目录（每个示例一个子目录，先进入对应目录再运行）。验证环境：go1.25.6（darwin/arm64，Apple M4 Pro），零第三方依赖；cgo 示例另需本机 `cc`（clang 21.0.0）与 `CGO_ENABLED=1`。六个示例均通过 `go vet ./...`、`go test ./...`、`go test -race ./...`；实测数字见 examples/README.md（下表"实测"列为本环境输出节选）。
+> 以下示例均为完整可运行 Go module，位于 [`examples/`](./examples/) 目录（每个示例一个子目录，先进入对应目录再运行）。验证环境：go1.25.6（darwin/arm64，Apple M4 Pro），零第三方依赖；cgo 示例另需本机 `cc`（Apple clang）与 `CGO_ENABLED=1`。六个示例均通过 `go vet ./...`、`go test ./...`、`go test -race ./...`；实测数字见 examples/README.md（下表"实测"列为本环境输出节选）。
 
 | 示例 | 一句话说明 | 实测（节选） |
 |------|-----------|-------------|
@@ -502,4 +502,4 @@ func addVec(a, b []int32) []int32 {
 
 ---
 
-*本文全部"已验证"声明（go1.25.6 实测：示例 1~6、练习 1~4、项目五个实验的全部命令与数字）均属实；cgo 示例实测环境含本机 cc（Apple clang 21.0.0）、CGO_ENABLED=1；`go tool trace` 浏览器 UI 等图形查看器未在本阶段涉及；不虚构验证。*
+*本文全部"已验证"声明（go1.25.6 实测：示例 1~6、练习 1~4、项目五个实验的全部命令与数字）均属实；cgo 示例实测环境含本机 cc（Apple clang）、CGO_ENABLED=1；`go tool trace` 浏览器 UI 等图形查看器未在本阶段涉及；不虚构验证。*

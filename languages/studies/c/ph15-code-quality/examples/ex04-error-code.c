@@ -1,5 +1,5 @@
 // examples/ex04-error-code.c —— 错误码设计：稳定、可追踪（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex04-error-code.c -o /tmp/ph15c-ex/ex04
 // 运行：/tmp/ph15c-ex/ex04（无外部产物，退出码 0；实测输出见文件尾注释）
 #include <stdio.h>
@@ -113,7 +113,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === ex04 错误码设计 ===
  * 错误码(稳定, 发布后不改值): unknown config key
  * 第 1 行  OK    : port=8080

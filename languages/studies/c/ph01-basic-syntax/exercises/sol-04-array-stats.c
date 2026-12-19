@@ -1,5 +1,5 @@
 /* exercises/sol-04-array-stats.c —— 数组统计：求最大值、最小值、平均值
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 ex03-array-stats.c -o ex03
  * 运行：./ex03
  * 已验证：本环境编译零警告，输出 人数:6 平均:81.33 最高:99 最低:63

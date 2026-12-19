@@ -1,5 +1,5 @@
 // examples/ex06-ffi-c-library.rs —— FFI 调用基础 ②：调用自建 C 库（cc 编译 .dylib + rustc 链接）
-// 验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64），零第三方依赖
+// 验证环境：rustc 1.92.0 + Apple clang（macOS arm64），零第三方依赖
 // 编译：
 //   1. 编译 C 库为动态库（产物到 /tmp，仓库零二进制残留）：
 //      cc -shared -fPIC -O2 -o /tmp/libmystrlib.dylib mystrlib.c

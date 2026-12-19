@@ -1,5 +1,5 @@
 // 来源：exercises/README.md 练习 2 —— 动态字符串参考实现（append/assign/clear）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 sol-02-dyn-str.c -o sol-02-dyn-str
 // 运行：./sol-02-dyn-str
 // 验证状态：已验证

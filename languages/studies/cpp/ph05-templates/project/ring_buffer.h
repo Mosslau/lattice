@@ -2,7 +2,7 @@
 // 一句话说明：非类型模板参数 N 在编译期定容量；requires 约束元素可默认构造且 N>0；
 //             read/write 双指针环形取模，pop 用 std::optional 表达「空」结果。
 // 模板类实现必须放头文件（实例化时需要完整定义），这是模板与普通类 .cpp/.h 分离的差异。
-// 验证环境：Apple clang 17（g++ 兼容），C++20（requires 约束子句）
+// 验证环境：Apple clang（g++ 兼容），C++20（requires 约束子句）
 // 编译：g++ -Wall -Wextra -std=c++20 main.cpp -o ring_buffer
 // 运行：./ring_buffer（头文件不单独编译，随 main.cpp 一起构建运行）
 // 验证状态：已验证

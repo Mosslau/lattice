@@ -6,7 +6,7 @@
 //!         -o /tmp/ph14-ex/ex04-rs
 //! 运行：/tmp/ph14-ex/ex04-rs
 //!
-//! 验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）
+//! 验证环境：rustc 1.92.0 + Apple clang（macOS arm64）
 //! 要点：
 //!   - `#[link(name = "calc")]` 声明链接 -l calc（找 libcalc.dylib）
 //!   - `extern "C"` 块声明 C 链接函数；调用必须在 unsafe 块里，

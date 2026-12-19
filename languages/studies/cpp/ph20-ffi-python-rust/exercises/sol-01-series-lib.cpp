@@ -1,5 +1,5 @@
 // sol-01-series-lib.cpp —— 练习 1 参考实现：C ABI 数值函数动态库
-// 验证环境：Apple clang 21.0.0（C++20）；实测编译零警告、ctypes 断言全绿
+// 验证环境：Apple clang（C++20）；实测编译零警告、ctypes 断言全绿
 // 构建（exercises/ 目录内）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib sol-01-series-lib.cpp -o /tmp/libseries.dylib
 // 运行：python3 sol-01-ctypes.py

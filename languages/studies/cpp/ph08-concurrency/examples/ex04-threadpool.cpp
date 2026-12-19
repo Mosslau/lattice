@@ -1,5 +1,5 @@
 // ex04-threadpool.cpp —— 简单线程池：固定 N 个 worker + 任务队列，析构自动 drain
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread ex04-threadpool.cpp -o ex04
 // 运行：./ex04（输出 12 行 task i done，顺序不定；任务必定全部执行完）
 #include <condition_variable>

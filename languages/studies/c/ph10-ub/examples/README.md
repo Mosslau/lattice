@@ -1,6 +1,6 @@
 # examples —— C 语言未定义行为 UB 与常见坑阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64）。安全示例统一 `-Wall -Wextra -std=c11` 零警告；UB 演示按各自「运行前提」编译（`-fsanitize=address` 或 `-fsanitize=undefined -fno-sanitize-recover=all`），实测输出记录在下方表格与主文档第 6 章。
+验证环境：Apple clang（`cc`，macOS Darwin arm64）。安全示例统一 `-Wall -Wextra -std=c11` 零警告；UB 演示按各自「运行前提」编译（`-fsanitize=address` 或 `-fsanitize=undefined -fno-sanitize-recover=all`），实测输出记录在下方表格与主文档第 6 章。
 
 ## 关于故意出错的代码
 

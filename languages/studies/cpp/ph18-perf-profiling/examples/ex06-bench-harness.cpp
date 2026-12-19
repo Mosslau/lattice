@@ -10,7 +10,7 @@
 // 结论先看数字。两条合起来正是 roadmap 必会概念：先测量，再优化——别凭「模式贵」
 // 或「模式免费」的直觉下结论。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex06-bench-harness.cpp -o /tmp/ph18cpp-ex06
 // 运行：/tmp/ph18cpp-ex06

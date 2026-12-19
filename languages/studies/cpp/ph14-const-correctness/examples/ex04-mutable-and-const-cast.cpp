@@ -1,5 +1,5 @@
 // ex04-mutable-and-const-cast.cpp —— mutable 的正确用途，与 const_cast 的设计气味（正反例对照）
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex04-mutable-and-const-cast.cpp -o /tmp/ph14-ex04
 // 运行：/tmp/ph14-ex04
 // 危险路径（故意出错，ES.50 反例）：-DPH14_CONST_UB 单独编译运行——

@@ -6,7 +6,7 @@
 //   优化  result.reserve(总长) + append  预分配一次，之后零分配纯追加
 // 同一份输入、同一个输出，用数字证明「分配次数降了三个量级」。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex04-alloc-optim.cpp -o /tmp/ph18cpp-ex04
 // 运行：/tmp/ph18cpp-ex04

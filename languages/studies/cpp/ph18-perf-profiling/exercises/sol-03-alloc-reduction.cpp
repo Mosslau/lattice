@@ -5,7 +5,7 @@
 // 首次出现才分配一个表节点）。用全局 operator new 数分配次数验证，而不是凭感觉。
 // string_view 作键的生命周期前提：输入文本必须活得比映射表久（本示例输入常驻）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++（C++20）
+// 验证环境：macOS arm64，Apple clang，libc++（C++20）
 // 编译：clang++ -std=c++20 -O2 -Wall -Wextra sol-03-alloc-reduction.cpp -o /tmp/ph18sol-03
 // 运行：/tmp/ph18sol-03
 // 验证状态：已验证（本机实测：50k 行长词日志，基线 ~15 万次分配（每词一次，

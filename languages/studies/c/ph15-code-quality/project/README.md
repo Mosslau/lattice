@@ -26,7 +26,7 @@
 
 ## 验收标准
 
-- [x] `make` 零警告（`-Wall -Wextra -std=c11`，Apple clang 21.0.0 实测）
+- [x] `make` 零警告（`-Wall -Wextra -std=c11`，Apple clang 实测）
 - [x] `make test` 全部断言通过、退出码 0（实测 20 项 PASS：A 场景 12 项 + B 场景 5 项 + 错误路径 3 项，见下）
 - [x] 非法事件返回错误码且状态不变、轨迹只记录合法转移（实测：CLOSED 下 DATA 被拒后状态仍 CLOSED，轨迹 6 条 = 6 次合法转移）
 - [x] `make clean` 零残留（产物全部在 /tmp/ph15c-proj，仓库内无 .o / 可执行文件 / .dSYM）
@@ -39,7 +39,7 @@ make test       # 2. 自测（20 项 PASS 退出码 0）
 make clean      # 3. 清理 /tmp/ph15c-proj
 ```
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64），C11。`make test` 实测输出摘要：
+验证环境：Apple clang（`cc`，macOS Darwin arm64），C11。`make test` 实测输出摘要：
 
 ```text
 === ph15 project: 通用状态机框架 ===
@@ -57,4 +57,4 @@ project: 全部断言通过, 退出码 0
 - 查表改索引：大规模状态机用 (from, event) 直接索引（稀疏表 → 哈希），`fsm_fire` 从 O(n) 到 O(1)——roadmap §15 练习「通用状态机框架」的进阶
 - 动作返回下一状态替代表中 to_state（表驱动变代码驱动，适合状态转移需动态计算的场景）
 - 轨迹加时间戳/事件名，接 examples/ex05 的 trace id 思路做成诊断工具
-- 用本项目框架重写 ph12/ph13 的解析场景（WAL replay 的状态机版）——roadmap 必会概念"状态机适合存储恢复流程"的落地预演
+- 用本项目框架重写 ph12/ph13 的解析场景（残尾回放修复的状态机版）——roadmap 必会概念"状态机适合恢复流程"的落地预演

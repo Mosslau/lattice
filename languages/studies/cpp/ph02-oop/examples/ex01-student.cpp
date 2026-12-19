@@ -1,5 +1,5 @@
 // examples/ex01-student.cpp —— Student 类：封装、成员初始化列表、const 成员函数
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex01-student.cpp -o ex01
 // 运行：./ex01
 // 已验证：本环境编译零警告，输出 Bob [2001]: 78.5 / passed

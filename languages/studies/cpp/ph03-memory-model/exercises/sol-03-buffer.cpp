@@ -1,6 +1,6 @@
 // exercises/sol-03-buffer.cpp —— 支持移动构造的 Buffer 参考实现
 // 教学性例外：为演示「手写资源类」内部实现使用裸 new[]/delete[]（Rule of 5 的目标场景）。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-03-buffer.cpp -o sol03
 // 运行：./sol03
 // 已验证：本环境编译零警告，全部断言通过

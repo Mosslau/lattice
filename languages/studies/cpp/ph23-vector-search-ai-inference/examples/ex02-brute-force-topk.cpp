@@ -9,7 +9,7 @@
 //      数据按"矩阵连续布局"（N×D 行主序）存放 → 逐行顺序访问，缓存友好；
 //   ⑤ 实测输出 QPS / 平均单查询微秒（数据规模可复现；机器无关结论看加速比不看重数）。
 // 资源管理：纯 std::vector（R.11），随机种子固定保证可复现。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex02-brute-force-topk.cpp -o /tmp/ph23-ex02 && /tmp/ph23-ex02
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

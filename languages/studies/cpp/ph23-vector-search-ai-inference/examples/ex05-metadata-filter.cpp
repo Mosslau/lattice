@@ -13,7 +13,7 @@
 //   ⑤ 实测：同一 query 下两种形态结果逐位一致；选择性（命中比例）决定谁快——命中多时
 //      filter-first 也要算很多距离，优势缩小；本示例对选择性高/低两种谓词分别给数字。
 // 资源管理：纯 std::vector / 位集，无裸指针（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex05-metadata-filter.cpp -o /tmp/ph23-ex05 && /tmp/ph23-ex05
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

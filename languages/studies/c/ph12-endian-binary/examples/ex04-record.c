@@ -1,5 +1,5 @@
 /* ex04-record.c —— 安全解析二进制 record：magic + 版本 + 字段 + CRC（重点示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex04-record.c -o ex04
  * 运行：./ex04
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -198,7 +198,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * record 1: type=PUT key="name" value="mosslau" (key_len=4 value_len=7)
  * record 2: type=DEL key="old" value="" (key_len=3 value_len=0)
  * 解析结果: 2 条 record 全部通过 (CRC 校验通过)

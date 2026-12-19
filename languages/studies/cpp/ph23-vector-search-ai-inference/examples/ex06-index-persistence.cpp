@@ -14,7 +14,7 @@
 //   ⑤ 生产向量库的持久化 = 本示例快照文件 × N 代（写路径增量日志 + 后台合并成新快照），
 //      见主文档 3.7 的"快照 + 增量日志"两段式。
 // 资源管理：RAII（std::ofstream/ifstream 析构关闭，R.1）；读入内存后全用 std::vector（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex06-index-persistence.cpp -o /tmp/ph23-ex06 && /tmp/ph23-ex06
 // 验证状态：已验证（零警告、断言全绿、退出码 0；临时文件写 /tmp 退出自删）
 

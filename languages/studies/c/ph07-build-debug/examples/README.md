@@ -1,6 +1,6 @@
 # examples —— 构建与调试阶段完整示例
 
-验证环境：Apple clang 17（gcc 兼容），`-Wall -Wextra -std=c11`；GDB 用 `-g`；CMake 3.31。
+验证环境：Apple clang（gcc 兼容），`-Wall -Wextra -std=c11`；GDB 用 `-g`；CMake 3.31。
 
 | 文件/目录 | 说明 | 构建 | 运行 |
 |------|------|------|------|
@@ -16,4 +16,4 @@
 - **ex04 是故意出错示例**：`fill()` 的 `i <= len` 应为 `i < len`，用 GDB 的 `run`/`bt`/`print` 定位
 - **运行产物**（`.o`、`.a`、`.so`、`app`/`user`/`crash`/`build/`）验证后清理，不入仓库
 
-五个示例均已在 Apple clang 17（gcc 兼容）/ CMake 3.31 / GDB 下验证（已验证）。
+五个示例均已在 Apple clang（gcc 兼容）/ CMake 3.31 / GDB 下验证（已验证）。

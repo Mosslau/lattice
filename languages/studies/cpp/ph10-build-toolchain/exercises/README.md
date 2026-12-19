@@ -1,6 +1,6 @@
 # exercises —— 构建工具链阶段练习
 
-完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中（练习 1、5 为多文件解，在 `sol-01-cmake/`、`sol-05-make/` 目录里），做完再看。验证环境：Apple clang 21（g++ 兼容），`c++ -std=c++20 -Wall -Wextra`；练习 1 需 CMake、练习 3 需 clang-tidy、练习 4 需 gcov（lcov 可选）。练习 1~4 与 roadmap ph10「练习」小节的四项承诺一一对应，练习 5（Makefile 增量构建）对应 roadmap「学习内容」中的 g++/Makefile。
+完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中（练习 1、5 为多文件解，在 `sol-01-cmake/`、`sol-05-make/` 目录里），做完再看。验证环境：Apple clang（g++ 兼容），`c++ -std=c++20 -Wall -Wextra`；练习 1 需 CMake、练习 3 需 clang-tidy、练习 4 需 gcov（lcov 可选）。练习 1~4 与 roadmap ph10「练习」小节的四项承诺一一对应，练习 5（Makefile 增量构建）对应 roadmap「学习内容」中的 g++/Makefile。
 
 ## 练习 1：给项目写 CMake（★★）
 

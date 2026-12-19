@@ -7,7 +7,7 @@
 //! - 本示例刻意不处理 panic 与内存所有权（全部参数是 Copy 标量），跨边界 panic 防护
 //!   见 ex03，所有权转移见 ex07。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + Apple clang 21.0.0（macOS arm64），本机实测标注「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + Apple clang（macOS arm64），本机实测标注「已验证」。
 
 use std::ffi::CStr;
 use std::os::raw::{c_char, c_int};

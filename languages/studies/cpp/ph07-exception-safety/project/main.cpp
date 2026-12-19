@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/project/main.cpp
 // 说明：自测入口——assert 覆盖正常路径、文件不存在、格式非法、类型不匹配
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 main.cpp config.o error.o logger.o -o config_app -pthread
 // 运行：./config_app
 // 验证状态：已验证

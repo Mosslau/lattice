@@ -1,7 +1,7 @@
 // 来源：project/ —— LRU Cache 自测（assert 全过则无输出）
 // 一句话说明：覆盖 put/get 基本路径、LRU 淘汰、get 刷新访问序、更新值、
 //             容量 0 边界共 6 组断言。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 main.cpp -o lru_cache
 // 运行：./lru_cache
 // 验证状态：已验证

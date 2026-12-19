@@ -21,7 +21,7 @@
 | 目录遍历 | `ls <dir>`：`std::filesystem::directory_iterator` 列出条目并排序 |
 | 平台自测 | `make test`：同一份测试跑 POSIX 与 `-D_WIN32` 两个分支，断言全过 |
 | 产物纪律 | 全部产物在 `build/`，`make clean` 即净，仓库不落二进制 |
-| 零警告 | `-std=c++20 -Wall -Wextra` 全目标编译零警告（Apple clang 21 与 Homebrew clang 21 双编译器验证） |
+| 零警告 | `-std=c++20 -Wall -Wextra` 全目标编译零警告（Apple clang 与 Homebrew clang 双编译器验证） |
 
 ## 验收标准
 
@@ -43,6 +43,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra`
+- Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra`
 - 构建：`make`；测试：`make test`；示例运行：`make run`；清理：`make clean`
 - 验证状态：已验证（编译零警告 + 24 条断言双分支通过（12 个测试 × POSIX/_WIN32 双分支）+ CLI 各子命令实测 + clean 无残留；验证在 /tmp 副本与 build/ 中进行，仓库无产物残留；Windows 分支为 `-D_WIN32` 模拟验证，真 Windows/MSVC 未在本环境验证）

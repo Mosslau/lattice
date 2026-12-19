@@ -1,5 +1,5 @@
 // exercises/sol-03-logger.cpp —— 练习 3 参考实现：带 static 计数器的 Logger
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-03-logger.cpp -o sol03
 // 运行：./sol03
 // 已验证：本环境编译零警告，输出 4 条日志 + total logs: 4

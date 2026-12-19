@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/07-exception-safety.md 第 6 章示例 5
 // 说明：断言与防御式编程——assert / static_assert / 前置条件检查
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 examples/ex05-assert.cpp -o ex05
 // 运行：./ex05
 // 验证状态：已验证

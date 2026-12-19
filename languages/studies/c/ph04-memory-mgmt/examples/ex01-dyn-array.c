@@ -1,5 +1,5 @@
 // 来源：04-memory-mgmt.md 第 6 章示例 1 —— 动态数组（含扩容与缩容）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex01-dyn-array.c -o ex01-dyn-array
 // 运行：./ex01-dyn-array
 // 验证状态：已验证

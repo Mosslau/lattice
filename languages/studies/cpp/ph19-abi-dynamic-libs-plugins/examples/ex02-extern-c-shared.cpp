@@ -4,7 +4,7 @@
 // mangling）——用 nm 看导出表就能直观看到两类符号形态的差别，这是
 // 「C ABI 稳定、C++ ABI 不稳」的起点。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译（动态库，产物写 /tmp）：
 //   macOS dylib：
 //     clang++ -std=c++20 -Wall -Wextra -dynamiclib ex02-extern-c-shared.cpp -o /tmp/libmath.dylib

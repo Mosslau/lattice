@@ -7,7 +7,7 @@
 //       return base + "/config.json";   // 悬空：绑定到临时 string 的引用
 //   }
 //
-// 本机实测（已验证，Apple clang 21.0.0）：
+// 本机实测（已验证，Apple clang）：
 //   - 原始版本编译告警（-Wall -Wextra）：
 //     warning: returning reference to local temporary object [-Wreturn-stack-address]
 //   - 改造后（本文件）零警告，运行输出：
@@ -23,7 +23,7 @@
 //   - 不要改成"返回 std::string_view 的引用/值"来绕——视图不拥有数据，
 //     数据源（临时 string）销毁后视图照样悬空，只是把问题藏得更深
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-04-fix-dangling.cpp -o /tmp/sol-04
 // 运行：    /tmp/sol-04
 // 验证状态：已验证（两种编译器均零警告，输出一致）

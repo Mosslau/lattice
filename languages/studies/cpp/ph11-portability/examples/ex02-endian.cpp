@@ -1,6 +1,6 @@
 // ex02-endian.cpp —— 字节序（大小端）探测与跨平台序列化
 // 主题：多字节整数在内存中的字节排列因平台而异；写文件/网络协议必须固定字节序。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex02-endian.cpp -o /tmp/ex02-endian
 // 运行：    /tmp/ex02-endian
 // 验证状态：已验证（两种编译器均零警告，输出一致：native == little）

@@ -1,7 +1,7 @@
 // 来源：05-templates.md 第 6 章示例 3 —— constexpr + if constexpr 编译期计算
 // 一句话说明：constexpr 函数在编译期求值（static_assert 验证）；if constexpr
 //             作为编译期递归的终止条件，sum_to<100> 在编译期算出 5050。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex03-constexpr-if.cpp -o ex03-constexpr-if
 // 运行：./ex03-constexpr-if
 // 验证状态：已验证

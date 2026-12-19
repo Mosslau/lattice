@@ -37,7 +37,7 @@
 
 ## 验证环境
 
-- Apple clang 17（gcc 兼容），`-Wall -Wextra -std=c99`
+- Apple clang（gcc 兼容），`-Wall -Wextra -std=c99`
 - 编译：`gcc -Wall -Wextra -std=c99 csv_parser.c main.c -o csvparser`
 - 运行：`./csvparser students.csv` / `./csvparser -s students.csv`
 - 验证状态：已验证

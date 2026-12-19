@@ -32,7 +32,7 @@
 | C++17 | ISO C++17 | std::filesystem 入标准（源自 Boost.Filesystem） |
 | C++29 提案 | std::net | 基于 Asio 的 TCP 原语，未入 C++26（2026 发布），标准化推进中 |
 
-本文示例以 **C++20** 为基线（std::filesystem 自 C++17 引入、C++20 下已稳定成熟；socket/系统调用为 POSIX API，不随 C++ 版本变化），验证工具链 Apple clang 21（g++ 兼容），编译选项统一 `-std=c++20 -Wall -Wextra`。文件 IO 与 socket 的接口自定形以来高度稳定——这个阶段的语法是 C++ 中最稳定的部分，示例代码用 C++17 特性也能编译，统一按 C++20 编译是为了与 ph08/ph10 阶段保持一致。
+本文示例以 **C++20** 为基线（std::filesystem 自 C++17 引入、C++20 下已稳定成熟；socket/系统调用为 POSIX API，不随 C++ 版本变化），验证工具链 Apple clang（g++ 兼容），编译选项统一 `-std=c++20 -Wall -Wextra`。文件 IO 与 socket 的接口自定形以来高度稳定——这个阶段的语法是 C++ 中最稳定的部分，示例代码用 C++17 特性也能编译，统一按 C++20 编译是为了与 ph08/ph10 阶段保持一致。
 
 ## 3. 语法与参数
 
@@ -41,7 +41,7 @@
 `std::ifstream` / `std::ofstream` / `std::fstream` 是文件流三件套，RAII 设计——构造即打开、析构自动关闭。**流对象携带错误状态**（goodbit/failbit/badbit/eofbit），打开失败不抛异常而是置 failbit，必须显式检查。
 
 ```cpp
-// 文件流读写最小演示；LogFile 追加写的完整实现见 examples/ex01-logfs.cpp（已验证：Apple clang 21，-std=c++20 -Wall -Wextra）
+// 文件流读写最小演示；LogFile 追加写的完整实现见 examples/ex01-logfs.cpp（已验证：Apple clang，-std=c++20 -Wall -Wextra）
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -70,10 +70,10 @@ int main() {
 
 ### 3.2 二进制文件读写
 
-二进制 IO 用 `read(char*, n)` / `write(const char*, n)`，把**内存字节原样搬进文件**，适合序列化紧凑结构、索引文件、WAL 日志。注意结构体存在**内存填充（padding）**，多字节整数有**字节序（endianness）**问题。
+二进制 IO 用 `read(char*, n)` / `write(const char*, n)`，把**内存字节原样搬进文件**，适合序列化紧凑结构、索引文件、采集日志。注意结构体存在**内存填充（padding）**，多字节整数有**字节序（endianness）**问题。
 
 ```cpp
-// Record 二进制读写演示（本片段可直接编译运行）；分块读写与校验的完整实现见 examples/ex05-filexfer.cpp（已验证：Apple clang 21，-std=c++20 -Wall -Wextra）
+// Record 二进制读写演示（本片段可直接编译运行）；分块读写与校验的完整实现见 examples/ex05-filexfer.cpp（已验证：Apple clang，-std=c++20 -Wall -Wextra）
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -112,7 +112,7 @@ int main() {
 `std::filesystem` 提供跨平台路径与目录操作：路径拼接用 `operator/`、`create_directories` 递归建目录、`directory_iterator` 遍历、`copy`/`remove_all` 复制删除。每个操作都有**抛异常版**和 **`std::error_code` 版**两个重载。
 
 ```cpp
-// filesystem 最小演示；目录遍历与复制的完整实现见 examples/ex06-fswalk.cpp（已验证：Apple clang 21，-std=c++20 -Wall -Wextra）
+// filesystem 最小演示；目录遍历与复制的完整实现见 examples/ex06-fswalk.cpp（已验证：Apple clang，-std=c++20 -Wall -Wextra）
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -143,7 +143,7 @@ int main() {
 JSON 不在 C++ 标准内，**nlohmann/json** 是事实标准：单头文件、类型安全访问、解析失败抛带字节偏移的 `json::parse_error`。本仓库代码层不引入第三方库（本机可能无法拉包），配置解析的教学以**标准库可实现的 key=value 格式**为准——它演示了配置解析的全部硬性要求：**可诊断错误**——报错必须说清"哪个文件、哪一行、为什么"。
 
 ```cpp
-// 完整可运行版见 examples/ex04-config.cpp（已验证：Apple clang 21，-std=c++20 -Wall -Wextra）
+// 完整可运行版见 examples/ex04-config.cpp（已验证：Apple clang，-std=c++20 -Wall -Wextra）
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -211,7 +211,7 @@ private:
 POSIX socket 用裸 `int fd` 表达连接，**必须用 RAII 类封装**：构造时拿 fd、析构时 `close()`、禁拷贝允移动。核心流程：服务端 `socket → bind → listen → accept`，客户端 `socket → connect`，之后双方 `recv`/`send`（完整流程见 examples/ex02-echo.cpp）。
 
 ```cpp
-// Socket RAII 封装最小演示；完整 echo 流程见 examples/ex02-echo.cpp（已验证：Apple clang 21，-std=c++20 -Wall -Wextra）
+// Socket RAII 封装最小演示；完整 echo 流程见 examples/ex02-echo.cpp（已验证：Apple clang，-std=c++20 -Wall -Wextra）
 #include <iostream>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -293,7 +293,7 @@ bool send_full(int fd, const char* buf, size_t n) {
 HTTP 是基于 TCP 的文本协议：请求 = 请求行（`METHOD 路径 版本`）+ 头部 + 空行 + 可选 body；响应 = 状态行（`HTTP/1.1 200 OK`）+ 头部 + 空行 + body。手写极简 GET 能彻底搞懂协议，生产代码建议用 **libcurl**。
 
 ```cpp
-// 已验证（本机外网可用时；Apple clang 21，-std=c++20 -Wall -Wextra）
+// 已验证（本机外网可用时；Apple clang，-std=c++20 -Wall -Wextra）
 #include <cstring>
 #include <iostream>
 #include <netdb.h>
@@ -332,7 +332,7 @@ int main() {
 文件 IO 的另一条路是直接调 POSIX 系统调用 `open/read/write/close`：返回 `ssize_t` 实际字节数、用 `errno` 报错、无流缓冲，适合性能敏感与需要精确控制的场景。**同样必须 RAII 封装**。
 
 ```cpp
-// 已验证（macOS 的 open/read/write 与 Linux 语义一致；Apple clang 21，-std=c++20 -Wall -Wextra）
+// 已验证（macOS 的 open/read/write 与 Linux 语义一致；Apple clang，-std=c++20 -Wall -Wextra）
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
@@ -367,14 +367,14 @@ private:
 - **`open` flags**：`O_RDONLY/O_WRONLY/O_RDWR` 必选其一，`O_CREAT|O_TRUNC|O_APPEND` 按需叠加；带 `O_CREAT` 必须给 mode
 - **坑：`read`/`write` 返回"实际字节数"**——小于请求数不算错，必须循环；返回 0 = EOF，-1 = 错误（看 errno）
 - **坑：EINTR**——被信号中断的慢系统调用返回 -1/EINTR，正确语义是重试，当错误处理会让程序莫名失败
-- fstream vs POSIX：fstream 类型安全、自带缓冲；POSIX 精确可控、无缓冲——日志刷盘、WAL 落盘常两者结合（缓冲 + `fsync` 保持久性）
+- fstream vs POSIX：fstream 类型安全、自带缓冲；POSIX 精确可控、无缓冲——日志刷盘、记录落盘常两者结合（缓冲 + `fsync` 保持久性）
 
 ### 3.9 进程与线程系统编程补充（fork/system/exec 与 std::thread 取舍）
 
 进程与线程是两种并发原语：**进程**（fork/exec）隔离内存、可跑外部程序；**线程**（std::thread，ph08）共享地址空间、切换轻。**取舍**：需要隔离/崩溃不牵连/调用外部工具 → 进程；共享数据高频协作 → 线程。
 
 ```cpp
-// 已验证（macOS 支持 fork/waitpid，Apple clang 21，-std=c++20 -Wall -Wextra）
+// 已验证（macOS 支持 fork/waitpid，Apple clang，-std=c++20 -Wall -Wextra）
 #include <cstring>
 #include <iostream>
 #include <sys/wait.h>
@@ -405,7 +405,7 @@ int main() {
 插件机制 = **运行时加载动态库**：Linux 用 `dlopen/dlsym/dlclose`（glibc 2.34+ 已并入 libc，无需 `-ldl`；macOS 在 libSystem 内，同样无需链接选项），Windows 用 `LoadLibrary/GetProcAddress`。核心纪律：**插件接口必须稳定**——用 `extern "C"` 关掉 C++ 名字修饰（name mangling），用固定签名、固定结构体布局作为插件 ABI。
 
 ```cpp
-// 已验证（macOS Apple clang 21；插件侧编译：c++ -std=c++20 -shared -fPIC plugin.cpp -o libplugin.so）
+// 已验证（macOS Apple clang；插件侧编译：c++ -std=c++20 -shared -fPIC plugin.cpp -o libplugin.so）
 #include <dlfcn.h>
 #include <iostream>
 int main(int argc, char** argv) {
@@ -516,7 +516,7 @@ length-prefix 的收包状态机：**读满 4 字节头 → 解析长度 L → �
 
 ## 6. 代码示例
 
-> 每个示例的完整可运行文件在 [`examples/`](./examples/) 目录（ex01~ex06，与下面示例 1~6 一一对应），验证环境 Apple clang 21（g++ 兼容），编译命令统一 `c++ -std=c++20 -Wall -Wextra`，运行产物全部落在 `/tmp`，不污染仓库。全部示例已在本环境编译零警告并运行验证（已验证）。
+> 每个示例的完整可运行文件在 [`examples/`](./examples/) 目录（ex01~ex06，与下面示例 1~6 一一对应），验证环境 Apple clang（g++ 兼容），编译命令统一 `c++ -std=c++20 -Wall -Wextra`，运行产物全部落在 `/tmp`，不污染仓库。全部示例已在本环境编译零警告并运行验证（已验证）。
 
 ### 示例 1：日志文件系统（fstream 追加 + 时间戳 + 错误处理）
 

@@ -1,5 +1,5 @@
 /* ex06-varint.c —— varint 编码解码 + magic/版本号文件头（安全示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex06-varint.c -o ex06
  * 运行：./ex06
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -97,7 +97,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * varint(0         ) = 00  (1 字节) → 解码 0 (往返一致)
  * varint(1         ) = 01  (1 字节) → 解码 1 (往返一致)
  * varint(127       ) = 7f  (1 字节) → 解码 127 (往返一致)

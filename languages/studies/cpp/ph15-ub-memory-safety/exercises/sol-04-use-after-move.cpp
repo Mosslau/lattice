@@ -10,7 +10,7 @@
 //   std::printf("%d\n", *moved);
 //   std::printf("%d\n", *up);        // UB: 解引用 moved-from 的空 unique_ptr
 //
-// 本机实测（坏版本，Apple clang 21.0.0，-O0 -g）：
+// 本机实测（坏版本，Apple clang，-O0 -g）：
 //   UBSan：runtime error: reference binding to null pointer of type 'int'
 //          （位于 libc++ unique_ptr.h 的 operator*），退出码 134；
 //   去掉 UBSan 裸跑：Segmentation fault，退出码 139 —— 两种表现都是 UB 的合法形态。
@@ -22,7 +22,7 @@
 //      需要“再用”就 reset 重建，使用前先判空；
 //   3. 若只是借用（只读看两眼），在 move 之前完成；转移后只访问新持有者。
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-04-use-after-move.cpp -o /tmp/ph15-sol-04
 // 运行：    /tmp/ph15-sol-04
 // 验证状态：已验证（两种编译器零警告、输出一致；+ASan+UBSan 复跑零报告）

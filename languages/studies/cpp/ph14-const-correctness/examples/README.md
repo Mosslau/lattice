@@ -1,6 +1,6 @@
 # examples —— const 正确性与接口设计阶段完整示例
 
-验证环境：Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra`。六个示例在两种编译器下**零警告、输出逐字节一致**。ex04 的 `-DPH14_CONST_UB` 为故意出错路径（修改真正 const 对象，UB），必须单独编译运行，实测 O0 下 Bus error: 10（SIGBUS，退出码 138）。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
+验证环境：Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra`。六个示例在两种编译器下**零警告、输出逐字节一致**。ex04 的 `-DPH14_CONST_UB` 为故意出错路径（修改真正 const 对象，UB），必须单独编译运行，实测 O0 下 Bus error: 10（SIGBUS，退出码 138）。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
 
 | 文件 | 说明 | 构建/运行 |
 |------|------|-----------|
@@ -178,7 +178,7 @@ c++ -std=c++20 -Wall -Wextra ex06-readonly-view.cpp -o /tmp/ph14-ex06
 
 ## 双编译器验证记录
 
-| 示例 | Apple clang 21.0.0 | Homebrew clang 21.1.8 | 备注 |
+| 示例 | Apple clang | Homebrew clang | 备注 |
 |------|--------------------|-----------------------|------|
 | ex01 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | 六组类型规则 + static_assert |
 | ex02 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | const/非 const 重载对照 |

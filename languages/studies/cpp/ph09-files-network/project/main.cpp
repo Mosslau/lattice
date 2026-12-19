@@ -1,5 +1,5 @@
 // main.cpp —— 文件同步工具 CLI 入口 + 自测
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：make（或 c++ -std=c++20 -Wall -Wextra main.cpp file_sync.cpp checksum.cpp -o file_sync）
 // 运行：
 //   ./file_sync <src> <dst>   —— 把 src 目录同步到 dst（增量：未变化跳过）

@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/project/logger.cpp
 // 说明：日志模块实现
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 -c logger.cpp -pthread
 // 验证状态：已验证
 #include "logger.h"

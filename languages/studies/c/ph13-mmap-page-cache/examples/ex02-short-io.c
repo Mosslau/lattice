@@ -1,5 +1,5 @@
 // examples/ex02-short-io.c —— 短读短写与 read_full / write_full 循环（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex02-short-io.c -o ex02
 // 运行：./ex02（用 pipe 演示真实短读，退出码 0）
 #include <errno.h>

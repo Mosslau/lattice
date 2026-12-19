@@ -1,5 +1,5 @@
 // ex03-main.cpp —— 动态库消费者：链接 libex03.dylib
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译+链接：c++ -std=c++20 -Wall -Wextra ex03-main.cpp -L. -lex03 -o ex03-app
 // 运行：
 //   ./ex03-app                              # 失败：dyld 找不到 @rpath/libex03.dylib（无 rpath）

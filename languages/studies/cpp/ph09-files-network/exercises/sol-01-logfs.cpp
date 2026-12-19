@@ -1,5 +1,5 @@
 // sol-01-logfs.cpp —— 练习 1 参考实现：日志文件系统（追加 + 时间戳 + 级别过滤 + 错误检查）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra sol-01-logfs.cpp -o sol-01
 // 运行：./sol-01（追加 3 条日志到 /tmp/ph09_ex1.log，级别过滤后至少 2 条落盘）
 // 验证状态：已验证（编译零警告 + 运行通过）

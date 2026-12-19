@@ -1,6 +1,6 @@
 # exercises —— 并发编程阶段练习
 
-完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中，做完再看。验证环境：Apple clang 21（g++ 兼容），`c++ -std=c++20 -Wall -Wextra -pthread`。
+完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中，做完再看。验证环境：Apple clang（g++ 兼容），`c++ -std=c++20 -Wall -Wextra -pthread`。
 
 ## 练习 1：多线程计数器（★）
 

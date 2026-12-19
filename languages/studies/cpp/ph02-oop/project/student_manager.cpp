@@ -1,5 +1,5 @@
 // project/student_manager.cpp —— 阶段项目：学生管理系统（增删查改 + 简单菜单）
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 student_manager.cpp -o student_manager
 // 运行：./student_manager（交互式菜单；自动测试：echo -e "2\n6" | ./student_manager）
 // 已验证：本环境编译零警告，交互流程与增删查改行为符合验收标准

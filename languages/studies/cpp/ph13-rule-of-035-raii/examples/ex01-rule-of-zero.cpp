@@ -1,5 +1,5 @@
 // ex01-rule-of-zero.cpp —— Rule of Zero（C.20）：让编译器生成特殊成员函数
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex01-rule-of-zero.cpp -o /tmp/ph13-ex01
 // 运行：/tmp/ph13-ex01
 #include <cstdio>

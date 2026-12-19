@@ -1,7 +1,7 @@
 // ex01-value-categories.cpp —— 值类别判别：lvalue / prvalue / xvalue
 // 主题：值类别是表达式的属性（不是对象的属性）；用 decltype((expr)) 在编译期
 //       判别表达式类别——lvalue → T&，xvalue → T&&，prvalue → T（无引用）。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex01-value-categories.cpp -o /tmp/ex01
 // 运行：    /tmp/ex01
 // 验证状态：已验证（两种编译器均零警告，输出一致，见文件底部注释）
@@ -50,7 +50,7 @@ int main() {
     SHOW_CATEGORY(&x);                    // 取地址结果 → prvalue（指针值）
     return 0;
 }
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   == 表达式值类别实测（decltype((expr)) 判别）==
 //
 //   x                                  -> lvalue

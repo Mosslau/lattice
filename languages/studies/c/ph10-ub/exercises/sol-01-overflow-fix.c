@@ -1,5 +1,5 @@
 /* sol-01-overflow-fix.c —— 参考实现: 用 UBSan 复现并修复整数溢出
- * 坏版本(故意含 3 处整数类 UB)的实测报告(Apple clang 21.0.0,
+ * 坏版本(故意含 3 处整数类 UB)的实测报告(Apple clang,
  * cc -fsanitize=undefined -fno-sanitize-recover=all):
  *   每个 UB 都会让程序中止, 逐个修复/逐个复现可见三条报告:
  *   runtime error: signed integer overflow: 2147483647 + 1 cannot be
@@ -10,7 +10,7 @@
  *     type 'int'
  * 修复思路: 先判断再运算; 位运算改用无符号类型并把移位位数约束在 [0, 32)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-01-overflow-fix.c -o sol01
 // 运行：./sol01（修复版: 3 处 UB 全部被拦截并打印说明, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 修复版加 -fsanitize=undefined 运行零报告）

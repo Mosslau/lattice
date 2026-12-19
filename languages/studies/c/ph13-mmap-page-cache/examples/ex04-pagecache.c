@@ -1,5 +1,5 @@
 // examples/ex04-pagecache.c —— Page Cache 的存在与影响实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
 // 编译：cc -Wall -Wextra -std=c11 ex04-pagecache.c -o ex04
 // 运行：./ex04（演示文件写 /tmp/ph13-ex04.bin，运行后删除，退出码 0）
 // 注意：耗时数字与机器/内存压力相关，以下为本文档引用的一次实测值。

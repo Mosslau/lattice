@@ -10,7 +10,7 @@
  * 实测: A/B/C 注册顺序 0/1/2 → 分发顺序 A,B,C; 注销 B 后只剩 A,C;
  *       再注册 D 后分发顺序 A,C,D; B 的计数在注销后不再增加。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：mkdir -p /tmp/ph15c-sol && cc -Wall -Wextra -std=c11 sol-02-event-framework.c -o /tmp/ph15c-sol/sol02
 // 运行：/tmp/ph15c-sol/sol02（无外部产物, 退出码 0）
 // 验证状态：已验证（零警告; 分发顺序/注销行为为实测, 见文件尾）
@@ -117,7 +117,7 @@ int main(void) {
     return fails == 0 ? 0 : 1;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === sol-02 事件驱动框架 ===
  * 注册: A@0 B@1 C@2
  * 分发 #1 (A,B,C 全在):

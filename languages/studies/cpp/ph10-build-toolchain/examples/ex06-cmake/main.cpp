@@ -1,5 +1,5 @@
 // main.cpp —— CMake 多目标示例：入口
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建/运行：cmake -B build && cmake --build build && ./build/app
 // 验证状态：已验证（Debug/Release 双构建零警告 + 运行通过）
 #include "math.h"

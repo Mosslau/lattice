@@ -39,7 +39,7 @@
 
 ## 验证环境
 
-- Apple clang 21 / Homebrew clang 21.1.8（g++ 兼容），`-Wall -Wextra -std=c++20 -pthread`
+- Apple clang / Homebrew clang（g++ 兼容），`-Wall -Wextra -std=c++20 -pthread`
 - 构建：`make`
 - 运行：`./async_logger_demo`（或 `make run`）
 - 清理：`make clean`

@@ -1,7 +1,7 @@
 // 来源：06-file-io.md 第 6 章示例 3 —— 配置文件的 key=value 读取
 // 参考实现复用自 examples/ex03-config-reader.c（题解分离：题目见 README.md）
 // 对应 roadmap 练习"读取配置文件"
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex03-config-reader.c -o ex03-config-reader
 // 运行：./ex03-config-reader app.conf   （样例数据见同目录 app.conf）
 // 验证状态：已验证

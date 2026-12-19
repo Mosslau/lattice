@@ -4,7 +4,7 @@
  * Rust 侧签名一变、重新 cbindgen，C 侧编译器立刻在类型层暴露不一致。
  * 头文件里甚至带着 Rust 侧的 doc 注释（如 ex05_quadrant 的象限约定）。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 编译/链接/运行命令（在 examples/ex05-cbindgen-header/ 下执行，先装 cbindgen）：
  *   # 1. 安装 cbindgen（只需一次；本机验证版本 0.27.0）
  *   export PATH="$HOME/.cargo/bin:$PATH"

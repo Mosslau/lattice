@@ -3,7 +3,7 @@
 // visited 在入队时标记；Dijkstra 用最小堆 + 懒删除（过期条目 d != dist[u] 直接丢弃）；
 // 距离用 long long 防溢出；孤立点返回 -1/INF 是显式边界。
 // 复杂度：BFS/DFS O(V+E)；Dijkstra O((V+E) log V)。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++，默认）+ Homebrew clang 21.1.8 交叉核对
+// 验证环境：Apple clang（/usr/bin/clang++，默认）+ Homebrew clang 交叉核对
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex05-graph-algos.cpp -o /tmp/ph21-ex05 && /tmp/ph21-ex05
 // 验证状态：已验证（双编译器零警告、断言全绿、退出码 0）
 #include <cstdint>

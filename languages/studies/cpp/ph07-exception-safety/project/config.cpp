@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/project/config.cpp
 // 说明：INI/键值配置模块实现——文件加载、key=value 解析、类型转换
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 -c config.cpp
 // 验证状态：已验证
 #include "config.h"

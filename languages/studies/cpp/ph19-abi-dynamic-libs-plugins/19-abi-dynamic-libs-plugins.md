@@ -18,7 +18,7 @@
 | 插件生命周期 | opaque 句柄、谁创建谁销毁、跨库 new/delete 红线、destroy 先于 dlclose、异常与静态对象不跨边界 |
 | 心智模型 | C ABI 稳定、C++ ABI 不稳；插件边界用 C ABI；所有权约定比所有权推断可靠；符号兼容是动态库的命 |
 
-这个阶段只涉及**进程内动态库与插件的二进制边界**：ABI 概念、mangling 与 extern "C"、动态库的构建/加载/符号控制、版本兼容策略、插件生命周期与所有权纪律，**不涉及把 C++ 能力暴露给其他语言（pybind11、C 包装层、Rust FFI 的完整设计——roadmap 第 20 节 C++ 与 C / Python / Rust 互操作阶段）、车载/端侧系统把信号解码器或推理后端做成可插拔 C ABI（roadmap 第 22 节嵌入式、车载与端侧 AI 工程阶段），以及 AI 推理的插件生态（TensorRT/ONNX Runtime 的 plugin 接口体系——roadmap 第 23 节向量检索与 AI 推理引擎方向 C++ 阶段）** — 那些是其他阶段的内容。本阶段是它们的公共地基：跨语言绑定、存储引擎的可插拔后端、推理框架的算子插件，底层都是「一份稳定的 C ABI + 安全的对象生命周期」。
+这个阶段只涉及**进程内动态库与插件的二进制边界**：ABI 概念、mangling 与 extern "C"、动态库的构建/加载/符号控制、版本兼容策略、插件生命周期与所有权纪律，**不涉及把 C++ 能力暴露给其他语言（pybind11、C 包装层、Rust FFI 的完整设计——roadmap 第 20 节 C++ 与 C / Python / Rust 互操作阶段）、车载/端侧系统把信号解码器或推理后端做成可插拔 C ABI（roadmap 第 22 节嵌入式、车载与端侧 AI 工程阶段），以及 AI 推理的插件生态（TensorRT/ONNX Runtime 的 plugin 接口体系——roadmap 第 23 节向量检索与 AI 推理引擎方向 C++ 阶段）** — 那些是其他阶段的内容。本阶段是它们的公共地基：跨语言绑定、持久化系统的可插拔后端、推理框架的算子插件，底层都是「一份稳定的 C ABI + 安全的对象生命周期」。
 
 ## 2. 来源与演变
 
@@ -39,7 +39,7 @@ C++ 侧最影响日常的是 ABI 冻结与破裂的几次事件：C++11 标准�
 | Apple dyld 3 | 2018~ | 启动期符号解析预热缓存；运行期 dlopen/dlsym 语义不变 |
 | macOS arm64 + Homebrew clang | 2020~ | 本环境的默认平台：Mach-O + dyld，与 Linux ELF 对照学习成为常态 |
 
-本文示例以 **C++20** 为基线（ABI 与动态库机制与语言标准版本关系弱——mangling 自 Itanium 定型后稳定，库的链接与加载走平台工具链；C++20 仅决定示例语法面与 libc++ 运行时版本），验证工具链 **Apple clang 21.0.0（`clang++`）+ Homebrew clang 21.1.8（`/opt/homebrew/opt/llvm/bin/clang++`）**，macOS arm64 + libc++ + dyld，统一 `-std=c++20 -Wall -Wextra`。**双平台口径**：本机是 macOS，全部 dylib/dyld/dlopen/`nm -gU`/`otool` 操作**已验证**；Linux 的 `.so`/soname/`ld.so` 机制与 ELF symbol versioning 属 Linux 特性，本环境无法实测，凡涉及其命令一律标注「未在本环境验证」、只讲机制。好在这套知识的平台差异集中在「文件格式与工具名」一层，机制（extern "C"、dlopen、可见性、生命周期）完全互通，对照着学反而记得更牢。
+本文示例以 **C++20** 为基线（ABI 与动态库机制与语言标准版本关系弱——mangling 自 Itanium 定型后稳定，库的链接与加载走平台工具链；C++20 仅决定示例语法面与 libc++ 运行时版本），验证工具链 **Apple clang（`clang++`）+ Homebrew clang（`/opt/homebrew/opt/llvm/bin/clang++`）**，macOS arm64 + libc++ + dyld，统一 `-std=c++20 -Wall -Wextra`。**双平台口径**：本机是 macOS，全部 dylib/dyld/dlopen/`nm -gU`/`otool` 操作**已验证**；Linux 的 `.so`/soname/`ld.so` 机制与 ELF symbol versioning 属 Linux 特性，本环境无法实测，凡涉及其命令一律标注「未在本环境验证」、只讲机制。好在这套知识的平台差异集中在「文件格式与工具名」一层，机制（extern "C"、dlopen、可见性、生命周期）完全互通，对照着学反而记得更牢。
 
 ## 3. 语法与参数
 
@@ -251,7 +251,7 @@ nm -gU /tmp/libstore.dylib
 #   VER_1 { global: foo_old; } VER_2;
 ```
 
-**这一层为什么重要**：C++ 的 mangling 护栏只在「签名变了」时起作用，struct 布局变化它无能为力（第二行）。所以版本检查必须管住 struct：接口版本号断言 + 「尾部追加」演进纪律，就是 C ABI 插件世界里手工实现的「弱版 symbol versioning」。project 的 `engine_api` 结构体带 `api_major/api_minor` 字段、宿主加载即校验，就是这套纪律在真实 demo 里的样子。
+**这一层为什么重要**：C++ 的 mangling 护栏只在「签名变了」时起作用，struct 布局变化它无能为力（第二行）。所以版本检查必须管住 struct：接口版本号断言 + 「尾部追加」演进纪律，就是 C ABI 插件世界里手工实现的「弱版 symbol versioning」。project 的 `decoder_api` 结构体带 `api_major/api_minor` 字段、宿主加载即校验，就是这套纪律在真实 demo 里的样子。
 
 ### 3.8 插件生命周期与所有权纪律：谁创建，谁销毁
 
@@ -393,7 +393,7 @@ ph18 ex06 的实测结论是「同翻译单元里编译器看得见的间接几�
 
 ## 6. 代码示例
 
-> 说明：`examples/` 与 `project/` 全部代码**已验证**（Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器 `-std=c++20 -Wall -Wextra` 本机实测：编译零警告、运行通过、断言自测全绿；dylib/dlopen/nm/otool 等 macOS 动态库操作全部本机实测）；`exercises/` 参考实现**已验证**（Apple clang 21.0.0 本机实测，命令与输出见 `exercises/README.md`）。Linux ELF 专属命令（`.so`/soname/version script/`nm -D`）在文件中标注「未在本环境验证」。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段并给命令。下列命令在 examples/ 目录内执行。
+> 说明：`examples/` 与 `project/` 全部代码**已验证**（Apple clang 与 Homebrew clang 双编译器 `-std=c++20 -Wall -Wextra` 本机实测：编译零警告、运行通过、断言自测全绿；dylib/dlopen/nm/otool 等 macOS 动态库操作全部本机实测）；`exercises/` 参考实现**已验证**（Apple clang 本机实测，命令与输出见 `exercises/README.md`）。Linux ELF 专属命令（`.so`/soname/version script/`nm -D`）在文件中标注「未在本环境验证」。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段并给命令。下列命令在 examples/ 目录内执行。
 
 ### 示例 1：name mangling 与 demangle（examples/ex01-mangling-demangle.cpp）
 
@@ -518,7 +518,7 @@ clang++ -std=c++20 -Wall -Wextra ex06-abi-evolution.cpp -o /tmp/ph19cpp-ex06 && 
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**C ABI 插件式后端 demo（内存 KV / append-only 文件）**——宿主 dlopen 加载存储后端插件，通过一份 `engine_api` 功能表（版本号 + 函数指针 + opaque 句柄）做 KV 操作；`mem_store`（内存 map，支持 del）与 `file_store`（append-only 日志，del 返回 UNSUPPORTED）两个后端能力不同，宿主按错误码探测能力而非按插件名特判（`make clean && make test` 双引擎自测全绿）。roadmap 另两个推荐项目——「查询执行算子插件 demo」与本项目共享全部插件边界手法、换一套算子接口（open/next/close）即可落地；「TensorRT plugin 接口阅读 demo」是阅读类任务——README 的扩展方向都给出了继续路径。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**C ABI 插件式信号解码后端 demo**——宿主 dlopen 加载解码插件，通过 `decoder_api` 功能表（版本号 + 函数指针 + opaque 句柄）做解码；`raw_decoder`（十进制车速）与 `dbc_decoder`（4 位十六进制 DBC 原始值 factor 0.01）两个后端能力不同，宿主按错误码探测能力而非按插件名特判（`make clean && make test` 双插件自测全绿）。roadmap 另两个推荐项目——「TensorRT plugin 接口阅读 demo」共享同样的边界手法、属阅读类任务；README 的扩展方向给出了继续路径。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make clean && make test` 退出码 0、双编译器零警告、destroy 先于 dlclose 的输出顺序可见）

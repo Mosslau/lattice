@@ -1,7 +1,7 @@
 // sol-02-file-raii.cpp —— 练习 2 参考实现：把 FILE* 封装成 RAII 类
 // 练习 2 要求：move-only、构造失败抛异常、异常路径自动 fclose、写 N 行读回校验。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 写入 5 行
 //     open /tmp/ph13-sol02.txt (w)
 //     close（析构）
@@ -18,7 +18,7 @@
 //   [5] 拷贝被删除（取消注释下行可见编译错误）：
 //     // TextFile t2 = t1;  // error: call to deleted constructor
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-02-file-raii.cpp -o /tmp/ph13-sol-02
 // 运行：    /tmp/ph13-sol-02
 // 验证状态：已验证（两种编译器均零警告，输出一致；异常路径 close 实测先于 catch）

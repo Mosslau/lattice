@@ -1,5 +1,5 @@
 // examples/ex01-macro-tricks.c —— 宏技巧：副作用陷阱/do-while(0)/可变参宏/X-Macro（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex01-macro-tricks.c -o /tmp/ph15c-ex/ex01
 // 运行：/tmp/ph15c-ex/ex01（无外部产物，退出码 0；实测输出见文件尾注释）
 #include <stdio.h>
@@ -141,7 +141,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === ex01 宏技巧 ===
  * 区1 反例: MAX_BAD(i++,0)   i 从 1 变到 3 (结果=2)  ← i++ 求值两次
  * 区1 正例: imax(i++,0)     i 从 1 变到 2 (结果=1)  ← 只求值一次

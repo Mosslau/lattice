@@ -1,6 +1,6 @@
 // examples/ex02-word-frequency.cpp —— 词频统计：排序后按相邻相同词计数
 // 来源：languages/cpp/ph01-basic-syntax/01-basic-syntax.md 第 6 章示例 2
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-word-frequency.cpp -o ex02
 // 运行：./ex02
 // 已验证：本环境编译零警告，输出 apple: 3 / banana: 2 / orange: 1

@@ -1,5 +1,5 @@
 // examples/ex05-student-manager.cpp —— 学生管理系统：用 std::vector 组合多个对象
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex05-student-manager.cpp -o ex05
 // 运行：./ex05
 // 已验证：本环境编译零警告，输出全部 3 名学生 + 2 名及格学生

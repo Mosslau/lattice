@@ -6,12 +6,12 @@
 // 生命周期教学：store 被两个 service 共享 → shared_ptr 表达共享所有权；
 // 只被一个消费者独占的依赖应优先 unique_ptr（R.21：能 unique 不 shared）。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 examples/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra ex05-di.cpp -o /tmp/ph17cpp-ex05
 // 运行：/tmp/ph17cpp-ex05
 // 预期输出：见 main() 内注释（下单成功/失败、共享存储计数）
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <iostream>
 #include <memory>
 #include <string>

@@ -1,6 +1,6 @@
 // exercises/sol-02-dyn-array.cpp —— 动态数组类参考实现（深拷贝）
 // 教学性例外：为演示「手写动态容器」内部实现使用裸 new[]/delete[]（Rule of 5 的目标场景）。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-02-dyn-array.cpp -o sol02
 // 运行：./sol02
 // 已验证：本环境编译零警告，全部断言通过

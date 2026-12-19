@@ -1,5 +1,5 @@
 // 来源：project/ —— main.c 命令行入口（多文件统计 + -v verbose）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c11
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c11
 // 构建：make
 // 运行：./app file1.txt [file2.txt ...] 或 ./app -v file1.txt ...
 // 验证状态：已验证

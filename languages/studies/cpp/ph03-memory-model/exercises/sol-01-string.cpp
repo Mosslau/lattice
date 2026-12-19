@@ -1,6 +1,6 @@
 // exercises/sol-01-string.cpp —— 简单 String 类参考实现（五函数）
 // 教学性例外：为演示「手写资源类」内部实现使用裸 new[]/delete[]（Rule of 5 的目标场景）。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-01-string.cpp -o sol01
 // 运行：./sol01
 // 已验证：本环境编译零警告，全部断言通过

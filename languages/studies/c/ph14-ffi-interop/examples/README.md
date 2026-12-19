@@ -2,7 +2,7 @@
 
 本目录是主文档第 6 章示例 1~6 的完整可运行版。**每个示例都是「C 动态库 + 至少一种语言的调用方」**，核心验证是：同一份 C 库被 C / C++ / Python / Rust 四种语言真实调用、输出一致。
 
-验证环境（本机实测）：**Apple clang 21.0.0**（`cc` / `c++`，macOS arm64，ProductVersion 26.6.2）+ **Python 3.13.9**（ctypes）+ **rustc 1.92.0**（edition 2021）。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告，C++ 代码 `c++ -Wall -Wextra -std=c++17` 零警告，Rust 代码 `rustc -D warnings` 零警告。产物一律写 `/tmp/ph14-ex/`，`make clean` 清理，仓库零残留。Linux 差异：动态库后缀 `.so`、编译用 `-shared -fPIC`（见各文件头注释）。
+验证环境（本机实测）：**Apple clang**（`cc` / `c++`，macOS arm64，ProductVersion 26.6.2）+ **Python 3.13.9**（ctypes）+ **rustc 1.92.0**（edition 2021）。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告，C++ 代码 `c++ -Wall -Wextra -std=c++17` 零警告，Rust 代码 `rustc -D warnings` 零警告。产物一律写 `/tmp/ph14-ex/`，`make clean` 清理，仓库零残留。Linux 差异：动态库后缀 `.so`、编译用 `-shared -fPIC`（见各文件头注释）。
 
 ## 一键构建与运行
 

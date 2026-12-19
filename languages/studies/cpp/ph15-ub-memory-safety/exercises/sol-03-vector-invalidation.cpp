@@ -4,7 +4,7 @@
 //   失效（std 标准保证）；erase/insert 使失效范围从修改点延伸到末尾；不重分配时，
 //   修改点之前的引用仍有效——但为安全起见，惯例是“结构性修改后全部刷新”。
 //
-// 本机实测（本文件全部为安全写法；Apple clang 21.0.0 + Homebrew clang 21.1.8 零警告，
+// 本机实测（本文件全部为安全写法；Apple clang + Homebrew clang 零警告，
 //   -fsanitize=address,undefined 复跑零报告）：输出见文件头底部注释。
 //
 // 失效速查（背下这张表，写循环前先过一遍）：
@@ -16,7 +16,7 @@
 //   | reserve(n)          | 全部失效（若重分配）  | 全部失效           |
 //   | 只读操作（size/at/begin 不修改结构）          | 全部保持有效       | 全部保持有效 |
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-03-vector-invalidation.cpp -o /tmp/ph15-sol-03
 // 运行：    /tmp/ph15-sol-03
 // 验证状态：已验证（两种编译器零警告、输出一致；ASan+UBSan 复跑零报告）

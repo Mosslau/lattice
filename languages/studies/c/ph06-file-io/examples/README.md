@@ -1,6 +1,6 @@
 # examples —— 文件操作阶段完整示例
 
-验证环境：Apple clang 17（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`。
+验证环境：Apple clang（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -22,4 +22,4 @@
 
 - `records.bin`（ex04 生成）、`app.log`（ex05 生成）——验证后 `rm` 清理
 
-五个示例均已在 Apple clang 17（gcc 兼容）下编译零警告并运行验证（已验证）。
+五个示例均已在 Apple clang（gcc 兼容）下编译零警告并运行验证（已验证）。

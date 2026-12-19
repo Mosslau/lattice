@@ -1,5 +1,5 @@
 // main.cpp —— Makefile 增量构建示例：入口 + 自检
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建/运行：make && make run（或 ./build/calc）
 // 验证状态：已验证（make 构建零警告 + 运行通过 + touch 增量实测）
 #include "calc.h"

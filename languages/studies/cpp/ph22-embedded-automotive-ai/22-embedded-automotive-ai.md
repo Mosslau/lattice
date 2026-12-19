@@ -34,7 +34,7 @@
 | C++20 | 2020 | 本阶段基线：`std::span`、concepts、`constexpr`、`std::atomic` 等稳定可用 |
 | 车云协同与影子/灰度发布 | 2020s | 批次选车、目标/实际版本账本、失败回滚成为标配（Lattice Q11–Q12 的设计对象） |
 
-本文示例以 **C++20** 为基线（与 ph21 同口径：`std::span`/`constexpr`/concepts/`std::atomic` 已稳定），验证工具链 **Apple clang 17.0.0**（`clang++`，macOS arm64 + libc++）。全部代码纯标准库（无第三方依赖）：examples/（6 个）、exercises/（5 题）、project/（`edge_runtime`）均已在本环境 `-std=c++20 -Wall -Wextra` 编译运行验证（零警告、断言全绿）；文中数字均来自实测输出。
+本文示例以 **C++20** 为基线（与 ph21 同口径：`std::span`/`constexpr`/concepts/`std::atomic` 已稳定），验证工具链 **Apple clang**（`clang++`，macOS arm64 + libc++）。全部代码纯标准库（无第三方依赖）：examples/（6 个）、exercises/（5 题）、project/（`edge_runtime`）均已在本环境 `-std=c++20 -Wall -Wextra` 编译运行验证（零警告、断言全绿）；文中数字均来自实测输出。
 
 ## 3. 语法与参数
 
@@ -135,7 +135,7 @@ struct QuantTensor {
 // 量化：scale = max_abs/127；反量化：acc * x.scale * w.scale + bias
 ```
 
-实测（ex05）：4 个输出与 FP32 对比，最大绝对误差 0.00886；20000 次推理均摊 **0.247 µs/infer**（本机 Apple clang 17.0.0，数值随机器与优化级别变化；测量用 `std::chrono::steady_clock`）。工程要点：量化误差要**用同一组测试输入与 FP32 对比**；延迟要**做多次取均摊并防编译器消除**（用 sink 累加输出）；真实模型换成 ONNX Runtime C++ API 时，wrapper 与错误处理结构不变。
+实测（ex05）：4 个输出与 FP32 对比，最大绝对误差 0.00886；20000 次推理均摊 **0.247 µs/infer**（本机 Apple clang，数值随机器与优化级别变化；测量用 `std::chrono::steady_clock`）。工程要点：量化误差要**用同一组测试输入与 FP32 对比**；延迟要**做多次取均摊并防编译器消除**（用 sink 累加输出）；真实模型换成 ONNX Runtime C++ API 时，wrapper 与错误处理结构不变。
 
 ### 3.6 车云遥测批缓存与断网续传
 

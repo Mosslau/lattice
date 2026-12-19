@@ -1,6 +1,6 @@
 // ex03-condcompile.cpp —— 平台宏与条件编译
 // 主题：用 #if defined(...) 把平台差异编译期分流；配合 -D 命令行宏模拟其他平台。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex03-condcompile.cpp -o /tmp/ex03-condcompile
 //           c++ -D_WIN32 -std=c++20 -Wall -Wextra ex03-condcompile.cpp -o /tmp/ex03-win   # 模拟 Windows
 // 运行：    /tmp/ex03-condcompile  与  /tmp/ex03-win

@@ -1,5 +1,5 @@
 // sol-03-bounded-pc.cpp —— 练习 3 参考实现：生产者消费者（有界队列 + 双条件变量）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread sol-03-bounded-pc.cpp -o sol-03
 // 运行：./sol-03（断言通过、退出码 0，无挂起）
 #include <cassert>

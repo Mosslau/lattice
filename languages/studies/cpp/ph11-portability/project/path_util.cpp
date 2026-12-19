@@ -1,5 +1,5 @@
 // path_util.cpp —— 平台差异隔离实现：所有 #if defined(_WIN32) 只出现在这里
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra path_util.cpp test_path.cpp -o /tmp/test_path
 //           c++ -D_WIN32 -std=c++20 -Wall -Wextra path_util.cpp test_path.cpp -o /tmp/test_path_win
 // 运行：    /tmp/test_path  与  /tmp/test_path_win

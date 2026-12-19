@@ -11,7 +11,7 @@
 //   delete p;
 //   *p = 7;                                // UB2: use-after-free（WRITE of size 4）
 //
-// 本机实测（坏版本，Apple clang 21.0.0，-O0 -g -fsanitize=address）：
+// 本机实测（坏版本，Apple clang，-O0 -g -fsanitize=address）：
 //   UB1 先报：ERROR: AddressSanitizer: heap-buffer-overflow ... WRITE of size 4，
 //             退出码 134；把越界写修掉后再跑，UB2 报：
 //             ERROR: AddressSanitizer: heap-use-after-free ... WRITE of size 4
@@ -22,7 +22,7 @@
 //   2. 释放：消灭裸 delete——堆对象用 unique_ptr（RAII，R.11/R.20），
 //      生命周期结束自动释放，不存在“提前 delete 又继续用”的窗口。
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-02-fix-oob-uaf.cpp -o /tmp/ph15-sol-02
 // 运行：    /tmp/ph15-sol-02
 // 验证状态：已验证（两种编译器零警告、输出一致；-fsanitize=address,undefined 复跑零报告）

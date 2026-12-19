@@ -1,5 +1,5 @@
 // skip_list.h —— 通用有序键值 Skip List（STL 无等价物的手写结构，ph21 project 核心）
-// 对应主文档 3.x 三问表中的「SkipList：无 STL 等价物 → 手写」；roadmap §21 推荐项目「SkipList MemTable」。
+// 对应主文档 3.x 三问表中的「SkipList：无 STL 等价物 → 手写」；roadmap §21 推荐项目「SkipList 有序信号索引」。
 // 教学点：① 概率平衡（p=1/2 逐层提升，期望 O(log n)），替代红黑树的旋转逻辑；
 //           ② RAII：level-0 真链用 unique_ptr 持有（析构自动回收、erase 自动释放，无裸 new/delete，
 //              R.11）；level>=1 的 skip 指针是 raw 非拥有快捷方式；
@@ -9,8 +9,8 @@
 // 接口：put（存在则更新值，返回 false）/erase（返回是否删除）/find_value/contains/lower_bound/
 //       begin()/end() 有序扫描迭代器/size()/check_invariants()（测试用内部不变量校验）。
 // 设计取舍：head 哨兵与普通节点同型；fwd[0] 恒等于 next.get()，保证「真链即 level-0」。
-// 验证环境：Apple clang 21.0.0 + Homebrew clang 21.1.8，macOS arm64 + libc++
-// 验证状态：已验证（双编译器零警告；对拍 std::map 的 4000 次随机操作 + 边界断言全绿，见 memtable_demo.cpp）
+// 验证环境：Apple clang + Homebrew clang，macOS arm64 + libc++
+// 验证状态：已验证（零警告；对拍 std::map 的 4000 次随机操作 + 边界断言全绿，见 signal_index_demo.cpp）
 #ifndef PH21_PROJECT_SKIP_LIST_H
 #define PH21_PROJECT_SKIP_LIST_H
 
@@ -47,7 +47,7 @@ public:
     std::size_t size() const { return size_; }
     bool empty() const { return size_ == 0; }
 
-    // 不存在则插入并返回 true；已存在则更新 value 并返回 false（memtable 的 put 语义）
+    // 不存在则插入并返回 true；已存在则更新 value 并返回 false（有序索引的 put 语义）
     bool put(const K& key, V value) {
         std::array<node*, k_max_level> prev{};
         find_predecessors(key, prev);
@@ -114,7 +114,7 @@ public:
 
     bool contains(const K& key) const { return find_value(key) != nullptr; }
 
-    // —— 有序扫描迭代器：range scan / flush 到 SSTable 的遍历入口 ——
+    // —— 有序扫描迭代器：按时间/键有序读出的遍历入口 ——
     class const_iterator {
     public:
         const_iterator() = default;

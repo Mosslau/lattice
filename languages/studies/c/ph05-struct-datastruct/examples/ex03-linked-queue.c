@@ -1,6 +1,6 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 3 —— 链表队列（任务调度）
 // 设计要点：head+tail 双指针是 O(1) 入队前提；dequeue 队列变空时同步置 tail=NULL
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex03-linked-queue.c -o ex03-linked-queue
 // 运行：./ex03-linked-queue
 // 验证状态：已验证

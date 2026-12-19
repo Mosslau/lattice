@@ -4,7 +4,7 @@
  * 用法: ./ex01 oob | uaf
  *    oob: 数组越界写 → ERROR: AddressSanitizer: stack-buffer-overflow
  *    uaf: free 后读取  → ERROR: AddressSanitizer: heap-use-after-free
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 编译: cc -Wall -Wextra -std=c11 -fsanitize=address -g ex01-asan.c -o ex01
  *       （oob 演示会触发编译期 -Warray-bounds 警告——编译器内建的静态越界
  *         检查, 这是教学点; uaf 则只能靠 ASan 在运行时抓）

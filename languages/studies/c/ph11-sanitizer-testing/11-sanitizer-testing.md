@@ -40,7 +40,7 @@ Sanitizer / 静态分析 / 单元测试阶段是 C 学习路线中"从定位错�
 
 ph10 埋下的"Sanitizer 与调试工具链（ASan/UBSan/TSan 的使用）"伏笔，在此兑现为可复用的工程流程：**Sanitizer 负责每次改动，静态分析负责定期全量，单元测试负责行为回归，覆盖率负责暴露测试盲区**。
 
-本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 支持度最一致的公共子集；Sanitizer 的 `-fsanitize=` 系列选项自 2013 年起在 GCC/Clang 间保持一致，与 C 标准版本无关）。验证工具链：**Apple clang 21.0.0（`cc`，macOS arm64）+ Homebrew LLVM 21.1.8（`clang-tidy`，路径 `/opt/homebrew/opt/llvm/bin/clang-tidy`）**；gcov 为 Apple 自带 `/usr/bin/gcov`；cppcheck 与 Valgrind 本机未安装（Valgrind 官方不支持 macOS Apple Silicon），涉及两者的表述已如实标注。本阶段演示的 Sanitizer 行为与报告格式是工具链工程中最稳定的部分——`-fsanitize=address,undefined` 的组合写法与报告关键行（`ERROR: AddressSanitizer: ...`、`runtime error: ...`、`WARNING: ThreadSanitizer: ...`）多年不变，本阶段讲的内容短期内不会过时。
+本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 支持度最一致的公共子集；Sanitizer 的 `-fsanitize=` 系列选项自 2013 年起在 GCC/Clang 间保持一致，与 C 标准版本无关）。验证工具链：**Apple clang（`cc`，macOS arm64）+ Homebrew LLVM 21.1.8（`clang-tidy`，路径 `/opt/homebrew/opt/llvm/bin/clang-tidy`）**；gcov 为 Apple 自带 `/usr/bin/gcov`；cppcheck 与 Valgrind 本机未安装（Valgrind 官方不支持 macOS Apple Silicon），涉及两者的表述已如实标注。本阶段演示的 Sanitizer 行为与报告格式是工具链工程中最稳定的部分——`-fsanitize=address,undefined` 的组合写法与报告关键行（`ERROR: AddressSanitizer: ...`、`runtime error: ...`、`WARNING: ThreadSanitizer: ...`）多年不变，本阶段讲的内容短期内不会过时。
 
 ## 3. 语法与参数
 
@@ -208,7 +208,7 @@ genhtml coverage.info --output-directory html              # 6. HTML 报告
 | `.gcov` | 每行执行次数，未执行行标记 `#####` | `gcov` 命令 |
 | `coverage.info` / `html/` | 汇总报告（函数/行/分支三级） | `lcov` / `genhtml` |
 
-本机实测（exercises 练习 5 的 `sol-05-coverage.c`，Apple clang 21.0.0 + Apple gcov）：第一版只走合法路径 → `Lines executed:72.73% of 22`、`Taken at least once:70.00% of 10`，报告里 `report_corrupt` 的行是 `#####`、`check_len` 的错误分支是 `taken 0%`；补测版（触发错误分支 + 调用 `report_corrupt`）→ 三项全部 100%。**要点**：覆盖率是**测试质量的度量而非目标**——100% 行覆盖 ≠ 无 bug，但"错误分支 taken 0%"能直接暴露测试盲区；行覆盖只看"这行跑没跑过"，**分支覆盖**（`gcov -b`）才看"每个分支取没取过"，错误路径的验证必须看分支；插桩有性能开销，覆盖率用单独构建而非发布构建；macOS 的 `.gcda` 名带可执行名前缀（`sol05-sol-05-coverage.gcda`），Linux gcc 直接是源码名（`sol-05-coverage.gcda`）。
+本机实测（exercises 练习 5 的 `sol-05-coverage.c`，Apple clang + Apple gcov）：第一版只走合法路径 → `Lines executed:72.73% of 22`、`Taken at least once:70.00% of 10`，报告里 `report_corrupt` 的行是 `#####`、`check_len` 的错误分支是 `taken 0%`；补测版（触发错误分支 + 调用 `report_corrupt`）→ 三项全部 100%。**要点**：覆盖率是**测试质量的度量而非目标**——100% 行覆盖 ≠ 无 bug，但"错误分支 taken 0%"能直接暴露测试盲区；行覆盖只看"这行跑没跑过"，**分支覆盖**（`gcov -b`）才看"每个分支取没取过"，错误路径的验证必须看分支；插桩有性能开销，覆盖率用单独构建而非发布构建；macOS 的 `.gcda` 名带可执行名前缀（`sol05-sol-05-coverage.gcda`），Linux gcc 直接是源码名（`sol-05-coverage.gcda`）。
 
 ### 3.9 把工具固化进构建与 CI
 
@@ -293,7 +293,7 @@ roadmap 必会概念"**动态检测和静态分析互补**"：动态检测只在
 |------|-----------|
 | CI 质量门禁 | ASan/UBSan 构建、make test 一键运行、覆盖率阈值、cppcheck 检查（3.9） |
 | 动态数组/buffer 库开发 | 边界输入单测、扩容失败路径、ASan 验证（示例 5/6，project/ 全流程） |
-| 二进制 buffer / WAL 风格记录 | record 编解码单测、截断/长度非法等错误路径、泄漏检测（示例 4，project/） |
+| 二进制 buffer / CAN 帧风格记录 | record 编解码单测、截断/长度非法等错误路径、泄漏检测（示例 4，project/） |
 | 遗留代码接手 | Valgrind 免重编译查泄漏、cppcheck 摸底、clang-tidy 补规则（3.4/3.6） |
 | 数据结构与算法练习 | 自测模式单测 + gcov 覆盖率，用报告找未测分支（示例 6，练习 4/5） |
 | 多线程模块 | TSan 检测数据竞争（衔接 ph08 线程；检测→修复→复跑闭环，示例 3） |
@@ -309,7 +309,7 @@ roadmap 必会概念"**动态检测和静态分析互补**"：动态检测只在
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。**关于故意出错的代码**：示例 1~5 的"坏模式"是故意写错的演示，必须按各文件**首行注释的运行前提**用对应 Sanitizer 编译运行（`-fsanitize=address` / `-fsanitize=undefined` / `-fsanitize=thread` / 组合），裸跑有崩溃/数据损坏风险或输出无意义；示例 6 是正常工程代码，可任意编译运行。以下所有实测输出来自 Apple clang 21.0.0（macOS arm64）；本机 ASan/TSan 无法启动外部符号器（errno 9），栈帧未符号化但错误类型/读写大小/函数名完整。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。**关于故意出错的代码**：示例 1~5 的"坏模式"是故意写错的演示，必须按各文件**首行注释的运行前提**用对应 Sanitizer 编译运行（`-fsanitize=address` / `-fsanitize=undefined` / `-fsanitize=thread` / 组合），裸跑有崩溃/数据损坏风险或输出无意义；示例 6 是正常工程代码，可任意编译运行。以下所有实测输出来自 Apple clang（macOS arm64）；本机 ASan/TSan 无法启动外部符号器（errno 9），栈帧未符号化但错误类型/读写大小/函数名完整。
 
 ### 示例 1：ASan 抓越界与 use-after-free
 
@@ -319,7 +319,7 @@ roadmap 必会概念"**动态检测和静态分析互补**"：动态检测只在
 
 ```c
 // examples/ex01-asan.c —— ASan 抓两类地址错误（UB 演示，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static void demo_oob(void) {
     int arr[3] = {1, 2, 3};
     printf("arr[0]=%d\n", arr[0]);
@@ -373,7 +373,7 @@ SUMMARY: AddressSanitizer: heap-use-after-free (...) in demo_uaf+0x...
 
 ```c
 // examples/ex02-ubsan.c —— UBSan 抓逻辑型 UB（UB 演示，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 #include <limits.h>
 #include <stdio.h>
 
@@ -418,7 +418,7 @@ s = -2147483648
 
 ```c
 // examples/ex03-tsan.c —— TSan 抓数据竞争（UB 演示 + 修复闭环，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int counter = 0;                    /* 两个线程共享的全局变量 */
 static pthread_mutex_t mtx = PTHREAD_MUTEX_INITIALIZER;
 
@@ -458,7 +458,7 @@ ThreadSanitizer: reported 1 warnings
 
 ```c
 // examples/ex04-leak.c —— 泄漏检测（故意泄漏演示，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 检测命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 检测命令见下方命令块
 int main(void) {
     int *p = malloc(16 * sizeof(int));   /* 64 字节: 分配后从不释放 */
     if (p == NULL) return 1;
@@ -499,7 +499,7 @@ Process 96527: 1 leak for 80 total leaked bytes.
 
 ```c
 // examples/ex05-combo.c —— ASan+UBSan 组合（safe 安全示例 + 两个坏模式，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int vec_push(IntVec *v, int val) {
     if (v == NULL) return -1;
     if (v->len == v->cap) {                    /* 满了: 2 倍扩容 */
@@ -564,7 +564,7 @@ b = -2147483648
 
 ```c
 // examples/ex06-selftest.c —— 自测模式单元测试（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int g_failures = 0;
 #define CHECK(cond) do {                                                   \
     if (cond) {                                                            \

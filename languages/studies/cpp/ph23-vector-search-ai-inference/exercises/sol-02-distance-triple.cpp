@@ -3,7 +3,7 @@
 // 与 examples/ex01 的分工：ex01 讲"检索排序语义"；本解聚焦"数学性质验证"，
 //   并故意构造"长度悬殊但方向相同"的向量演示 cosine 相对 IP 的长度不变性。
 // 手写循环（练习要求不准用 std::inner_product）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra sol-02-distance-triple.cpp -o /tmp/ph23-sol02 && /tmp/ph23-sol02
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

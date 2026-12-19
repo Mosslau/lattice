@@ -2,7 +2,7 @@
 // 来源：exercises/README.md 练习 5 —— 迭代器失效实验参考实现
 // 一句话说明：push_back 触发扩容时旧缓冲区被释放，之前保存的 begin() 迭代器悬垂，
 //             解引用它是 use-after-free（未定义行为）；正确写法是先 reserve 预留容量。
-// 验证环境：Apple clang 17.0.0（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 -fsanitize=address -g sol-05-iterator-invalidation.cpp -o sol-05-iterator-invalidation
 // 运行：./sol-05-iterator-invalidation    （预期：ASan 报 heap-use-after-free 后中止）
 // 验证状态：普通编译（去掉 -fsanitize=address）零警告通过；ASan 二进制在本环境沙箱内

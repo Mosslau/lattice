@@ -1,7 +1,7 @@
 // examples/ex02-string.cpp —— 完整 String 类（五函数 + 测试）
 // 教学性例外：为演示「手写资源类」内部实现使用裸 new[]/delete[]（Rule of 5 的目标场景），
 // 业务代码应改用 std::string（Rule of 0）。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-string.cpp -o ex02
 // 运行：./ex02
 // 已验证：本环境编译零警告，输出与注释中期望一致

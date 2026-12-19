@@ -1,5 +1,5 @@
 /* sol-03-tsan-fix.c —— 参考实现: 用 TSan 检测并修复数据竞争
- * 坏版本(两线程无锁自增共享 counter)的实测报告(Apple clang 21.0.0,
+ * 坏版本(两线程无锁自增共享 counter)的实测报告(Apple clang,
  * cc -Wall -Wextra -std=c11 -fsanitize=thread -g):
  *   WARNING: ThreadSanitizer: data race (pid=...)
  *     Location is global 'counter' at ... (sol03+0x...)
@@ -9,7 +9,7 @@
  * 修复思路: 用互斥锁把"读-改-写"串行化——本阶段只要求会用工具检测与修复,
  *   锁设计与内存序分析属于并发专题(见主文档边界声明), 这里不展开。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -fsanitize=thread -g sol-03-tsan-fix.c -o sol03
 // 运行：./sol03（输出 counter = 200000 (加锁后稳定), 退出码 0）
 // 验证状态：已验证（坏版本 data race 报告实测; 修复版零报告, 退出码 0）

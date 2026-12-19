@@ -7,7 +7,7 @@
  * 编译: cc -Wall -Wextra -std=c11 -O1 -g ex06-selftest.c -o ex06
  * 运行: ./ex06 → 打印每个用例结果 + 汇总, 全过则退出码 0
  *   （CI 用法: ./ex06 && echo "测试通过" —— 非零退出即失败）
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 验证状态: 已验证（输出见 README 表格与主文档示例 6; 加
  *   -fsanitize=address,undefined 复跑同样零报告）
  */

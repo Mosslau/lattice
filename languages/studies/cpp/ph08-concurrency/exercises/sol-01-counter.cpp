@@ -1,5 +1,5 @@
 // sol-01-counter.cpp —— 练习 1 参考实现：多线程计数器（mutex 版 + atomic 版）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread sol-01-counter.cpp -o sol-01
 // 运行：./sol-01（断言通过、退出码 0）
 // 附：观察数据竞争——去掉保护后用 -fsanitize=thread 编译运行，TSan 会报告 race

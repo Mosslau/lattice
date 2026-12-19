@@ -1,5 +1,5 @@
 // sol-01-cmake/main.cpp —— 练习 1 参考实现入口：CMake 组织"库 + 可执行"
-// 验证环境：Apple clang 21（g++ 兼容），CMake 4.2.3，C++20
+// 验证环境：Apple clang（g++ 兼容），CMake 4.2.3，C++20
 // 构建（Debug）：cmake -B build && cmake --build build
 // 运行：./build/app（to_upper/count_vowels 断言通过，退出码 0）
 // 双轨（Release）：cmake -B build-rel -DCMAKE_BUILD_TYPE=Release && cmake --build build-rel

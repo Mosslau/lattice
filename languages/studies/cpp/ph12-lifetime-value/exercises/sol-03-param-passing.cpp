@@ -2,7 +2,7 @@
 // 练习 3 要求：统计"按值传参"、"const& 传参"、"右值引用传参"在传入左值/右值时
 //   各发生几次拷贝、几次移动，形成对比表；解释何时按值传参反而更优。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   by_value(lvalue)             copy=1 move=0
 //   by_value(rvalue)             copy=0 move=1
 //   by_const_ref(lvalue)         copy=0 move=0
@@ -17,7 +17,7 @@
 //   - 何时按值更优：调用方本来就要"让出"对象（sink 语义）时，by_value + std::move
 //     只花 1 次移动；若调用方还需要保留原对象，按值会多 1 次拷贝，不如 const& + 拷贝
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-03-param-passing.cpp -o /tmp/sol-03
 // 运行：    /tmp/sol-03
 // 验证状态：已验证（两种编译器均零警告，输出一致）

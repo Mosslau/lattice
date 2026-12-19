@@ -6,7 +6,7 @@
 //   merge <fileA> <fileB>   合并两个配置并打印结果
 // 错误统一走 stderr 且退出码非零；文件读取失败、缺 '=' 的行都会报错。
 // 编译：  c++ -std=c++20 -Wall -Wextra main.cpp config.cpp -o build/cfgcli
-// 验证状态：已验证（Apple clang 21.0.0 与 Homebrew clang 21.1.8 均零警告，
+// 验证状态：已验证（Apple clang 与 Homebrew clang 均零警告，
 //           全部子命令实测输出见 project/README.md）
 #include "config.h"
 

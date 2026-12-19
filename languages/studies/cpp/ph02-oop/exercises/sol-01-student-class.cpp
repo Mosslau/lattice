@@ -1,5 +1,5 @@
 // exercises/sol-01-student-class.cpp —— 练习 1 参考实现：学生类
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-01-student-class.cpp -o sol01
 // 运行：./sol01
 // 已验证：本环境编译零警告，输出 Alice [101]: 85 / passed 与 Bob [102]: 55 / failed

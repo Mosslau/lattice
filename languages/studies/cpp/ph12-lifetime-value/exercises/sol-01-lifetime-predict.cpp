@@ -2,7 +2,7 @@
 // 练习 1 要求：写出三种场景（未绑定临时对象 / const& 绑定 / 作为函数参数）的
 //   观察程序，先预测打印顺序，再运行验证，并解释每条规则。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   场景 A：未绑定临时对象
 //     ctor A
 //     dtor A
@@ -23,7 +23,7 @@
 //   - 场景 C：作为 const& 参数传入的临时对象活到调用语句结束 → ctor→use→dtor
 //     （调用期间读取安全；但若把参数引用"逃逸"出去则会悬空，见 ex05）
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-01-lifetime-predict.cpp -o /tmp/sol-01
 // 运行：    /tmp/sol-01
 // 验证状态：已验证（两种编译器均零警告，输出一致）

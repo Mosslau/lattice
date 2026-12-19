@@ -3,7 +3,7 @@
 // 标准工程答案是 std::list（记录访问顺序）+ unordered_map<Key, list 迭代器>（按键定位）；
 // list 的「增删不使其他迭代器失效」是组合成立的根。
 // 复杂度：get/put 均摊 O(1)；空间 O(capacity)。边界：cap=0、get 命中也要提前、重复 put。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex03-lru-cache.cpp -o /tmp/ph21-ex03 && /tmp/ph21-ex03
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <cstddef>

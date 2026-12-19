@@ -1,5 +1,5 @@
 // examples/ex06-append-only.c —— append-only 日志：O_APPEND 追加 + 截断尾检测回放（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex06-append-only.c -o ex06
 // 运行：./ex06（演示文件写 /tmp/ph13-ex06.log，运行后删除，退出码 0）
 #include <fcntl.h>
@@ -168,6 +168,6 @@ int main(void) {
 
     unlink(path);
     printf("\n要点: append-only + 尾部校验, 让「崩溃只留下最后一条残记录」;\n");
-    printf("      残记录被长度/CRC 识别, 截掉即恢复 —— 这就是 WAL 的恢复原理。\n");
+    printf("      残记录被长度/CRC 识别, 截掉即恢复 —— 这就是 append-only 日志的恢复原理。\n");
     return 0;
 }

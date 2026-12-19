@@ -1,6 +1,6 @@
 # examples —— 并发编程阶段完整示例
 
-验证环境：Apple clang 21（g++ 兼容），`-Wall -Wextra -std=c++20 -pthread`。本目录示例与主文档第 6 章示例 1~6 一一对应。
+验证环境：Apple clang（g++ 兼容），`-Wall -Wextra -std=c++20 -pthread`。本目录示例与主文档第 6 章示例 1~6 一一对应。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -20,4 +20,4 @@
 - ex05 的取消是协作式的：`request_stop()` 只是请求，线程主动检查 `stop_requested()` 后自行收尾退出
 - ex06 是「故意出错」示例：块内首行注释写明运行前提；普通编译运行结果小于 200000 属预期（丢失更新），TSan 编译运行会精确定位 `++counter` 的数据竞争
 
-前五个示例均已在 Apple clang 21（g++ 兼容）下以 `-std=c++20 -Wall -Wextra -pthread` 编译零警告并运行验证；ex06 已以 `-fsanitize=thread` 编译运行、TSan 正确报告数据竞争（已验证）。
+前五个示例均已在 Apple clang（g++ 兼容）下以 `-std=c++20 -Wall -Wextra -pthread` 编译零警告并运行验证；ex06 已以 `-fsanitize=thread` 编译运行、TSan 正确报告数据竞争（已验证）。

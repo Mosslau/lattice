@@ -14,7 +14,7 @@
 //   ⑤ 可移植写法：标量函数原样保留，-O3 -ffast-math 编译即自动向量化（本机实测
 //      把标量提到 ≈ 手写 NEON 的 90%+）；手写内建需按平台换头文件（x86: AVX2）。
 // 资源管理：纯 std::vector（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++），本机 Apple Silicon（arm64）。
+// 验证环境：Apple clang（macOS arm64 + libc++），本机 Apple Silicon（arm64）。
 //   手写 SIMD 用 NEON 内建（<arm_neon.h>）；x86 请改用 AVX2 内建并加 -mavx2（命令见下，未验证）。
 // 编译运行（三种形态，观察同一份代码不同构建）：
 //   1) 标量基线:      clang++ -std=c++20 -O2 -Wall -Wextra ex03-simd-distance.cpp -o /tmp/ph23-ex03o2 && /tmp/ph23-ex03o2

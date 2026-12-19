@@ -1,5 +1,5 @@
 /* examples/ex04-text-stats.c —— 简单文本统计工具（字符数/单词数/行数）
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 ex04-text-stats.c -o ex04
  * 运行：./ex04 < 输入文件   （或 echo "hello world" | ./ex04）
  * 已验证：本环境编译零警告，echo "hello world" 管道输入输出 字符数 12 / 单词数 2 / 行数 1

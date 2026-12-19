@@ -1,5 +1,5 @@
 /* sol-01-asan-fix.c —— 参考实现: 用 ASan 复现并修复越界
- * 坏版本(故意 arr[3]=100 越界写)的实测报告(Apple clang 21.0.0,
+ * 坏版本(故意 arr[3]=100 越界写)的实测报告(Apple clang,
  * cc -Wall -Wextra -std=c11 -fsanitize=address -g):
  *   ERROR: AddressSanitizer: stack-buffer-overflow on address ... at pc ...
  *   WRITE of size 4 at ... thread T0
@@ -8,7 +8,7 @@
  * 修复思路: 裸下标访问全部收进"带边界检查的接口", 越界请求返回 -1
  *   而不是访问 arr[i]——把"长度"与"访问"绑定, 越界从 UB 变成可处理的行为。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -fsanitize=address -g sol-01-asan-fix.c -o sol01
 // 运行：./sol01（输出 sum=6 与 越界被拦截 两行, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 加 -fsanitize=address 运行零报告）

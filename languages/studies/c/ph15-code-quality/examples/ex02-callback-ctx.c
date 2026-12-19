@@ -1,5 +1,5 @@
 // examples/ex02-callback-ctx.c —— 函数指针/回调：上下文约定 + 回调顺序实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex02-callback-ctx.c -o /tmp/ph15c-ex/ex02
 // 运行：/tmp/ph15c-ex/ex02（无外部产物，退出码 0；实测输出见文件尾注释）
 #include <stdio.h>
@@ -110,7 +110,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === ex02 函数指针与回调 ===
  * 函数指针传参: apply(twice,21)=42  apply(square,6)=36
  * 函数指针数组: ops[0](7)=7  ops[1](7)=14  ops[2](7)=49

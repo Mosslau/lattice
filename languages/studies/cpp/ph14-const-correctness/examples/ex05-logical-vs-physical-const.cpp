@@ -1,5 +1,5 @@
 // ex05-logical-vs-physical-const.cpp —— 逻辑 const 与物理 const：位不变 ≠ 语义不变
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex05-logical-vs-physical-const.cpp -o /tmp/ph14-ex05
 // 运行：/tmp/ph14-ex05
 #include <cstdio>

@@ -2,7 +2,7 @@
 
 本目录是主文档第 6 章示例 1~6 的完整可运行版。**六个示例覆盖 roadmap ph15「学习内容」全部主题**：宏技巧与条件编译（ex01）、函数指针/回调与上下文约定（ex02）、表驱动状态机（ex03）、错误码设计（ex04）、日志系统与 trace id（ex05）、handle-based API/opaque pointer 与跨平台（ex06）。
 
-验证环境（本机实测）：**Apple clang 21.0.0**（`cc`，macOS arm64，ProductVersion 26.6.2）。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告；产物一律写 `/tmp/ph15c-ex/`，仓库零残留。跨平台注意：ex01/ex06 平台探测宏中的 `_WIN32`（Windows）分支**未在本环境验证**（需 Windows），POSIX/macOS 分支全部实测；ex05 没有 `_WIN32` 分支——它的时间格式化用 POSIX 的 `localtime_r`（Windows 需换 `localtime_s`，本示例不处理该差异），Windows 下未验证。
+验证环境（本机实测）：**Apple clang**（`cc`，macOS arm64，ProductVersion 26.6.2）。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告；产物一律写 `/tmp/ph15c-ex/`，仓库零残留。跨平台注意：ex01/ex06 平台探测宏中的 `_WIN32`（Windows）分支**未在本环境验证**（需 Windows），POSIX/macOS 分支全部实测；ex05 没有 `_WIN32` 分支——它的时间格式化用 POSIX 的 `localtime_r`（Windows 需换 `localtime_s`，本示例不处理该差异），Windows 下未验证。
 
 ## 一键构建与运行
 

@@ -9,7 +9,7 @@
 //                       （扩容后使用旧引用 —— 报告 heap-use-after-free）
 //   -DEX02_CONTAINER_DEAD 同上（容器销毁后使用引用 —— 报告 heap-use-after-free）
 // 默认（无 -D）编译零警告：打印“安全容器使用”三模式，可任意运行。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex02-dangling-container.cpp -o /tmp/ph15-ex02
 // 运行：    /tmp/ph15-ex02
 // 验证状态：已验证（默认零警告；两个变体报告实测记录于本文件底部注释）
@@ -72,8 +72,8 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0，-O0/-O1/-O2 -g 均触发）：
-//   [默认] 输出 [1]~[4] 四组对照；-Wall -Wextra 零警告（Homebrew clang 21.1.8 同）
+// 本机实测（Apple clang，-O0/-O1/-O2 -g 均触发）：
+//   [默认] 输出 [1]~[4] 四组对照；-Wall -Wextra 零警告（Homebrew clang 同）
 //   [-DEX02_REALLOC + ASan] 退出码 134（实测 -O0/-O1/-O2 均报）：
 //     ERROR: AddressSanitizer: heap-use-after-free on address ... at pc ...
 //     READ of size 4 at ... thread T0

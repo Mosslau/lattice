@@ -1,5 +1,5 @@
 // 来源：project/ —— report.h 结果输出模块接口
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c11
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c11
 // 构建：make
 // 验证状态：已验证
 #ifndef REPORT_H

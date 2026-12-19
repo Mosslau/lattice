@@ -6,7 +6,7 @@
 //!         -l session -o /tmp/ph14-ex/ex05-rs
 //! 运行：/tmp/ph14-ex/ex05-rs
 //!
-//! 验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）
+//! 验证环境：rustc 1.92.0 + Apple clang（macOS arm64）
 //! 要点：
 //!   - opaque 句柄在 Rust 侧就是裸指针（*mut c_void / *const c_void），
 //!     不拆解内部布局——安全边界靠"永远只在 C 函数之间传递"维持

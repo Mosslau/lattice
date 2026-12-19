@@ -14,7 +14,7 @@
 //!
 //! 教学场景：Rust 分配 f64 缓冲 → C 写入数据 → 调回 Rust 校验求和 → 归还 Rust 释放。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）；本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + Apple clang（macOS arm64）；本机实测「已验证」。
 
 use std::os::raw::c_int;
 

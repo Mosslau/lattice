@@ -1,5 +1,5 @@
 // ex06-fswalk.cpp —— std::filesystem 目录遍历：递归统计文件数/大小 + 复制演示
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex06-fswalk.cpp -o ex06
 // 运行：
 //   ./ex06 selftest               —— 自动验证：建测试目录树 → 遍历统计 → 复制

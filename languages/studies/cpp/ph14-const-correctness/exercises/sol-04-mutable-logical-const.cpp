@@ -3,7 +3,7 @@
 //              哪些属于"物理状态"（缓存/计数，用 mutable），实现懒计算缓存并用
 //              首次计算/命中缓存的输出实测验证。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 判断：samples_ 是逻辑状态（const 成员函数不可改）；缓存/计数是物理状态（mutable）
 //     samples_（原始样本）→ 逻辑状态，须保持不可变
 //     count_cache_/max_cache_/hits_ → 物理状态，mutable（只影响位，不影响语义）
@@ -20,7 +20,7 @@
 //     cache_hits = 2（两次命中）
 //   [4] 对照：把缓存成员改成非 mutable 会编译失败（const 成员函数内不可写）
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-04-mutable-logical-const.cpp -o /tmp/ph14-sol-04
 // 运行：    /tmp/ph14-sol-04
 // 验证状态：已验证（两种编译器均零警告，输出一致）

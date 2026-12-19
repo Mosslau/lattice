@@ -2,7 +2,7 @@
  * 用法: ./sol-04 [docroot]   默认服务当前目录; 端口 8080
  * 每次连接处理一个请求后关闭（Connection: close）
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 零警告
+// 验证环境：Apple clang（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 零警告
 // 编译：cc -Wall -Wextra -std=c11 sol-04-http-server.c -o sol04
 // 运行：./sol04 [docroot]（默认当前目录，端口 8080）；测试 curl http://127.0.0.1:8080/<文件>
 // 验证状态：已验证（curl 200 带 Content-Length/404/403 防穿越/头分两次发送的半包均正确）

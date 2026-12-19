@@ -27,4 +27,4 @@
 
 ## 验证环境
 
-Apple clang 17.0.0（gcc 兼容），标准 C99。编译：`gcc -Wall -Wextra -std=c99 main.c mystr.c -o mystr`；运行：`./mystr`。已在本环境验证。
+Apple clang（gcc 兼容），标准 C99。编译：`gcc -Wall -Wextra -std=c99 main.c mystr.c -o mystr`；运行：`./mystr`。已在本环境验证。

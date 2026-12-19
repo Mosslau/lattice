@@ -39,7 +39,7 @@
 
 ## 验证环境
 
-- Apple clang 17（g++ 兼容），`-Wall -Wextra -std=c++17`
+- Apple clang（g++ 兼容），`-Wall -Wextra -std=c++17`
 - 构建：`make`
 - 运行：`./config_app`
 - 清理：`make clean`

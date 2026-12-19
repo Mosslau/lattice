@@ -9,7 +9,7 @@
  * 本文件要求 -Wall -Wextra 零警告; 坏版本单独放在 bad_demos.c(故意触发警告,
  * 已在 Makefile 里用 -Wno-* 抑制)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：make（构建命令见 Makefile; 也可 cc -Wall -Wextra -std=c11 -O0 -g
 //       -fsanitize=address,undefined -fno-sanitize-recover=all pitfall_catalog.c
 //       bad_demos.c -o pitfall_catalog）

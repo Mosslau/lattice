@@ -15,7 +15,7 @@ mmap、Page Cache 与可靠文件 IO 阶段是 C 学习路线中"从语法到系
 | 内存映射 | mmap/munmap/msync、MAP_SHARED/MAP_PRIVATE、只读索引、缺页机制 |
 | 可靠写入模式 | append-only 日志（O_APPEND）、半写入识别、崩溃恢复（回放 + ftruncate） |
 
-这个阶段只涉及 POSIX 文件 IO 与存储语义——open/read/write/pread/pwrite、fsync/fdatasync、Page Cache、mmap/munmap/msync 与 append-only 落盘和崩溃恢复，**不涉及网络 socket IO（ph08）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、高级 C 与代码质量（ph15，roadmap 第 15 节）和完整存储引擎实现（不在本 C 路线范围）** — 那些是 ph08 Linux 系统编程阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph15 高级 C 与代码质量阶段的内容（ph16 嵌入式、车载与端侧 AI 基础阶段另开 CAN/DBC 与量化内核）；多线程共享 fd 的并发访问只讲 pread 的原子性收益，锁与内存序深入属 ph08 的并发专题；mmap 的移植性细节（32 位地址空间限制、页大小差异）本阶段不展开。
+这个阶段只涉及 POSIX 文件 IO 与存储语义——open/read/write/pread/pwrite、fsync/fdatasync、Page Cache、mmap/munmap/msync 与 append-only 落盘和崩溃恢复，**不涉及网络 socket IO（ph08）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、高级 C 与代码质量（ph15，roadmap 第 15 节）和完整持久化系统实现（不在本 C 路线范围）** — 那些是 ph08 Linux 系统编程阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph15 高级 C 与代码质量阶段的内容（ph16 嵌入式、车载与端侧 AI 基础阶段另开 CAN/DBC 与量化内核）；多线程共享 fd 的并发访问只讲 pread 的原子性收益，锁与内存序深入属 ph08 的并发专题；mmap 的移植性细节（32 位地址空间限制、页大小差异）本阶段不展开。
 
 ## 2. 来源与演变
 
@@ -32,7 +32,7 @@ mmap、Page Cache 与可靠文件 IO 阶段是 C 学习路线中"从语法到系
 | IEEE 1003.1-2008 / -2017 | 2008 / 2017 | 现行基线；SSD/NVMe 时代刷盘成本成为热点，"fsync 到底刷到哪"被重新审视（macOS F_FULLFSYNC） |
 | Linux 2.6（O_DIRECT 等） | 2003 | 绕过 Page Cache 的直接 IO 选项出现，作为特定场景的补充手段 |
 
-本文示例以 **C11 + POSIX（IEEE Std 1003.1-2017，含 XSI 扩展）** 为基线（文件 IO、内存映射与刷盘语义都是 POSIX 接口，ISO C 只提供 stdio 文件函数；选 C11 与全库 ph11/ph12 同一口径）。验证工具链：**Apple clang 21.0.0（`cc`，macOS Darwin arm64）**，全部代码 `-Wall -Wextra -std=c11` 零警告编译运行；示例兼容 Linux（glibc）——唯一差异是 macOS 的 `F_FULLFSYNC` 扩展，已在 ex03/ex04 中以 `#ifdef` 隔离。open/read/write/mmap/fsync 是几十年来最稳定的系统接口：**变化的是存储硬件（HDD → SSD → NVMe），不是 API**——本阶段讲的语义今天与 30 年前一致。
+本文示例以 **C11 + POSIX（IEEE Std 1003.1-2017，含 XSI 扩展）** 为基线（文件 IO、内存映射与刷盘语义都是 POSIX 接口，ISO C 只提供 stdio 文件函数；选 C11 与全库 ph11/ph12 同一口径）。验证工具链：**Apple clang（`cc`，macOS Darwin arm64）**，全部代码 `-Wall -Wextra -std=c11` 零警告编译运行；示例兼容 Linux（glibc）——唯一差异是 macOS 的 `F_FULLFSYNC` 扩展，已在 ex03/ex04 中以 `#ifdef` 隔离。open/read/write/mmap/fsync 是几十年来最稳定的系统接口：**变化的是存储硬件（HDD → SSD → NVMe），不是 API**——本阶段讲的语义今天与 30 年前一致。
 
 ## 3. 语法与参数
 
@@ -121,7 +121,7 @@ if (pwrite(fd, "HELLO", 5, 0) != 5)   /* 向偏移 0 覆盖写，同样不动 of
 
 **刷盘成本是"次数"的函数**，ex03 实测（本机一次）：写 20000 条 × 128 字节 record——只结尾 fsync 1 次总 25.5 ms（约 78 万条/秒）；每 200 条 fsync 总 36.4 ms；**每条都 fsync 总 439.7 ms（约 4.5 万条/秒，慢 17 倍）**。结论：**刷盘次数与耗时近似成正比**——日志系统"攒批 + 批量 fsync"（group commit）不是因为懒，是数量级的性能差。
 
-> 属于后续深入方向（不在本 C 路线阶段内）：WAL 中"哪些记录必须 fsync、哪些可以延迟"的完整策略与 group commit 设计，这里只建立"fsync 是持久化边界、次数是成本"的心智模型。
+> 属于后续深入方向（不在本 C 路线阶段内）：日志中"哪些记录必须 fsync、哪些可以延迟"的完整策略与 group commit 设计，这里只建立"fsync 是持久化边界、次数是成本"的心智模型。
 
 ### 3.5 Page Cache：write 之后的"中间态"
 
@@ -156,7 +156,7 @@ int   msync(void *addr, size_t len, int flags); /* MS_SYNC 刷回 / MS_INVALIDAT
 
 ### 3.7 append-only 写入：O_APPEND 与日志格式
 
-append-only 日志（只追加、不修改旧记录）是 WAL 的物理形态。两个关键：
+append-only 日志（只追加、不修改旧记录）是采集日志的物理形态。两个关键：
 
 1. **O_APPEND 的原子追加**：每次 write 原子地落到文件末尾，不受其他写者影响（多进程追加互不覆盖）——这是 append-only 多进程安全的根基
 2. **记录自带长度与校验**：`[len: u32 大端][crc32: u32][payload]`，头部 8 字节，crc 覆盖 payload（字节序与 CRC 衔接 ph12）
@@ -199,7 +199,7 @@ if (crc32(payload, len) != crc)
     goto torn;                   /* 半写入/位翻转 = 损坏 */
 ```
 
-**刷盘边界**的完整表述（roadmap 必会概念"可靠写入必须明确哪些数据需要 fsync，哪些可以延迟/批量"）：`kvl_append` 返回只代表数据进了 Page Cache，`kvl_sync`（fsync）返回后才算"这条记录在断电后仍然存在"——**承诺持久化的最小单位是"一次 fsync 前的全部记录"**。process crash 不丢 Page Cache 数据、power loss 丢——这个区分是本阶段最重要的心智模型。
+**刷盘边界**的完整表述（roadmap 必会概念"可靠写入必须明确哪些数据需要 fsync，哪些可以延迟/批量"）：`slog_append(..., sync=0)` 返回只代表数据进了 Page Cache，`sync=1`（fsync）返回后才算"这条记录在断电后仍然存在"——**承诺持久化的最小单位是"一次 fsync 前的全部记录"**。process crash 不丢 Page Cache 数据、power loss 丢——这个区分是本阶段最重要的心智模型。
 
 ## 4. 底层原理
 
@@ -242,7 +242,7 @@ F_FULLFSYNC ──▶ 数据刷到介质（macOS；Linux 无此区分）
 
 | 场景 | 用什么 | 依据 |
 |------|--------|------|
-| WAL / 数据库日志 | append-only 追加 + 批量 fsync（攒批） | 顺序写友好；fsync 次数与耗时成正比（3.4/3.7，project/ 完整落地） |
+| append-only 日志系统 | append-only 追加 + 批量 fsync（攒批） | 顺序写友好；fsync 次数与耗时成正比（3.4/3.7，project/ 完整落地） |
 | 只读索引文件（key → offset 查找表） | mmap(PROT_READ, MAP_SHARED) | 随机读省 lseek 与拷贝，当数组访问（3.6，练习 3） |
 | 大文件顺序读 / 流式处理 | read（或 mmap，量级相当） | ex05 实测差异有限；read 错误模型简单（3.2/3.6） |
 | 每次写入都要"立刻持久" | write + fsync（每批一次） | 明确刷盘边界（3.4） |
@@ -260,7 +260,7 @@ F_FULLFSYNC ──▶ 数据刷到介质（macOS；Linux 无此区分）
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示，可任意编译运行。以下所有实测输出来自 Apple clang 21.0.0（macOS arm64），编译命令 `cc -Wall -Wextra -std=c11` 零警告；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示，可任意编译运行。以下所有实测输出来自 Apple clang（macOS arm64），编译命令 `cc -Wall -Wextra -std=c11` 零警告；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
 
 ### 示例 1：open/read/write 与文件 offset
 
@@ -270,7 +270,7 @@ F_FULLFSYNC ──▶ 数据刷到介质（macOS；Linux 无此区分）
 
 ```c
 // examples/ex01-open-read-write.c —— open/read/write/pread/pwrite 与文件 offset（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
     /* ④ pread：从指定 offset 读，但【不推进】fd 的 offset */
     char buf[6] = {0};
     ssize_t r = pread(fd, buf, 5, 0);
@@ -308,7 +308,7 @@ pread(0) 读到 "hello"，read 后 offset = 5（未变）
 
 ```c
 // examples/ex02-short-io.c —— 短读短写与 read_full / write_full 循环（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 static int write_full(int fd, const void *buf, size_t n) {
     const char *p = buf;
     size_t left = n;
@@ -351,7 +351,7 @@ read_full(7) 返回 7 字节（"BBBBBCC"）—— 循环读齐了
 
 ```c
 // examples/ex03-fsync.c —— fsync/fdatasync 的语义与耗时实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
     printf("\n结论: write 把数据交给内核 Page Cache 就返回（快）;\n");
     printf("      fsync 等数据到达存储设备（慢，次数与耗时近似成正比）;\n");
     printf("      fdatasync 不刷元数据（mtime 等），语义足够时比 fsync 便宜。\n");
@@ -384,7 +384,7 @@ cc -Wall -Wextra -std=c11 examples/ex03-fsync.c -o /tmp/ph13/ex03
 
 ```c
 // examples/ex04-pagecache.c —— Page Cache 的存在与影响实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
 static void evict_page_cache(int fd, size_t len) {
     void *m = mmap(NULL, len, PROT_READ, MAP_SHARED, fd, 0);
     if (m == MAP_FAILED)
@@ -422,7 +422,7 @@ cc -Wall -Wextra -std=c11 examples/ex04-pagecache.c -o /tmp/ph13/ex04
 
 ```c
 // examples/ex05-mmap.c —— mmap/munmap/msync 与 mmap vs read 实测对比（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64，Apple Silicon 内置 SSD）
+// 验证环境：Apple clang（cc，macOS arm64，Apple Silicon 内置 SSD）
     unsigned *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0);
     if (p == MAP_FAILED)
         die("mmap");
@@ -462,7 +462,7 @@ MAP_SHARED 写 + msync 后, pread 读回: "written via mmap"
 
 ```c
 // examples/ex06-append-only.c —— append-only 日志：O_APPEND 追加 + 截断尾检测回放（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
         if (r < (ssize_t)HDR_SIZE)
             goto torn;                   /* 头部没写全 = 截断 */
         uint32_t len = read_be32(hdr);
@@ -491,7 +491,7 @@ cc -Wall -Wextra -std=c11 examples/ex06-append-only.c -o /tmp/ph13/ex06
 ④ ftruncate 到 98 修复残尾，文件可继续安全追加
 ```
 
-解读：O_APPEND 追加 + 尾部长度/CRC 校验，让"崩溃只留下最后一条残记录"；残记录被识别、截掉即恢复——这就是 WAL 的恢复原理。
+解读：O_APPEND 追加 + 尾部长度/CRC 校验，让"崩溃只留下最后一条残记录"；残记录被识别、截掉即恢复——这就是 append-only 日志的恢复原理。
 
 ## 7. 总结
 
@@ -504,7 +504,7 @@ cc -Wall -Wextra -std=c11 examples/ex06-append-only.c -o /tmp/ph13/ex06
 5. **mmap 适合随机读和只读索引，但错误处理更复杂**（roadmap 必会概念）：当数组访问、fd 可关、省拷贝；错误是 SIGBUS 信号而非返回值，写场景慎用（3.6，示例 5）
 6. **可靠写入必须明确哪些数据需要 fsync**（roadmap 必会概念）：刷盘次数与耗时近似成正比（示例 3 实测慢 17 倍）；"承诺持久化的最小单位 = 一次 fsync 前的全部记录"（3.8）
 7. **进程崩溃不丢 Page Cache 数据，断电才丢**：kill -9 只杀进程、不杀内核缓存（练习 4 实证）；fsync 防的是断电，不是进程崩溃（3.5/3.8）
-8. **append-only + 长度/CRC 让崩溃只留下最后一条残记录**：回放停在残尾偏移，ftruncate 截掉即恢复——WAL 的恢复原理（3.7/3.8，示例 6，project/）
+8. **append-only + 长度/CRC 让崩溃只留下最后一条残记录**：回放停在残尾偏移，ftruncate 截掉即恢复——append-only 日志的恢复原理（3.7/3.8，示例 6，project/）
 9. **mmap 前三个检查不能少**：空文件/长度 < 头部不许 mmap、magic 校验、count 与文件实际长度吻合——不信任文件里的长度声明（3.6，练习 3）
 
 ### 跨语言对比：可靠文件 IO
@@ -540,11 +540,11 @@ cc -Wall -Wextra -std=c11 examples/ex06-append-only.c -o /tmp/ph13/ex06
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**kvlog——可靠 append-only log**——对应 roadmap 推荐项目「append-only log」（第二个推荐项目「mmap 只读索引文件」由示例 5 与练习 3 覆盖），一个带 magic + 长度 + CRC32 的日志库与命令行工具（`make` 构建 / `make test` 自测 / `make demo` 演示写/读/崩溃/残尾/损坏 / `make san` Sanitizer 复跑），把"write 成功 ≠ 持久化、崩溃最多留下最后一条残记录、长度/CRC 识别后截掉即恢复"三条核心纪律落地成可运行代码——即 WAL 的原型，ph14 project 的 kvdb 会在其 WAL 语义上扩展 C ABI；ph16 则转向嵌入式、车载与端侧 AI 基础。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**slog——车载采集 append-only 日志库**——对应 roadmap 推荐项目「append-only log」（第二个推荐项目「mmap 只读索引文件」由示例 5 与练习 3 覆盖），一个带 magic + 长度 + CRC32 的日志库与命令行工具（`make` 构建 / `make test` 自测 / `make demo` 演示写入/回放/残尾/修复），把"write 成功 ≠ 持久化、崩溃最多留下最后一条残记录、长度/CRC 识别后截掉即恢复"三条核心纪律落地成可运行代码。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make test` 退出码 0、`make demo` 演示链全过、`make clean` 零残留）
 
 ### 下一阶段
 
-[ph14 C 与 C++ / Python / Rust 互操作阶段](../ph14-ffi-interop/14-ffi-interop.md) — 本阶段解决了"怎么可靠地落盘与刷盘"，ph14 将解决"怎么把写好的 C 库暴露给其他语言"：C ABI、动态库导出符号、opaque pointer、create/destroy 生命周期约定——本阶段 project/ 的 kvlog 库（kvl.h/kvl.c）正是 ph14 做「C ABI KV 插件接口」「Rust 调用 C WAL 库」时的现成 C 库载体（ph14 project/ 的 kvdb 即在其 WAL 语义上升级的 C ABI 版本）；再往后 ph15 高级 C 与代码质量阶段（[15-code-quality.md](../ph15-code-quality/15-code-quality.md)）与 [ph16 嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)（roadmap 第 16 节）分别把状态机/组件 API 与端侧 CAN/DBC、环形缓冲、量化内核接到本阶段的落盘纪律上。
+[ph14 C 与 C++ / Python / Rust 互操作阶段](../ph14-ffi-interop/14-ffi-interop.md) — 本阶段解决了"怎么可靠地落盘与刷盘"，ph14 将解决"怎么把写好的 C 库暴露给其他语言"：C ABI、动态库导出符号、opaque pointer、create/destroy 生命周期约定——本阶段 project/ 的 slog 库（slog.h/slog.c）体现的可靠落盘与回放纪律会被后续车载数据记录与跨语言组件复用；再往后 ph15 高级 C 与代码质量阶段（[15-code-quality.md](../ph15-code-quality/15-code-quality.md)）与 [ph16 嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)（roadmap 第 16 节）分别把状态机/组件 API 与端侧 CAN/DBC、环形缓冲、量化内核接到本阶段的落盘纪律上。

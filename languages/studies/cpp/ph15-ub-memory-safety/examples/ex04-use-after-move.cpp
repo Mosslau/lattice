@@ -11,7 +11,7 @@
 //                       （解引用 moved-from 的 unique_ptr：UBSan 报 reference binding
 //                         to null pointer；去掉 UBSan 裸跑实测 SIGSEGV 退出码 139）
 // 默认（无 -D）编译零警告：打印 moved-from 语义对照（全部为定义行为），可任意运行。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20（libc++）
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20（libc++）
 // 编译：    c++ -std=c++20 -Wall -Wextra ex04-use-after-move.cpp -o /tmp/ph15-ex04
 // 运行：    /tmp/ph15-ex04
 // 验证状态：已验证（默认零警告；变体报告实测记录于本文件底部注释）
@@ -56,7 +56,7 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0；默认零警告，Homebrew clang 21.1.8 同）：
+// 本机实测（Apple clang；默认零警告，Homebrew clang 同）：
 //   [默认] [1] moved-from a: size=0（libc++ 实测置空）→ 重新赋值 a="reassigned"
 //          [3] moved-from up 为空: 是
 //   [-DEX04_DEREF_MOVED + UBSan] 退出码 134：

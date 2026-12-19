@@ -1,7 +1,7 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 2 —— 数组栈 + 括号匹配
 // 参考实现复用自 examples/ex02-array-stack.c（题解分离：题目见 README.md）
 // 设计要点：数组栈容量固定、无 malloc 开销、缓存友好；括号匹配场景输入长度可预测
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex02-array-stack.c -o ex02-array-stack
 // 运行：./ex02-array-stack
 // 验证状态：已验证

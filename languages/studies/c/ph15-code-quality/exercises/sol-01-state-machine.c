@@ -4,7 +4,7 @@
  *   循环查表驱动转移; 非法事件返回错误码且状态不变; 记录状态序列供自测。
  * 实测: 正常路径 0→1→2→2→3→4→0 共 7 步; 非法事件被拒、状态不变。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：mkdir -p /tmp/ph15c-sol && cc -Wall -Wextra -std=c11 sol-01-state-machine.c -o /tmp/ph15c-sol/sol01
 // 运行：/tmp/ph15c-sol/sol01（无外部产物, 退出码 0）
 // 验证状态：已验证（零警告; 转移序列 7 步、非法事件 1 次被拒, 实测见文件尾）
@@ -112,7 +112,7 @@ int main(void) {
     return fails == 0 ? 0 : 1;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === sol-01 表驱动状态机 (连接管理) ===
  * 转移: CLOSED --0--> LISTEN
  *     [动作] 分配连接

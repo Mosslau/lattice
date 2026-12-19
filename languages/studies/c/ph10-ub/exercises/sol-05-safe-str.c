@@ -4,7 +4,7 @@
  * 核心保证: 所有写入带边界、永远补 \0 —— 超长输入被截断而非溢出。
  * strncpy 不保证 \0(必须手动补), strncat 总是补 \0 但 n 不含 \0(要留 1 字节)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-05-safe-str.c -o sol05
 // 运行：./sol05（3 次写入分别验证 完整/截断/截断, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 加 -fsanitize=address,undefined 运行零报告）

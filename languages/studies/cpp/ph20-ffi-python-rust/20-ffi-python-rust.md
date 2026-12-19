@@ -18,7 +18,7 @@
 | 内存所有权 | 谁分配谁释放：opaque create/destroy、调用者缓冲 vs 库内分配 + 释放函数、各语言侧的 RAII 收口 |
 | 心智模型 | 公共边界越简单越稳定；互操作测试必须覆盖错误路径；跨语言所有权靠约定与语言侧 RAII 双重落实 |
 
-这个阶段只涉及**把 C++ 能力暴露给 C / Python / Rust 的 FFI 与绑定工程**：C 包装层、ctypes/cffi、pybind11、extern "C" FFI、cxx 双向桥、CMake 跨语言构建、异常/字符串/容器/所有权的跨语言转换，**不涉及 [ph21 数据结构与算法](../ph21-data-structures-algorithms/21-data-structures-algorithms.md)（本阶段的示例只用最简单的数组与线性扫描，任何「用哪种数据结构」的讨论都留给它）、ph22 嵌入式/车载/端侧 AI 组件在 C ABI 层的封装（[ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)即将兑现——端侧推理封装、CAN/DBC 解码等对外暴露稳定 C ABI 的工程结合，本阶段 project 的「向量检索库」只是玩具级 C ABI demo）、ph23 向量检索与 AI 推理的完整产品化（[ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)——HNSW/IVF-PQ 近似索引、SIMD 距离、Faiss/TensorRT 的工程体系，本阶段只做 brute-force 距离计算与线性 top-k，且仅作为 FFI 的教学载体）**。动态库的加载机制、符号可见性、dlopen 细节属于 ph19，本阶段引用结论不再展开；本阶段是 ph21~ph23 的「跨语言前置课」——届时把存储引擎、向量检索库卖给 Python 生态时，走的正是这里学的 C ABI + 绑定。
+这个阶段只涉及**把 C++ 能力暴露给 C / Python / Rust 的 FFI 与绑定工程**：C 包装层、ctypes/cffi、pybind11、extern "C" FFI、cxx 双向桥、CMake 跨语言构建、异常/字符串/容器/所有权的跨语言转换，**不涉及 [ph21 数据结构与算法](../ph21-data-structures-algorithms/21-data-structures-algorithms.md)（本阶段的示例只用最简单的数组与线性扫描，任何「用哪种数据结构」的讨论都留给它）、ph22 嵌入式/车载/端侧 AI 组件在 C ABI 层的封装（[ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)即将兑现——端侧推理封装、CAN/DBC 解码等对外暴露稳定 C ABI 的工程结合，本阶段 project 的「向量检索库」只是玩具级 C ABI demo）、ph23 向量检索与 AI 推理的完整产品化（[ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)——HNSW/IVF-PQ 近似索引、SIMD 距离、Faiss/TensorRT 的工程体系，本阶段只做 brute-force 距离计算与线性 top-k，且仅作为 FFI 的教学载体）**。动态库的加载机制、符号可见性、dlopen 细节属于 ph19，本阶段引用结论不再展开；本阶段是 ph21~ph23 的「跨语言前置课」——届时把持久化系统、向量检索库卖给 Python 生态时，走的正是这里学的 C ABI + 绑定。
 
 ## 2. 来源与演变
 
@@ -39,7 +39,7 @@
 | cxx | 2019 | `#[cxx::bridge]` 双向桥：类型翻译与所有权自动化，C++ 可安全回调 Rust |
 | CMake pybind11/FetchContent 生态 | 2015~ | `find_package(pybind11 CONFIG)` 让「C++ 库 + Python 扩展」进同一套 CMake 构建 |
 
-本文示例以 **C++20** 为基线（互操作机制本身与语言标准版本关系弱——决定它的是 C ABI、工具链与绑定库；C++20 决定示例语法面与 libc++ 运行时版本），验证工具链为 **Apple clang 21.0.0**（`clang++`/`clang`，默认 PATH；Homebrew clang 21.1.8 已做 dylib 交叉编译核对）、**Python 3.13.12**（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`）、**rustc/cargo 1.92.0**（`~/.cargo/bin`）、**cxx crate 1.0.199**（本机 cargo fetch 拉取成功）、macOS arm64 + libc++ + dyld。环境实况：**CMake 未安装、pybind11 与 cffi 未 pip 安装**——凡涉及三者的构建命令一律标注「未在本环境验证」并给出安装步骤，其余 C ABI 包装层、ctypes、Rust FFI、cxx 双向桥均在本机做了真实双向编译验证。这套知识的跨语言差异集中在「语法面与工具名」一层，机制（C ABI 边界、错误翻译、所有权约定）完全互通。
+本文示例以 **C++20** 为基线（互操作机制本身与语言标准版本关系弱——决定它的是 C ABI、工具链与绑定库；C++20 决定示例语法面与 libc++ 运行时版本），验证工具链为 **Apple clang**（`clang++`/`clang`，默认 PATH；Homebrew clang 已做 dylib 交叉编译核对）、**Python 3.13.12**（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`）、**rustc/cargo 1.92.0**（`~/.cargo/bin`）、**cxx crate 1.0.199**（本机 cargo fetch 拉取成功）、macOS arm64 + libc++ + dyld。环境实况：**CMake 未安装、pybind11 与 cffi 未 pip 安装**——凡涉及三者的构建命令一律标注「未在本环境验证」并给出安装步骤，其余 C ABI 包装层、ctypes、Rust FFI、cxx 双向桥均在本机做了真实双向编译验证。这套知识的跨语言差异集中在「语法面与工具名」一层，机制（C ABI 边界、错误翻译、所有权约定）完全互通。
 
 ## 3. 语法与参数
 
@@ -59,7 +59,7 @@
 
 ```c
 // examples/ex01-stats-c-api.h —— C 包装层对外头文件（节选，全量见 examples/）
-// 验证环境：Apple clang 21.0.0（C++20 dylib 侧）交叉编译实测通过
+// 验证环境：Apple clang（C++20 dylib 侧）交叉编译实测通过
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -253,7 +253,7 @@ ph19 的红线在语言边界上放大成一份完整的三段式翻译表——
 
 ```cpp
 // examples/ex01-stats-wrap.cpp —— 包装实现：异常 → 错误码（节选）
-// 验证环境：Apple clang 21.0.0，实测运行通过
+// 验证环境：Apple clang，实测运行通过
 extern "C" int vtest_stats_add(vtest_stats* s, double value) {
     if (s == nullptr) return VTEST_ERR_NULL;      // 指针错误：先判空再进 try
     try {
@@ -423,7 +423,7 @@ C ABI dylib（导出表 = 白名单 C 符号）
 
 ## 6. 代码示例
 
-> 说明：`examples/` 目录代码按主题编号，验证状态逐文件标注。**已在本环境实测**（Apple clang 21.0.0 + Python 3.13.12 + rustc/cargo 1.92.0，编译零警告、运行通过）：ex01（C 包装层 + C 宿主）、ex02（ctypes）、ex04（Rust extern "C"：rustc 直链 + ex04-cxx-bridge 的 cargo 双向桥工程）、ex05（异常转错误码）、project（Python 调 C++ 向量检索库）。**未在本环境验证**（依赖未安装，命令与安装步骤已给出）：ex02-cffi、ex03（pybind11）、ex06（CMake——本机未装 cmake，附等价手工命令）。ex04-cxx 子目录依赖 cxx crate（本机 cargo fetch 拉取成功并实测通过）。完整命令见 [`examples/README.md`](./examples/README.md)，以下展示关键片段。
+> 说明：`examples/` 目录代码按主题编号，验证状态逐文件标注。**已在本环境实测**（Apple clang + Python 3.13.12 + rustc/cargo 1.92.0，编译零警告、运行通过）：ex01（C 包装层 + C 宿主）、ex02（ctypes）、ex04（Rust extern "C"：rustc 直链 + ex04-cxx-bridge 的 cargo 双向桥工程）、ex05（异常转错误码）、project（Python 调 C++ 向量检索库）。**未在本环境验证**（依赖未安装，命令与安装步骤已给出）：ex02-cffi、ex03（pybind11）、ex06（CMake——本机未装 cmake，附等价手工命令）。ex04-cxx 子目录依赖 cxx crate（本机 cargo fetch 拉取成功并实测通过）。完整命令见 [`examples/README.md`](./examples/README.md)，以下展示关键片段。
 
 ### 示例 1：C 包装层 + C 宿主（examples/ex01-stats-c-api.h + ex01-stats-wrap.cpp + ex01-host-main.c）
 

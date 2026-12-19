@@ -1,5 +1,5 @@
 // ex03-raii-file.cpp —— RAII 资源封装（R.1）：FILE* 句柄类 + 异常路径不泄漏
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex03-raii-file.cpp -o /tmp/ph13-ex03
 // 运行：/tmp/ph13-ex03（在 /tmp 下写临时文件，结束时删除）
 #include <cstdio>

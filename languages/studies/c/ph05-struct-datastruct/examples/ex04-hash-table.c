@@ -1,6 +1,6 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 4 —— 哈希表（链地址法）词频统计
 // 设计要点：哈希表存储动态分配 key，不依赖调用者字符串生命周期；销毁先 free(key) 再 free(node)
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex04-hash-table.c -o ex04-hash-table
 // 运行：./ex04-hash-table
 // 验证状态：已验证

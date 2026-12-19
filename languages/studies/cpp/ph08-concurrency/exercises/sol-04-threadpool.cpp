@@ -1,5 +1,5 @@
 // sol-04-threadpool.cpp —— 练习 4 参考实现：简单线程池（固定 worker + 任务队列）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread sol-04-threadpool.cpp -o sol-04
 // 运行：./sol-04（断言通过、退出码 0，无挂起）
 #include <atomic>

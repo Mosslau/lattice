@@ -1,15 +1,15 @@
 # examples —— C++ 数据结构与算法阶段完整示例
 
-验证环境（实测）：macOS arm64，Apple clang 21.0.0（`/usr/bin/clang++`，默认 PATH）+ Homebrew clang 21.1.8（`/opt/homebrew/opt/llvm/bin/clang++`，仅 ex05 交叉核对）、libc++。**全部 6 个示例均已在本环境 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（退出码 0）**。以下命令在 examples/ 目录内执行；可执行文件一律输出到 /tmp，仓库不落二进制。本阶段代码遵循 cpp-coding-standards：无裸 new/delete（Trie 用 `unique_ptr` 子节点）、容器优先、`enum class`/`const`/RAII 为默认；手写结构带复杂度标注与边界测试。
+验证环境（实测）：macOS arm64，Apple clang（`/usr/bin/clang++`，默认 PATH）+ Homebrew clang（`/opt/homebrew/opt/llvm/bin/clang++`，仅 ex05 交叉核对）、libc++。**全部 6 个示例均已在本环境 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（退出码 0）**。以下命令在 examples/ 目录内执行；可执行文件一律输出到 /tmp，仓库不落二进制。本阶段代码遵循 cpp-coding-standards：无裸 new/delete（Trie 用 `unique_ptr` 子节点）、容器优先、`enum class`/`const`/RAII 为默认；手写结构带复杂度标注与边界测试。
 
 | 文件 | 对应主文档 | 一句话内容 | 验证状态 |
 |------|-----------|-----------|----------|
-| `ex01-stl-selection.cpp` | 3.1 | 线性容器工程选型：vector 扩容观察、deque 双端、list 的 splice、queue/stack 适配器 | 已验证（Apple clang 21.0.0） |
-| `ex02-hashmap-truth.cpp` | 3.2 | 哈希表工程真相：reserve 免 rehash、不 reserve 时桶数增长、三种插入语义、pair 自定义 hash、max_load_factor | 已验证（Apple clang 21.0.0） |
-| `ex03-lru-cache.cpp` | 3.8 | LRU Cache：list + unordered_map 组合，get 命中提前、淘汰最久、cap=0 边界 | 已验证（Apple clang 21.0.0） |
-| `ex04-unionfind-trie.cpp` | 3.6/3.7 | 两个无 STL 等价物的手写结构：并查集（两个 vector 的森林）+ Trie（unique_ptr 子节点） | 已验证（Apple clang 21.0.0） |
-| `ex05-graph-algos.cpp` | 3.5/3.12 | 图算法三件套：BFS 无权最短路、DFS 可达性、Dijkstra 最小堆 + 懒删除 | 已验证（Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器） |
-| `ex06-sort-binary.cpp` | 3.9/3.10 | 排序族（sort/stable_sort/partial_sort/nth_element）+ 二分族（lower_bound 家族）+ 双指针/滑动窗口 | 已验证（Apple clang 21.0.0） |
+| `ex01-stl-selection.cpp` | 3.1 | 线性容器工程选型：vector 扩容观察、deque 双端、list 的 splice、queue/stack 适配器 | 已验证（Apple clang） |
+| `ex02-hashmap-truth.cpp` | 3.2 | 哈希表工程真相：reserve 免 rehash、不 reserve 时桶数增长、三种插入语义、pair 自定义 hash、max_load_factor | 已验证（Apple clang） |
+| `ex03-lru-cache.cpp` | 3.8 | LRU Cache：list + unordered_map 组合，get 命中提前、淘汰最久、cap=0 边界 | 已验证（Apple clang） |
+| `ex04-unionfind-trie.cpp` | 3.6/3.7 | 两个无 STL 等价物的手写结构：并查集（两个 vector 的森林）+ Trie（unique_ptr 子节点） | 已验证（Apple clang） |
+| `ex05-graph-algos.cpp` | 3.5/3.12 | 图算法三件套：BFS 无权最短路、DFS 可达性、Dijkstra 最小堆 + 懒删除 | 已验证（Apple clang 与 Homebrew clang 双编译器） |
+| `ex06-sort-binary.cpp` | 3.9/3.10 | 排序族（sort/stable_sort/partial_sort/nth_element）+ 二分族（lower_bound 家族）+ 双指针/滑动窗口 | 已验证（Apple clang） |
 
 > 本阶段刻意与「裸刷题」错开：ex01/ex02 讲的是「刷题题面里不出现、但工程里决定结构生死的容器行为」（扩容、rehash、失效规则）；ex03/ex04/ex05/ex06 是把 LRU、并查集、Trie、图算法、排序二分当成**要带复杂度标注与边界测试的组件**写，而不是一次性的题解。
 
@@ -49,7 +49,7 @@ no reserve: bucket_count 0 -> 1597 (load 0.626)   ← 不 reserve 则反复 reha
 
 ## 示例 5：图的遍历与最短路径（ex05-graph-algos.cpp）
 
-对应主文档 3.5/3.12 与 roadmap 学习内容「图、BFS、DFS、Dijkstra」。图结构是 `vector<vector<pair<int,int>>>` 邻接表。教学点：① BFS **入队时**标记 visited（出队时标记会重复入队）、无权最短路用距离数组 -1 表不可达；② Dijkstra = 最小堆（`std::greater<>`）+ **懒删除**（弹出时 `d != dist[u]` 即过期条目直接丢）——避免手写 decrease-key；③ `pair` 必须 `{距离, 节点}` 顺序才能按距离排序；④ 距离用 `long long` 防 int 溢出；⑤ 平行边（严格 `<` 天然免疫）、自环、孤立点（保持 INF/-1）都在断言里覆盖。DFS 给出递归版并在注释里说明深图要换显式栈（主文档 3.11 栈溢出风险）。**本示例用 Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器实测通过**。
+对应主文档 3.5/3.12 与 roadmap 学习内容「图、BFS、DFS、Dijkstra」。图结构是 `vector<vector<pair<int,int>>>` 邻接表。教学点：① BFS **入队时**标记 visited（出队时标记会重复入队）、无权最短路用距离数组 -1 表不可达；② Dijkstra = 最小堆（`std::greater<>`）+ **懒删除**（弹出时 `d != dist[u]` 即过期条目直接丢）——避免手写 decrease-key；③ `pair` 必须 `{距离, 节点}` 顺序才能按距离排序；④ 距离用 `long long` 防 int 溢出；⑤ 平行边（严格 `<` 天然免疫）、自环、孤立点（保持 INF/-1）都在断言里覆盖。DFS 给出递归版并在注释里说明深图要换显式栈（主文档 3.11 栈溢出风险）。**本示例用 Apple clang 与 Homebrew clang 双编译器实测通过**。
 
 ## 示例 6：排序族与二分族（ex06-sort-binary.cpp）
 
@@ -59,9 +59,9 @@ no reserve: bucket_count 0 -> 1597 (load 0.626)   ← 不 reserve 则反复 reha
 
 | 示例 | 工具链 | 状态 |
 |------|--------|------|
-| ex01-stl-selection | Apple clang 21.0.0 | 已验证（零警告、断言全绿、退出码 0） |
-| ex02-hashmap-truth | Apple clang 21.0.0 | 已验证（含 libc++ 桶数/负载实测输出） |
-| ex03-lru-cache | Apple clang 21.0.0 | 已验证 |
-| ex04-unionfind-trie | Apple clang 21.0.0 | 已验证 |
-| ex05-graph-algos | Apple clang 21.0.0 + Homebrew clang 21.1.8 | 已验证（双编译器交叉核对） |
-| ex06-sort-binary | Apple clang 21.0.0 | 已验证 |
+| ex01-stl-selection | Apple clang | 已验证（零警告、断言全绿、退出码 0） |
+| ex02-hashmap-truth | Apple clang | 已验证（含 libc++ 桶数/负载实测输出） |
+| ex03-lru-cache | Apple clang | 已验证 |
+| ex04-unionfind-trie | Apple clang | 已验证 |
+| ex05-graph-algos | Apple clang + Homebrew clang | 已验证（双编译器交叉核对） |
+| ex06-sort-binary | Apple clang | 已验证 |

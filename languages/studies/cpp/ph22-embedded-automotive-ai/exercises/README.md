@@ -36,7 +36,7 @@
 
 ## 参考实现验证状态
 
-所有 `sol-*` 已在本机 Apple clang 17.0.0 下 `clang++ -std=c++20 -Wall -Wextra` 零警告编译，运行退出码 0：
+所有 `sol-*` 已在本机 Apple clang 下 `clang++ -std=c++20 -Wall -Wextra` 零警告编译，运行退出码 0：
 
 ```bash
 for f in sol-*.cpp; do

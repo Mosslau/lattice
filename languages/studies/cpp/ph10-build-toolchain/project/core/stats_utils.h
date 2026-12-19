@@ -1,5 +1,5 @@
 // stats_utils.h —— ph10 工程模板：core 库头文件
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建：由 project/Makefile 负责（make）
 #ifndef PH10_STATS_UTILS_H
 #define PH10_STATS_UTILS_H

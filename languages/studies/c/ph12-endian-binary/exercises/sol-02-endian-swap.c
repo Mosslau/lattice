@@ -3,7 +3,7 @@
  *   大端/小端之间翻转; htonl/ntohl 只用于对照, 不参与核心逻辑。
  * 实测: write_be32 落线固定 01 02 03 04; 本机(小端)上 swap32 与 htonl 等价。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-02-endian-swap.c -o sol02
 // 运行：./sol02（字节序列 + 往返 + htonl 对照, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）
@@ -96,7 +96,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64, 小端）：
+/* 实测输出（Apple clang, macOS arm64, 小端）：
  * 当前平台: 小端
  * swap16(0x1234) = 0x3412
  * swap32(0x01020304) = 0x04030201

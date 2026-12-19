@@ -1,5 +1,5 @@
 /* project/calculator.c —— 命令行计算器（阶段项目）
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 calculator.c -o calculator
  * 运行：./calculator   （循环读入中缀算式如 3 + 4，输入 q 退出）
  * 已验证：本环境编译零警告，四则运算/除零/非法输入/退出均正常

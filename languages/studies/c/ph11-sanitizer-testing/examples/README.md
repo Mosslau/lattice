@@ -1,6 +1,6 @@
 # examples —— C 语言 Sanitizer / 静态分析 / 单元测试阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64）。安全示例统一 `-Wall -Wextra -std=c11` 零警告；Sanitizer 演示按各自「运行前提」编译。全部输出为本机实测。
+验证环境：Apple clang（`cc`，macOS Darwin arm64）。安全示例统一 `-Wall -Wextra -std=c11` 零警告；Sanitizer 演示按各自「运行前提」编译。全部输出为本机实测。
 
 ## 关于故意出错的代码
 

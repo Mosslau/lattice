@@ -30,7 +30,7 @@
 
 ## 练习 3：查询计划树 demo（★★★）
 
-- **目标**：用「运算符树 + 递归」建模查询计划：后序遍历自底向上估行数、先序遍历打印计划、递归统计结构指标——roadmap 第 22 节的查询/存储引擎会反复用到这棵「树」
+- **目标**：用「运算符树 + 递归」建模查询计划：后序遍历自底向上估行数、先序遍历打印计划、递归统计结构指标——roadmap 第 22 节的处理管线分层会反复用到这棵「树」
 - **要求**：
     - `plan_node`：`op_kind`（scan/filter/join）+ 名字 + 子节点（`unique_ptr` 持有，RAII）；scan 叶子存源行数
     - 估算规则（写进注释）：filter 输出 = 唯一子估算 / 10；join 输出 = 各子估算之积；scan 输出 = 自身行数
@@ -54,7 +54,7 @@
 
 | 练习 | 参考实现 | 工具链 | 状态 |
 |------|---------|--------|------|
-| 1 LRU Cache | `sol-01-resizable-lru.cpp` | Apple clang 21.0.0 | 已验证（`clang++ -std=c++20 -Wall -Wextra sol-01-resizable-lru.cpp -o /tmp/ph21-sol01 && /tmp/ph21-sol01`，零警告、断言全绿） |
-| 2 任务调度器 | `sol-02-task-scheduler.cpp` | Apple clang 21.0.0 | 已验证（同上命令换文件名，断言全绿） |
-| 3 查询计划树 | `sol-03-query-plan-tree.cpp` | Apple clang 21.0.0 | 已验证（同上命令换文件名，断言全绿） |
-| 4 内存池 | `sol-04-memory-pool.cpp` | Apple clang 21.0.0 | 已验证（同上命令换文件名，断言全绿） |
+| 1 LRU Cache | `sol-01-resizable-lru.cpp` | Apple clang | 已验证（`clang++ -std=c++20 -Wall -Wextra sol-01-resizable-lru.cpp -o /tmp/ph21-sol01 && /tmp/ph21-sol01`，零警告、断言全绿） |
+| 2 任务调度器 | `sol-02-task-scheduler.cpp` | Apple clang | 已验证（同上命令换文件名，断言全绿） |
+| 3 查询计划树 | `sol-03-query-plan-tree.cpp` | Apple clang | 已验证（同上命令换文件名，断言全绿） |
+| 4 内存池 | `sol-04-memory-pool.cpp` | Apple clang | 已验证（同上命令换文件名，断言全绿） |

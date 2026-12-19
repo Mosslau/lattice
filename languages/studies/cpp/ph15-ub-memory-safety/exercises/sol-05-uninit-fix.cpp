@@ -9,7 +9,7 @@
 //   Stats s;                                  // hits/misses 未初始化
 //   std::printf("x=%d s.hits=%d\n", x, s.hits);   // 读不确定值
 //
-// 本机实测（坏版本，Apple clang 21.0.0，-O0~-O2 均触发）：
+// 本机实测（坏版本，Apple clang，-O0~-O2 均触发）：
 //   编译警告：warning: variable 'x' is uninitialized when used here [-Wuninitialized]
 //            （note: initialize the variable 'x' to silence this warning —— 编译器第一道防线）
 //   运行输出：x=-248938240 s.hits=-248938408（垃圾值；两次运行相同纯属栈布局巧合，
@@ -20,7 +20,7 @@
 //   1. 局部变量声明即初始化（int x = 0; / int x{};）；
 //   2. 成员用默认成员初始化器（int hits = 0;）——构造对象即全初始化，杜绝“忘了初始化成员”。
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-05-uninit-fix.cpp -o /tmp/ph15-sol-05
 // 运行：    /tmp/ph15-sol-05
 // 验证状态：已验证（两种编译器零警告、输出一致；+ASan+UBSan 复跑零报告）

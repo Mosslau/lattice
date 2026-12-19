@@ -4,7 +4,7 @@
 // 在代码里埋 ScopeTimer，把一条数据管线的每个阶段分别计时、多轮累计后打印占比，
 // 用一份「耗时分布表」代替拍脑袋猜热点。结论要先看数据再下。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex03-profiling-demo.cpp -o /tmp/ph18cpp-ex03
 // 运行：/tmp/ph18cpp-ex03 [passes]（默认 2 轮；可传参数缩短教学演示）

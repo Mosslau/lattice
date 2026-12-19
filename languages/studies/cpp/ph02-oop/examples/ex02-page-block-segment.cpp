@@ -1,5 +1,5 @@
 // examples/ex02-page-block-segment.cpp —— Page/Block/Segment 建模：组合优于继承
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-page-block-segment.cpp -o ex02
 // 运行：./ex02
 // 已验证：本环境编译零警告，输出 segment total size: 13

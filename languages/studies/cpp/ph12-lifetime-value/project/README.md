@@ -44,6 +44,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
+- Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra` 双编译器零警告
 - 构建：`make`；测试：`make test`（含 ASan 变体）；演示：`make run`；清理：`make clean`
 - 验证状态：已验证（10 组 33 条断言双编译器通过、ASan 无地址错误、CLI 四子命令实测、错误路径退出码正确、clean 无残留；泄漏检测 LSan 在 macOS 不支持，实测报 `detect_leaks is not supported on this platform`，泄漏项需 Linux 验证——如实标注）

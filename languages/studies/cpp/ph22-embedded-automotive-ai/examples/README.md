@@ -2,7 +2,7 @@
 
 本目录是主文档第 6 章示例 1~6 的完整可运行版，覆盖 roadmap ph22「学习内容」的六块：寄存器/静态分配（ex01）、无锁 SPSC 环形缓冲 + 滑窗（ex02）、CAN/DBC 编解码（ex03）、OTA 客户端状态机与回滚（ex04）、INT8 端侧推理与延迟测量（ex05）、车云遥测批缓存与断网续传（ex06）。
 
-验证环境（本机实测）：**Apple clang 17.0.0**（`clang++`，macOS arm64，libc++）。全部代码 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、退出码 0；产物写 `/tmp/ph22-ex/`，仓库零残留。
+验证环境（本机实测）：**Apple clang**（`clang++`，macOS arm64，libc++）。全部代码 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、退出码 0；产物写 `/tmp/ph22-ex/`，仓库零残留。
 
 ## 一键构建与运行
 

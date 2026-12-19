@@ -6,7 +6,7 @@
  * 实测: 100000 个值求和 = 5000050000, 与公式 n(n+1)/2 一致;
  *   空文件路径正确走「长度不足」分支（没有崩溃）。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-03-mmap-readonly.c -o sol03
 // 运行：./sol03（写 /tmp/ph13-sol03*.bin 后删除, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）

@@ -5,7 +5,7 @@
 //! 是系统库/第三方库，通常只需 `cargo:rustc-link-lib` 指到它，无需亲自编译（本示例
 //! 为自包含，把 C 实现也一并编了）。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）；本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + Apple clang（macOS arm64）；本机实测「已验证」。
 
 use std::env;
 use std::path::PathBuf;

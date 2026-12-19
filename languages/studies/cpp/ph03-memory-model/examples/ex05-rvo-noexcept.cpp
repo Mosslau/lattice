@@ -1,5 +1,5 @@
 // examples/ex05-rvo-noexcept.cpp —— RVO 与 noexcept 综合演示
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex05-rvo-noexcept.cpp -o ex05
 // 运行：./ex05
 // 已验证：本环境编译零警告，输出体现 NRVO/RVO 省略与 noexcept 移动扩容

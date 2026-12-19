@@ -3,7 +3,7 @@
 // 本文件是前者：编译时给 -lmath，链接器把对 math_add/_ZN4math3addEii 的引用
 // 记成对 dylib 的依赖，加载时由 dyld（macOS）/ ld.so（Linux）解析。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 前置：先按 ex02-extern-c-shared.cpp 文件头编译出 /tmp/libmath.dylib
 // 编译宿主（macOS）：
 //   clang++ -std=c++20 -Wall -Wextra ex02-host.cpp -L/tmp -lmath -o /tmp/ph19cpp-ex02-host

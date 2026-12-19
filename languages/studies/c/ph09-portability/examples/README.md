@@ -1,6 +1,6 @@
 # examples —— C 标准、编译器与可移植性阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`，macOS Darwin arm64）与 Homebrew clang 21.1.8，编译选项统一 `-Wall -Wextra -std=c11`，零警告。GCC 与 MSVC 未在本环境提供（macOS 的 `gcc` 实为 Apple clang），涉及 `_WIN32` 分支的代码已如实标注。
+验证环境：Apple clang（`cc`，macOS Darwin arm64）与 Homebrew clang，编译选项统一 `-Wall -Wextra -std=c11`，零警告。GCC 与 MSVC 未在本环境提供（macOS 的 `gcc` 实为 Apple clang），涉及 `_WIN32` 分支的代码已如实标注。
 
 | 文件 | 说明 | 编译 | 运行 | 验证状态 |
 |------|------|------|------|----------|

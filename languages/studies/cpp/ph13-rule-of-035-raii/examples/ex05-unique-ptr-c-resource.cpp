@@ -1,5 +1,5 @@
 // ex05-unique-ptr-c-resource.cpp —— unique_ptr 管理 C 资源：FILE* / fd / malloc
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex05-unique-ptr-c-resource.cpp -o /tmp/ph13-ex05
 // 运行：/tmp/ph13-ex05（写 /tmp 临时文件，结束时删除）
 #include <cstdio>

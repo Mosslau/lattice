@@ -1,6 +1,6 @@
 // project/contact_book.cpp —— 简单通讯录（ph01 阶段项目）
 // 来源：languages/cpp/ph01-basic-syntax/project/，对应 cpp.md ph01「推荐项目」第一个
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 contact_book.cpp -o contact_book
 // 运行：./contact_book   （按菜单输入数字；姓名可能含空格，内部用 getline 读取）
 // 已验证：本环境编译零警告；添加/列出/查找/删除/非法输入/退出均正常（见 README 验收标准）

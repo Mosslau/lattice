@@ -9,7 +9,7 @@
 // 教学边界：本项目只做「同一布局上的实现技术对比」；AoS/SoA 布局维度的对比与
 // 细节已由 examples/ex05 覆盖（见主文档 3.8），多线程分块见 README 扩展方向。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++（C++20）
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++（C++20）
 // 编译：make  （或单行：clang++ -std=c++20 -O3 -Wall -Wextra main.cpp -o build/vec_bench）
 // 运行：make run 或 ./build/vec_bench   测试：make test 或 ./build/vec_bench --selftest
 // 验证状态：已验证（双编译器 -O3 实测：编译零警告、make test 全绿退出码 0）

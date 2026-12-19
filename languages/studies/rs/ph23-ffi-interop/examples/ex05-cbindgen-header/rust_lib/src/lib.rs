@@ -7,7 +7,7 @@
 //! - doc 注释会被 cbindgen 原样搬进生成的头文件——「头文件即文档」从写 Rust 侧注释就开始了。
 //! - `cbindgen.toml`（同目录）控制语言（C 还是 C++）、头文件风格等。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + cbindgen 0.27.0 + Apple clang 21.0.0；本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + cbindgen 0.27.0 + Apple clang；本机实测「已验证」。
 
 use std::os::raw::{c_char, c_double};
 

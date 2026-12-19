@@ -3,7 +3,7 @@
  * 构建: 本文件用 -Wno-array-bounds/-Wno-uninitialized/-Wno-fortify-source
  * 抑制"故意触发的编译期警告"——这些警告本身就是教学点(编译期能拦一部分坑),
  * 详见 README「关于故意出错的代码」; 主文件 pitfall_catalog.c 保持零警告。
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：make（或 cc -Wall -Wextra -std=c11 -O0 -g -fsanitize=address,undefined
  *       -fno-sanitize-recover=all -Wno-array-bounds -Wno-uninitialized
  *       -Wno-fortify-source -c bad_demos.c -o bad_demos.o）

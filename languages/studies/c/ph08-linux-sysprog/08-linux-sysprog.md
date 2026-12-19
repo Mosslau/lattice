@@ -39,7 +39,7 @@ IO 多路复用（I/O multiplexing）的演化则是"从轮询到事件回调"�
 | 2002 | epoll | Linux 2.5 引入，事件回调 + 就绪链表，O(1) 就绪获取 |
 | 2003 | NPTL | 重写 pthread 并入 glibc，1:1 内核线程模型定型 |
 
-本文示例以 **POSIX.1-2008**（IEEE Std 1003.1-2008）为基线（open/fork/pthread/sigaction/socket 等接口在该版定型，Linux 与 macOS 均完整支持），epoll 是 Linux 2.6+ 专有扩展、单独标注。验证工具链：Apple clang 21.0.0（macOS），除 epoll 示例外均已在该环境验证；epoll 示例需在 Linux 上编译运行。这个阶段涉及的接口是 Unix 系统编程中最稳定的部分——open/read/write/fork 的语义五十年未变，学会一次终身受用。
+本文示例以 **POSIX.1-2008**（IEEE Std 1003.1-2008）为基线（open/fork/pthread/sigaction/socket 等接口在该版定型，Linux 与 macOS 均完整支持），epoll 是 Linux 2.6+ 专有扩展、单独标注。验证工具链：Apple clang（macOS），除 epoll 示例外均已在该环境验证；epoll 示例需在 Linux 上编译运行。这个阶段涉及的接口是 Unix 系统编程中最稳定的部分——open/read/write/fork 的语义五十年未变，学会一次终身受用。
 
 ## 3. 语法与参数
 
@@ -438,7 +438,7 @@ NPTL 的 pthread 是 1:1 模型：**每个线程是一个内核线程**，由 cl
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令见其 README）。示例 1~4 已在 macOS + Apple clang 21.0.0 验证；示例 5 使用 epoll（Linux 专有），未在本环境验证（需 Linux）。示例 4/5 运行后可用 `nc 127.0.0.1 <端口>` 测试。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令见其 README）。示例 1~4 已在 macOS + Apple clang 验证；示例 5 使用 epoll（Linux 专有），未在本环境验证（需 Linux）。示例 4/5 运行后可用 `nc 127.0.0.1 <端口>` 测试。
 
 ### 示例 1：文件复制程序
 

@@ -1,5 +1,5 @@
 // ex01-stats-core.h —— C++ 核心：只被 C++ 侧 include，绝不跨二进制边界
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++，默认 PATH）+ Homebrew clang 21.1.8 交叉实测
+// 验证环境：Apple clang（/usr/bin/clang++，默认 PATH）+ Homebrew clang 交叉实测
 // 构建：见 examples/README.md ex01；编译命令 clang++ -std=c++20 -Wall -Wextra -dynamiclib
 // 验证状态：已验证（双编译器编译 dylib 零警告、C 宿主调用断言全绿、退出码 0）
 #ifndef EX01_STATS_CORE_H

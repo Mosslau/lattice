@@ -1,5 +1,5 @@
 /* exercises/sol-04-multi-file/main.c —— 拆分单文件程序：入口
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 main.c calculator.c -o sol04
  * 运行：./sol04
  * 已验证：本环境编译零警告

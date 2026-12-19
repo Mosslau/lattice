@@ -2,7 +2,7 @@
  * 把"路径分隔符、sleep"这类平台差异收敛成一组宏, 业务代码零 #ifdef;
  * _WIN32 在 32/64 位 Windows 上都定义, 判断平台用它
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex02-platform-abstraction.c -o ex02
 // 运行：./ex02
 // 验证状态：已验证（POSIX 分支编译运行通过; _WIN32 分支代码存在但未在本环境验证——需 Windows）

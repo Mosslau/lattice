@@ -67,7 +67,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 | LLM × 向量库爆发 | 2023~ | RAG/记忆/Agent 检索成刚需，C++ 作高性能扩展层 |
 | C++20 | 2020 | 本阶段基线：span/string_view/ranges/format 稳定可用 |
 
-本文示例以 **C++20** 为基线（与 ph21/ph22 同口径——本阶段代码大量用 `std::vector` 连续布局、`string_view`、泛型与 `std::ranges`；C++20 在这些面上稳定且充分），验证工具链为 **Apple clang 21.0.0**（`/usr/bin/clang++`，默认 PATH）+ **Homebrew clang 21.1.8**（`/opt/homebrew/opt/llvm/bin/clang++`，交叉核对），macOS arm64 + libc++，实测环境。**验证状态总纲**：ex01~ex08 与 exercises/练习 1~5、project/ 均已在本机验证——ex01~ex06、ex08 与练习 1~4 在 Apple clang 21.0.0 下 `-std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（project 另过 ASan/UBSan 与 Homebrew clang 交叉编译），ex03 的 SIMD 数字另有 Homebrew clang 交叉核对（同量级）；**Faiss 相关（examples/ex07、exercises/练习 5）因本机 brew 写入受限，采用 faiss 1.9.0 /tmp 源码构建（摘除 OpenMP 强制依赖 + 自备 omp 桩满足编译链接，单线程 generic 构建）后实测**——绝对 QPS 与官方发行版不同，但 recall-延迟曲线形态完整可复现（细节见文件头与 examples/README）。**CUDA/TensorRT 部分只讲概念与伪码，本机无 NVIDIA GPU，一律标「未在本环境验证」并给出需 NVIDIA 环境的原因与验证路径**。SIMD 全部为本机 arm64 NEON 实测（Apple Silicon 上 `-O3` 自动向量化 + 手写 NEON 内建均可），x86 对应命令（`-mavx2 -mfma` 与 AVX2 内建）在注释中给出但未在本环境验证。
+本文示例以 **C++20** 为基线（与 ph21/ph22 同口径——本阶段代码大量用 `std::vector` 连续布局、`string_view`、泛型与 `std::ranges`；C++20 在这些面上稳定且充分），验证工具链为 **Apple clang**（`/usr/bin/clang++`，默认 PATH）+ **Homebrew clang**（`/opt/homebrew/opt/llvm/bin/clang++`，交叉核对），macOS arm64 + libc++，实测环境。**验证状态总纲**：ex01~ex08 与 exercises/练习 1~5、project/ 均已在本机验证——ex01~ex06、ex08 与练习 1~4 在 Apple clang 下 `-std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿（project 另过 ASan/UBSan 与 Homebrew clang 交叉编译），ex03 的 SIMD 数字另有 Homebrew clang 交叉核对（同量级）；**Faiss 相关（examples/ex07、exercises/练习 5）因本机 brew 写入受限，采用 faiss 1.9.0 /tmp 源码构建（摘除 OpenMP 强制依赖 + 自备 omp 桩满足编译链接，单线程 generic 构建）后实测**——绝对 QPS 与官方发行版不同，但 recall-延迟曲线形态完整可复现（细节见文件头与 examples/README）。**CUDA/TensorRT 部分只讲概念与伪码，本机无 NVIDIA GPU，一律标「未在本环境验证」并给出需 NVIDIA 环境的原因与验证路径**。SIMD 全部为本机 arm64 NEON 实测（Apple Silicon 上 `-O3` 自动向量化 + 手写 NEON 内建均可），x86 对应命令（`-mavx2 -mfma` 与 AVX2 内建）在注释中给出但未在本环境验证。
 
 ## 3. 语法与参数
 
@@ -128,7 +128,7 @@ for (std::uint32_t i = 0; i < n; ++i) {
 
 ### 3.3 SIMD 距离计算：为什么快 / 手写 NEON / 自动向量化
 
-距离函数是"逐元素独立运算 + 最后归约"，没有分支——这是 CPU 上最理想的 SIMD 形状。**SIMD 的原理一句话：普通指令一次算 1 个 float，SIMD（NEON/AVX）一条指令同时算 4/8 个**，把"每元素一条指令"的吞吐放大指令宽度倍。但有两个隐藏条件：数据要连续（正好是 3.2 的行主序布局）、浮点归约要允许重结合（编译器默认保守不重排浮点，`-ffast-math` 才放开）。examples/ex03 用同一份源码对比三条路径（本机 Apple clang 21.0.0 实测，dim=128、数据 4MB L2 内、7 轮取中位数）：
+距离函数是"逐元素独立运算 + 最后归约"，没有分支——这是 CPU 上最理想的 SIMD 形状。**SIMD 的原理一句话：普通指令一次算 1 个 float，SIMD（NEON/AVX）一条指令同时算 4/8 个**，把"每元素一条指令"的吞吐放大指令宽度倍。但有两个隐藏条件：数据要连续（正好是 3.2 的行主序布局）、浮点归约要允许重结合（编译器默认保守不重排浮点，`-ffast-math` 才放开）。examples/ex03 用同一份源码对比三条路径（本机 Apple clang 实测，dim=128、数据 4MB L2 内、7 轮取中位数）：
 
 ```text
 -O2                : l2_scalar 49.4 ns/op  →  l2_neon 17.9 ns/op   （2.76x）
@@ -430,7 +430,7 @@ PQ 把 d 维向量切成 m 段、每段独立量化到 k 个码字。它的误�
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/)，构建/运行命令与逐文件教学点见其 README。**ex01~ex06、ex08 在 Apple clang 21.0.0 下 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿**（ex03 另过 Homebrew clang 21.1.8）；**ex07（Faiss）经 faiss 1.9.0 /tmp 源码构建实测**（命令见其文件头与 examples/README）。通用命令：`clang++ -std=c++20 -O2 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph23-exNN && /tmp/ph23-exNN`（产物一律在 /tmp）。以下给出示例与主文档小节的映射及关键实测输出。
+> 完整可运行文件在 [`examples/`](./examples/)，构建/运行命令与逐文件教学点见其 README。**ex01~ex06、ex08 在 Apple clang 下 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿**（ex03 另过 Homebrew clang）；**ex07（Faiss）经 faiss 1.9.0 /tmp 源码构建实测**（命令见其文件头与 examples/README）。通用命令：`clang++ -std=c++20 -O2 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph23-exNN && /tmp/ph23-exNN`（产物一律在 /tmp）。以下给出示例与主文档小节的映射及关键实测输出。
 
 | 示例文件 | 对应小节 | 实测输出关键行（本环境运行） |
 |---------|---------|------------------------------|
@@ -445,7 +445,7 @@ PQ 把 d 维向量切成 m 段、每段独立量化到 k 个码字。它的误�
 
 ```cpp
 // examples/ex04-hnsw-toy.cpp —— ef 搜索与 recall 计量（节选，已验证）
-// 验证环境：Apple clang 21.0.0；命令见文件头
+// 验证环境：Apple clang；命令见文件头
 double recall_sum = 0.0;
 for (const auto& q : qs) {
     const auto gt = brute(q);                 // 暴力 ground truth
@@ -455,7 +455,7 @@ for (const auto& q : qs) {
 std::printf("recall@10 = %.2f%%（M=8, efC=64, efS=48）\n", recall * 100.0);
 ```
 
-exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force 检索库 + 快照持久化）的验证状态：练习 1~5 已实测——练习 1~4 在 Apple clang 21.0.0 下零警告断言全绿（sol-03 双编译器三形态），练习 5（Faiss，均匀随机数据扫 nprobe/efSearch）经 faiss 1.9.0 /tmp 源码构建实测（命令见其文件头，输出节选：HNSW efSearch 16/64/256 → recall 0.36/0.71/0.95 @ 39/144/723 µs）；project `make test` 自测全绿、`make cross`（Homebrew clang 21.1.8）与 `make sanitize`（ASan/UBSan）零报告，`make bench`/`make bench_scalar` 实测表见 project/README（SIMD 版 QPS 1102 vs 标量 601 ≈ 1.83x，P50 654 vs 1170 µs，P95 1810 vs 3373 µs）。全部代码遵循 cpp-coding-standards：无裸 new/delete（R.11）、`const`/`enum class`/RAII 默认、教学性简化以注释注明（如 ex06 用 FNV-1a 作教学校验、project 用"整文件快照"替代增量日志）。
+exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force 检索库 + 快照持久化）的验证状态：练习 1~5 已实测——练习 1~4 在 Apple clang 下零警告断言全绿（sol-03 双编译器三形态），练习 5（Faiss，均匀随机数据扫 nprobe/efSearch）经 faiss 1.9.0 /tmp 源码构建实测（命令见其文件头，输出节选：HNSW efSearch 16/64/256 → recall 0.36/0.71/0.95 @ 39/144/723 µs）；project `make test` 自测全绿、`make cross`（Homebrew clang）与 `make sanitize`（ASan/UBSan）零报告，`make bench`/`make bench_scalar` 实测表见 project/README（SIMD 版 QPS 1102 vs 标量 601 ≈ 1.83x，P50 654 vs 1170 µs，P95 1810 vs 3373 µs）。全部代码遵循 cpp-coding-standards：无裸 new/delete（R.11）、`const`/`enum class`/RAII 默认、教学性简化以注释注明（如 ex06 用 FNV-1a 作教学校验、project 用"整文件快照"替代增量日志）。
 
 ## 7. 总结
 

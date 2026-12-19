@@ -1,5 +1,5 @@
 // ex01-counter.cpp —— 多线程计数器：mutex 保护与 atomic 无锁两种方式对比
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread ex01-counter.cpp -o ex01
 // 运行：./ex01（两种方式都应输出 800000）
 #include <atomic>

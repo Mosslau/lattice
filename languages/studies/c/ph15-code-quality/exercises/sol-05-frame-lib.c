@@ -6,11 +6,11 @@
  *   - 长度超上限 → 返回稳定错误码 ERR_OVERSIZE 并进入错误态;
  *   - 数据不足 → 返回 0 (need more), 继续喂即可;
  *   - 全程零全局状态: 解析器句柄自包含, 可同时解析多个流(可复用性验证)。
- * 说明: 本组件只管"拆帧逻辑"; WAL record 的字节序/CRC/落盘语义分别属
+ * 说明: 本组件只管"拆帧逻辑"; 记录格式的字节序/CRC/落盘语义分别属
  *   ph12/ph13, 这里演示的是 ph15 的组件 API 设计(状态机+回调+错误码)。
  * 实测: 3 个 frame 分 4 块喂入全部解出; 超限 frame 被拒; 两个解析器实例互不干扰。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：mkdir -p /tmp/ph15c-sol && cc -Wall -Wextra -std=c11 sol-05-frame-lib.c -o /tmp/ph15c-sol/sol05
 // 运行：/tmp/ph15c-sol/sol05（无外部产物, 退出码 0）
 // 验证状态：已验证（零警告; 3 frame 解出顺序/超限拒绝/双实例隔离为实测, 见文件尾）
@@ -209,7 +209,7 @@ int main(void) {
     return fails == 0 ? 0 : 1;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === sol-05 可复用 frame 解析库 ===
  * 流1 喂入 1 字节 → 解出 0 个
  * 流1 喂入 2 字节 → 解出 0 个

@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/07-exception-safety.md 第 6 章示例 2
 // 说明：copy-and-swap 实现强异常保证的类
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 examples/ex02-copy-swap.cpp -o ex02
 // 运行：./ex02
 // 验证状态：已验证

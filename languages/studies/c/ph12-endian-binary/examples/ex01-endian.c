@@ -1,5 +1,5 @@
 /* ex01-endian.c —— 大小端检测与显式字节序读写（安全示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex01-endian.c -o ex01
  * 运行：./ex01
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -94,7 +94,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64, 小端平台）：
+/* 实测输出（Apple clang, macOS arm64, 小端平台）：
  * 编译期判定: 小端（__BYTE_ORDER__ 宏）
  * 运行期判定: 小端（0x0102 的低地址字节 = 0x02）
  * write_be32(0x01020304) 落线字节: 01 02 03 04

@@ -1,5 +1,5 @@
 // sol-02-tsqueue.cpp —— 练习 2 参考实现：线程安全队列（push / pop / wait_pop）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread sol-02-tsqueue.cpp -o sol-02
 // 运行：./sol-02（断言通过、退出码 0）
 #include <cassert>

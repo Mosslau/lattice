@@ -35,7 +35,7 @@ C 的标准化始于 1983 年：ANSI 成立 X3J11 委员会，把 K&R 时代散�
 | C17 | 2017 | 缺陷修复为主，无重大新特性（C11 勘误版） |
 | C23 | 2023 | `nullptr`、`typeof`、`constexpr`、二进制字面量、`[[attributes]]`、`#embed` |
 
-本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 三家支持度最一致的公共子集，覆盖本阶段全部主题：stdint.h、`_Static_assert`、`_Generic`），现代工具链（GCC 11+/Clang 16+）默认支持 C11，无需额外选项。验证工具链：Apple clang 21.0.0（macOS arm64，即 `cc`），另以 Homebrew clang 21.1.8 复核；GCC 与 MSVC 未在本环境提供（macOS 的 `gcc` 实为 Apple clang）。这个阶段的语法是 C 标准中最稳定的部分——C99 引入的 stdint.h 与格式宏至今二十余年未变。
+本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 三家支持度最一致的公共子集，覆盖本阶段全部主题：stdint.h、`_Static_assert`、`_Generic`），现代工具链（GCC 11+/Clang 16+）默认支持 C11，无需额外选项。验证工具链：Apple clang（macOS arm64，即 `cc`），另以 Homebrew clang 复核；GCC 与 MSVC 未在本环境提供（macOS 的 `gcc` 实为 Apple clang）。这个阶段的语法是 C 标准中最稳定的部分——C99 引入的 stdint.h 与格式宏至今二十余年未变。
 
 ## 3. 语法与参数
 
@@ -312,7 +312,7 @@ LLVM:  Clang 前端(──▶ LLVM IR)           ──▶ 优化 passes ──�
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令见其 README）。示例 1~5 均在 macOS + Apple clang 21.0.0 验证（`cc -Wall -Wextra -std=c11` 零警告）；涉及 `_WIN32` 分支的示例 2/5 只验证了 POSIX 分支，Windows 分支未在本环境验证（需 Windows）。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令见其 README）。示例 1~5 均在 macOS + Apple clang 验证（`cc -Wall -Wextra -std=c11` 零警告）；涉及 `_WIN32` 分支的示例 2/5 只验证了 POSIX 分支，Windows 分支未在本环境验证（需 Windows）。
 
 ### 示例 1：用 stdint.h 定义跨平台协议字段
 

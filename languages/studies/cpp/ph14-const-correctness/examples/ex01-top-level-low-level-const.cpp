@@ -1,5 +1,5 @@
 // ex01-top-level-low-level-const.cpp —— 顶层 const 与底层 const：const 的"层"是类型的一部分
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex01-top-level-low-level-const.cpp -o /tmp/ph14-ex01
 // 运行：/tmp/ph14-ex01
 #include <cstdio>

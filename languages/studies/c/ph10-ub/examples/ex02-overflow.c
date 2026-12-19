@@ -3,7 +3,7 @@
  * 否则勿运行 —— 有符号溢出是 UB, 结果随优化级别/编译器变化, 无意义。
  * 演示顺序: 先打印无符号回绕(定义行为, 稳定), 再触发有符号溢出(UBSan 报错中止)。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -fsanitize=undefined -fno-sanitize-recover=all -g ex02-overflow.c -o ex02
 // 运行：./ex02（先输出 u = 4294967295, 随后 UBSan 报 signed integer overflow 并中止）
 // 验证状态：已验证（实测报告见主文档 6 章示例 2; 无符号回绕不报错, 有符号溢出中止）

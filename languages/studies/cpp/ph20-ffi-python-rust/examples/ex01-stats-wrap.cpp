@@ -1,5 +1,5 @@
 // ex01-stats-wrap.cpp —— C++ 侧包装实现：把 vtest::running_stats 以 C ABI 形态暴露
-// 验证环境：Apple clang 21.0.0 + Homebrew clang 21.1.8（C++20），实测编译零警告
+// 验证环境：Apple clang + Homebrew clang（C++20），实测编译零警告
 // 构建：clang++ -std=c++20 -Wall -Wextra -dynamiclib ex01-stats-wrap.cpp -o /tmp/libvtest.dylib
 // 验证状态：已验证（双编译器 dylib；nm 可见 extern "C" 的 _vtest_stats_* 与内部 C++ mangled 符号并存）
 #include "ex01-stats-c-api.h"

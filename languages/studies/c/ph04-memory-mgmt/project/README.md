@@ -38,7 +38,7 @@
 
 ## 验证环境
 
-- Apple clang 17（gcc 兼容），`-Wall -Wextra -std=c99`
+- Apple clang（gcc 兼容），`-Wall -Wextra -std=c99`
 - 编译：`gcc -Wall -Wextra -std=c99 darray.c main.c -o darray`
 - 运行：`./darray`（assert 全过则无输出）
 - 验证状态：已验证

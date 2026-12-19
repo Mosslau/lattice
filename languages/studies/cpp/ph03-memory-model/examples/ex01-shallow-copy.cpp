@@ -1,7 +1,7 @@
 // examples/ex01-shallow-copy.cpp —— 浅拷贝危害演示（double-free）
 // 教学性「故意出错」示例：DangerString 只定义了析构、未定义拷贝构造/拷贝赋值，
 // 编译器逐成员浅拷贝导致两个对象的 data_ 指向同一块堆内存，析构时 double-free。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译（推荐，ASan 报告更清晰）：g++ -Wall -Wextra -std=c++17 -fsanitize=address ex01-shallow-copy.cpp -o ex01
 // 编译（普通）：g++ -Wall -Wextra -std=c++17 ex01-shallow-copy.cpp -o ex01
 // 运行：./ex01（预期：析构时 double-free 崩溃）

@@ -18,7 +18,7 @@
 
 ## 验收标准
 
-- [x] `make` 零警告（`-std=c++20 -Wall -Wextra -O2`，Apple clang 17.0.0 实测）
+- [x] `make` 零警告（`-std=c++20 -Wall -Wextra -O2`，Apple clang 实测）
 - [x] `make test` 退出码 0，输出 `ph22-project OK`（实测 5 组自测通过：spsc mean=5.50；speed=36.50；score=25.7285 alert=1；ota active=v1.1.0；telemetry sent=2 dropped=2）
 - [x] `make demo` 退出码 0：2 段行程（trip#1 里程 0.0525 km / 最高 42.0 / 急加速 2 / DTC=P0301；trip#2 里程 0.0619 km / 最高 48.0 / 急加速 1），告警 13 次；OTA v1.1.0 激活、v1.2.0 回滚、v1.3.0 拒绝后仍 active=v1.1.0；遥测离线 pending=2 → 在线 sent=2 last_seq=2；输出 `ph22-project demo OK`
 - [x] 同 ID 错总线、越界编码、OTA 三种拒绝、遥测队列满丢弃均被断言覆盖

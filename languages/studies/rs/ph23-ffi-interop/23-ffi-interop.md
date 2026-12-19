@@ -52,7 +52,7 @@ Rust 诞生于与 C 共存的动机——早期 rustc（2010~2015）曾探索自
 
 一个值得记住的历史结论：**Rust 官方解决的只是「C ABI 一侧」——与 C++（名字改编、异常）、与 Python（GIL、引用计数）之间的翻译层全部交给生态工具**。bindgen/cbindgen 是 Mozilla 与社区工程实践的产物，pyo3 是第三方框架先做成事实标准、再成为「半官方」路线——这与 criterion/火焰图在 ph22 的地位同构。所以本阶段的知识结构是「**一条 C 主线的语法（编译器保证）+ 三条生态支线的工具（约定驱动）**」，前者的正确性由 rustc 把关，后者的正确性靠你选对工具并守住边界纪律。
 
-本文示例以 **rustc/cargo 1.92.0、edition 2021** 为基线（与 ph21/ph22 及本仓库全部 rs/ 代码层一致）；跨语言侧验证工具链为 **Apple clang 21.0.0（arm64-apple-darwin25.6.0）与 Python 3.13.12**（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`；本机另有 Homebrew Python 3.12.12 用作「标准安装 Python」的对照实验）。生成器版本：**bindgen 0.71.1、cbindgen 0.27.0、pyo3 0.23.5**（本机从 crates.io 在线拉取并实测）。**代码验证状态**：examples 的 ex01~ex07、exercises 的 sol-01~sol-04、project 的 rspeed 全部在本机实测（C↔Rust 双向编译链接运行、pyo3 扩展 import、bindgen 绑定生成、cbindgen 头文件生成均标「已验证」，数字与命令见各 README 与文件头）；**Windows/Linux 平台、MSVC/GCC 工具链、C++ 消费方、Python 其他版本、maturin 打包**未在本环境验证——它们语法同源但平台细节不同，正文涉及处会单独注明。这个阶段的语法是 Rust 里最**「与人打交道」**的部分：新关键字极少，难的是把 Rust 的独占心智（所有权、panic、Result）翻译成对方语言能理解并遵守的协议——学习重点是建立「边界类型表」式的接口设计直觉，而不是背函数名。
+本文示例以 **rustc/cargo 1.92.0、edition 2021** 为基线（与 ph21/ph22 及本仓库全部 rs/ 代码层一致）；跨语言侧验证工具链为 **Apple clang（arm64-apple-darwin25.6.0）与 Python 3.13.12**（`/Users/ninebot/.workbuddy/binaries/python/versions/3.13.12/bin/python3`；本机另有 Homebrew Python 3.12.12 用作「标准安装 Python」的对照实验）。生成器版本：**bindgen 0.71.1、cbindgen 0.27.0、pyo3 0.23.5**（本机从 crates.io 在线拉取并实测）。**代码验证状态**：examples 的 ex01~ex07、exercises 的 sol-01~sol-04、project 的 rspeed 全部在本机实测（C↔Rust 双向编译链接运行、pyo3 扩展 import、bindgen 绑定生成、cbindgen 头文件生成均标「已验证」，数字与命令见各 README 与文件头）；**Windows/Linux 平台、MSVC/GCC 工具链、C++ 消费方、Python 其他版本、maturin 打包**未在本环境验证——它们语法同源但平台细节不同，正文涉及处会单独注明。这个阶段的语法是 Rust 里最**「与人打交道」**的部分：新关键字极少，难的是把 Rust 的独占心智（所有权、panic、Result）翻译成对方语言能理解并遵守的协议——学习重点是建立「边界类型表」式的接口设计直觉，而不是背函数名。
 
 ## 3. 语法与参数
 
@@ -456,7 +456,7 @@ FFI 不是「Rust 更快的万能接口」——本阶段的核心判断力是**
 
 ## 6. 代码示例
 
-本节展示示例的关键片段，完整工程与运行命令在 [`examples/`](./examples/)。验证环境：rustc/cargo 1.92.0 + Apple clang 21.0.0 + Python 3.13.12（macOS arm64），bindgen 0.71.1 / cbindgen 0.27.0 / pyo3 0.23.5。七个示例全部本机实测，标注「已验证」；逐示例输出见 [`examples/README.md`](./examples/README.md)。
+本节展示示例的关键片段，完整工程与运行命令在 [`examples/`](./examples/)。验证环境：rustc/cargo 1.92.0 + Apple clang + Python 3.13.12（macOS arm64），bindgen 0.71.1 / cbindgen 0.27.0 / pyo3 0.23.5。七个示例全部本机实测，标注「已验证」；逐示例输出见 [`examples/README.md`](./examples/README.md)。
 
 | 示例 | 对应主文档 | 一句话说明 | 验证状态 |
 |------|-----------|-----------|---------|

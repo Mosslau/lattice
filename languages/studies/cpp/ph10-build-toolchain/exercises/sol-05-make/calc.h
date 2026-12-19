@@ -1,5 +1,5 @@
 // calc.h —— 练习 5 参考实现：头文件（依赖演示用）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 #ifndef SOL05_CALC_H
 #define SOL05_CALC_H
 

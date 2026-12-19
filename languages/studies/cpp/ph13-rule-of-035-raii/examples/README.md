@@ -1,6 +1,6 @@
 # examples —— Rule of 0/3/5 与 RAII 进阶阶段完整示例
 
-验证环境：Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra`。ex01、ex03、ex05、ex06 在两种编译器下输出逐字节一致；ex02、ex04 仅指针地址不同（`data=0x…` / `delete 0x…` 每次运行变化，属正常）。ex02 的 `-DPH13_SHALLOW` 为故意出错路径，必须用 `-fsanitize=address` 编译（实测 ASan 报 double-free，进程 SIGABRT 退出码 134）。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
+验证环境：Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra`。ex01、ex03、ex05、ex06 在两种编译器下输出逐字节一致；ex02、ex04 仅指针地址不同（`data=0x…` / `delete 0x…` 每次运行变化，属正常）。ex02 的 `-DPH13_SHALLOW` 为故意出错路径，必须用 `-fsanitize=address` 编译（实测 ASan 报 double-free，进程 SIGABRT 退出码 134）。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
 
 | 文件 | 说明 | 构建/运行 |
 |------|------|-----------|
@@ -73,7 +73,7 @@ c++ -std=c++20 -Wall -Wextra -DPH13_SHALLOW -fsanitize=address -g \
   dtor    size=4 data=0x100265fd0
 ```
 
-危险路径实测（ASan，Apple clang 21.0.0）：`SUMMARY: AddressSanitizer: double-free … in ShallowBuffer::~ShallowBuffer()`，进程 SIGABRT（退出码 134）——**只写析构不写拷贝，拷贝就是逐成员浅拷贝，两个对象持同一指针，作用域结束 double free**。这正是 Rule of Five（C.21）的存在理由：手写析构管理资源时，拷贝/移动必须一并处理。
+危险路径实测（ASan，Apple clang）：`SUMMARY: AddressSanitizer: double-free … in ShallowBuffer::~ShallowBuffer()`，进程 SIGABRT（退出码 134）——**只写析构不写拷贝，拷贝就是逐成员浅拷贝，两个对象持同一指针，作用域结束 double free**。这正是 Rule of Five（C.21）的存在理由：手写析构管理资源时，拷贝/移动必须一并处理。
 
 ## 示例 3：RAII 文件封装（ex03-raii-file.cpp）
 
@@ -205,7 +205,7 @@ c++ -std=c++20 -Wall -Wextra ex06-exception-safety.cpp -o /tmp/ph13-ex06
 
 ## 双编译器验证记录
 
-| 示例 | Apple clang 21.0.0 | Homebrew clang 21.1.8 | 备注 |
+| 示例 | Apple clang | Homebrew clang | 备注 |
 |------|--------------------|-----------------------|------|
 | ex01 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | 保证省略 + 逐成员拷贝/移动 |
 | ex02 | ✅ 零警告；危险路径 ASan 报 double-free，SIGABRT 退出码 134 | ✅ 零警告，输出一致 | 地址值每次运行不同 |

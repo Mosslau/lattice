@@ -1,6 +1,6 @@
 // 来源：04-memory-mgmt.md 第 6 章示例 3 —— 简单固定块内存池
 // 核心思想：一次申请大块内存，切分成固定大小 slot，分配/释放只操作空闲链表，O(1) 且避免频繁系统调用
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex03-mem-pool.c -o ex03-mem-pool
 // 运行：./ex03-mem-pool
 // 验证状态：已验证

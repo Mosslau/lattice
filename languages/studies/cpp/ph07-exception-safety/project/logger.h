@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/project/logger.h
 // 说明：日志模块头文件——级别过滤、时间戳、线程安全预留
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 -c logger.cpp
 // 验证状态：已验证
 #pragma once

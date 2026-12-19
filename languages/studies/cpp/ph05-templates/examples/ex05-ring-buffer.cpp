@@ -1,7 +1,7 @@
 // 来源：05-templates.md 第 6 章示例 5 —— RingBuffer<T, N>（推荐项目原型）
 // 一句话说明：非类型模板参数 N 在编译期定容量，requires 约束元素可默认构造且 N>0；
 //             read/write 双指针环形取模，pop 用 std::optional 表达「空」结果。
-// 验证环境：Apple clang 17（g++ 兼容），C++20（涉及 requires 约束子句）
+// 验证环境：Apple clang（g++ 兼容），C++20（涉及 requires 约束子句）
 // 编译：g++ -Wall -Wextra -std=c++20 ex05-ring-buffer.cpp -o ex05-ring-buffer
 // 运行：./ex05-ring-buffer
 // 验证状态：已验证

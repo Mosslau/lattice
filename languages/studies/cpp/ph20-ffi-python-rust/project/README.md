@@ -39,6 +39,6 @@ C++ 核心类 `vindex::flat_index`（`add` 累加向量、`search` 按平方 L2 
 
 ## 验证环境与状态
 
-- 实测环境：macOS arm64，Apple clang 21.0.0 + Python 3.13.12，make 3.81+
+- 实测环境：macOS arm64，Apple clang + Python 3.13.12，make 3.81+
 - 构建：`make`；测试：`make clean && make test`；清理：`make clean`（产物一律在 /tmp，仓库不落二进制）
 - 验证状态：**已验证**（`make clean && make test` 退出码 0：C 驱动 `[PASS]`、Python 驱动 `PASS`、编译零警告、错误路径断言全绿）

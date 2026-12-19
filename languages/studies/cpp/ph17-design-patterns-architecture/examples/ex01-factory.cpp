@@ -2,12 +2,12 @@
 // 教学点：把「怎么创建」从「怎么使用」中拆出去；返回 unique_ptr 明确所有权（R.11/R.20）；
 // 注册表工厂让「新增产品类型」不改工厂本体——开闭原则（OCP）。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 examples/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra ex01-factory.cpp -o /tmp/ph17cpp-ex01
 // 运行：/tmp/ph17cpp-ex01
 // 预期输出（节选）：见 main() 内注释
 // 测试：无独立测试目标——main 自带断言式自检（check 计数，失败非零退出）
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <functional>
 #include <iostream>
 #include <memory>

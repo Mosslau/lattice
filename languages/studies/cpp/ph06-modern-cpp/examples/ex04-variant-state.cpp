@@ -1,7 +1,7 @@
 // 来源：06-modern-cpp.md 第 6 章示例 4 —— std::variant 建模多种状态（设备状态 / 消息类型）
 // 一句话说明：variant 类型安全建模 Running/Faulted/Offline 三态；holds_alternative + get
 //             安全访问，std::visit + if constexpr 统一处理当前活跃分支。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex04-variant-state.cpp -o ex04-variant-state
 // 运行：./ex04-variant-state
 // 验证状态：已验证

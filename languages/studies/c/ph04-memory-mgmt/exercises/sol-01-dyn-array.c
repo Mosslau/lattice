@@ -1,5 +1,5 @@
 // 来源：exercises/README.md 练习 1 —— 动态数组参考实现
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 sol-01-dyn-array.c -o sol-01-dyn-array
 // 运行：./sol-01-dyn-array
 // 验证状态：已验证

@@ -1,5 +1,5 @@
 /* examples/ex01-strlib.c —— 手写 strlen/strcpy/strcmp/strcat（带测试）
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 ex01-strlib.c -o ex01
  * 运行：./ex01
  * 已验证：本环境编译零警告，输出与注释中期望值一致

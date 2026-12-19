@@ -35,4 +35,4 @@
 
 ## 验证环境
 
-Apple clang 17.0.0（g++ 兼容），标准 C++17。编译：`g++ -Wall -Wextra -std=c++17 main.cpp -o lru_cache`；运行：`./lru_cache`。已在本环境验证。
+Apple clang（g++ 兼容），标准 C++17。编译：`g++ -Wall -Wextra -std=c++17 main.cpp -o lru_cache`；运行：`./lru_cache`。已在本环境验证。

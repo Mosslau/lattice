@@ -8,7 +8,7 @@
 //      会得到与 ④ 相近的时间——那正是「把机会交给编译器」的样子）。
 // 数字优先级：本机 6M 点实测 ③ 快 3.6 倍、④ 快 5.3 倍（相对 ①）；先看数据再谈优化。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -O3 -Wall -Wextra ex05-simd-layout.cpp -o /tmp/ph18cpp-ex05
 // 运行：/tmp/ph18cpp-ex05

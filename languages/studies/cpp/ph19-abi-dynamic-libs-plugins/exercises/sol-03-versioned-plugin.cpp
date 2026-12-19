@@ -8,7 +8,7 @@
 //   extern "C" int plugin_behavior(void);       // 业务函数（版本差异可观察）
 //   extern "C" const char* plugin_name(void);
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 编译（同一源码三个版本，靠 -D 宏区分）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib -DPLUGIN_VERSION_MAJOR=1 -DPLUGIN_VERSION_MINOR=0 \
 //       sol-03-versioned-plugin.cpp -o /tmp/libplugin_v1.dylib

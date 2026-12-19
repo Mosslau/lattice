@@ -32,7 +32,7 @@ C++ 的 UB 概念继承自 C，但随语言自身的特性（对象生命周期�
 | 工具链 | 2009~ | TSan（2009）、ASan（2011）、UBSan（2015 前后）进入 GCC/Clang——UB 从“评审才能发现”变成“可实测复现” |
 | libc++ 现状 | 2023~ | libc++ 引入 hardening 模式（`_LIBCPP_HARDENING_MODE`），但 `vector::operator[]` 仍不检查（本阶段实测，见 3.1） |
 
-本文示例以 **C++20** 为基线（与 ph11~ph14 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；`std::bit_cast` 需 C++20），验证工具链为 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**（标准库 libc++），全部示例与练习已在本环境实际编译运行验证（已验证）；TSan 实测以 Apple clang 为准（Homebrew clang 21.1.8 的 TSan 运行时在本机 arm64 上不稳定，实测崩溃，如实标注）。UB 的语义定义是 C++ 标准**最稳定**的部分之一（四档行为分类与严格别名自 C++98 至今未变）——本阶段讲的“哪些是 UB”长期有效，变的只是工具链抓取能力。
+本文示例以 **C++20** 为基线（与 ph11~ph14 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；`std::bit_cast` 需 C++20），验证工具链为 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**（标准库 libc++），全部示例与练习已在本环境实际编译运行验证（已验证）；TSan 实测以 Apple clang 为准（Homebrew clang 的 TSan 运行时在本机 arm64 上不稳定，实测崩溃，如实标注）。UB 的语义定义是 C++ 标准**最稳定**的部分之一（四档行为分类与严格别名自 C++98 至今未变）——本阶段讲的“哪些是 UB”长期有效，变的只是工具链抓取能力。
 
 ## 3. 语法与参数
 
@@ -57,7 +57,7 @@ C++ 容器与 C 数组一样**不做边界检查**：`v[i]` / `a[i]` 越界是 U
     v[idx] = 100;                        // UB: 越界写（ASan 报 heap-buffer-overflow）
 ```
 
-实测（`ex01`，Apple clang 21.0.0）：`v[3] = 100`（size=3/cap=3）→ ASan 报 `heap-buffer-overflow` + `WRITE of size 4` + "located 0 bytes after 12-byte region"，退出码 134，**-O0/-O1/-O2 三档实测均触发**——越界写后紧跟对同一越界位置的 printf 读，写无法被优化器消除（“折叠漏报”的前提是整段访问无观察者，见 4.1；C 系 ph10 4.2 演示的是可整体折叠的表达式场景）。`std::array` 越界读 → ASan `stack-buffer-overflow`（`READ of size 4`）；C 数组运行期下标越界 → UBSan `index 3 out of bounds for type 'int[3]'`。结论：**vector/std::array 的越界靠 ASan，C 数组的越界靠 UBSan，两种工具都要用**；写代码时用 `at()` 或手动边界检查，让越界变成定义行为（异常/错误码），而不是指望工具兜底。
+实测（`ex01`，Apple clang）：`v[3] = 100`（size=3/cap=3）→ ASan 报 `heap-buffer-overflow` + `WRITE of size 4` + "located 0 bytes after 12-byte region"，退出码 134，**-O0/-O1/-O2 三档实测均触发**——越界写后紧跟对同一越界位置的 printf 读，写无法被优化器消除（“折叠漏报”的前提是整段访问无观察者，见 4.1；C 系 ph10 4.2 演示的是可整体折叠的表达式场景）。`std::array` 越界读 → ASan `stack-buffer-overflow`（`READ of size 4`）；C 数组运行期下标越界 → UBSan `index 3 out of bounds for type 'int[3]'`。结论：**vector/std::array 的越界靠 ASan，C 数组的越界靠 UBSan，两种工具都要用**；写代码时用 `at()` 或手动边界检查，让越界变成定义行为（异常/错误码），而不是指望工具兜底。
 
 > ⚠️ libc++ 的 hardening 模式（`_LIBCPP_HARDENING_MODE=FAST/EXTENSIVE`）本阶段实测**不检查 `vector::operator[]`**（静默通过，与 libc++ 文档“operator[] 无检查”一致）；`at()` 是唯一的内建运行时护栏。不要假设“开了断言就有边界检查”。
 
@@ -138,7 +138,7 @@ C++11 移动语义引入后，被移动对象（moved-from）的语义由 **[lib
     b.join();
 ```
 
-实测（`ex05`，Apple clang 21.0.0，-fsanitize=thread）：TSan 报 `WARNING: ThreadSanitizer: data race` + `Write of size 4 ... by thread T2` / `Previous write of size 4 ... by thread T1`（同一地址的读改写无同步，报告给出冲突双方），退出码 134；`scoped_lock` 修复版（-DEX05_FIXED）TSan 零报告、输出确定 `shared=200000`。裸跑对照：**-O0** 下竞态版本退出码 0 但值不定（本机 6 次实测：122984 / 117974 / 120359 / 112912 / 126519 / 110862，均小于 200000）；**-O1** 下编译器按“无跨线程修改”假设把 `++shared` 累加优化进寄存器，本机 6 次实测恰为 200000（4.4）——两种“碰巧对”都不能证明无竞态，必须 TSan 复跑。工具边界：TSan 与 ASan 不能同进程共存（都拦截同一批运行时函数），工程化组合见 ph16；Homebrew clang 的 TSan 在本机 arm64 不稳定（实测崩溃），本阶段 TSan 验证以 Apple clang 为准。
+实测（`ex05`，Apple clang，-fsanitize=thread）：TSan 报 `WARNING: ThreadSanitizer: data race` + `Write of size 4 ... by thread T2` / `Previous write of size 4 ... by thread T1`（同一地址的读改写无同步，报告给出冲突双方），退出码 134；`scoped_lock` 修复版（-DEX05_FIXED）TSan 零报告、输出确定 `shared=200000`。裸跑对照：**-O0** 下竞态版本退出码 0 但值不定（本机 6 次实测：122984 / 117974 / 120359 / 112912 / 126519 / 110862，均小于 200000）；**-O1** 下编译器按“无跨线程修改”假设把 `++shared` 累加优化进寄存器，本机 6 次实测恰为 200000（4.4）——两种“碰巧对”都不能证明无竞态，必须 TSan 复跑。工具边界：TSan 与 ASan 不能同进程共存（都拦截同一批运行时函数），工程化组合见 ph16；Homebrew clang 的 TSan 在本机 arm64 不稳定（实测崩溃），本阶段 TSan 验证以 Apple clang 为准。
 
 ### 3.6 类型别名与对齐：两类“看不见”的 UB
 
@@ -270,7 +270,7 @@ C++ 的类型系统按**动态类型**（对象的真实类型）约束访问：
 
 ## 6. 代码示例
 
-> 说明：示例均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8）实际编译运行验证（已验证），默认构建一律 `-std=c++20 -Wall -Wextra` **零警告**（双编译器）；输出一致性除 ex05（竞态值不定，见其文件头）外均已核对；故意出错变体按各文件首行注释的运行前提用 Sanitizer 编译（**UB 演示统一 -O0**——行号稳定、报告可控；实测越界/UAF/失效类示例在 -O0/-O1/-O2 下报告均触发，-O0 不是防漏报的必要条件，见示例 1）。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段（与原文件逐字一致）。
+> 说明：示例均在本机（macOS arm64，Apple clang + Homebrew clang）实际编译运行验证（已验证），默认构建一律 `-std=c++20 -Wall -Wextra` **零警告**（双编译器）；输出一致性除 ex05（竞态值不定，见其文件头）外均已核对；故意出错变体按各文件首行注释的运行前提用 Sanitizer 编译（**UB 演示统一 -O0**——行号稳定、报告可控；实测越界/UAF/失效类示例在 -O0/-O1/-O2 下报告均触发，-O0 不是防漏报的必要条件，见示例 1）。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段（与原文件逐字一致）。
 
 ### 示例 1：越界访问（examples/ex01-vector-oob.cpp）
 
@@ -413,7 +413,7 @@ c++ -std=c++20 -Wall -Wextra -O1 -g -fsanitize=thread ex05-data-race.cpp -o /tmp
 c++ -std=c++20 -Wall -Wextra -O1 -g -fsanitize=thread -DEX05_FIXED ex05-data-race.cpp -o /tmp/ph15-ex05-f && /tmp/ph15-ex05-f
 ```
 
-实测报告关键行（Apple clang 21.0.0）：TSan `WARNING: ThreadSanitizer: data race` + `Write of size 4 ... by thread T2` / `Previous write of size 4 ... by thread T1`，退出码 134；修复版零报告、`shared=200000`、退出码 0。裸跑对照：-O0 下值不定（本机 6 次实测：122984/117974/120359/112912/126519/110862，均 <200000）；-O1 下实测恰为 200000（编译器把累加优化进寄存器）——“碰巧对”不能证明无竞态。
+实测报告关键行（Apple clang）：TSan `WARNING: ThreadSanitizer: data race` + `Write of size 4 ... by thread T2` / `Previous write of size 4 ... by thread T1`，退出码 134；修复版零报告、`shared=200000`、退出码 0。裸跑对照：-O0 下值不定（本机 6 次实测：122984/117974/120359/112912/126519/110862，均 <200000）；-O1 下实测恰为 200000（编译器把累加优化进寄存器）——“碰巧对”不能证明无竞态。
 
 ### 示例 6：类型别名与对齐（examples/ex06-alias-align.cpp）
 

@@ -1,5 +1,5 @@
 // ex03-http.cpp —— 简单 HTTP server：解析请求行 + 200/404 响应（Content-Length）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex03-http.cpp -o ex03
 // 运行：
 //   ./ex03 selftest               —— 自动验证：fork 子进程发 GET / 与 GET /nope

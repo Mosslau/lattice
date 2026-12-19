@@ -4,7 +4,7 @@
  * strncpy 不保证 \0(必须手动补), strncat 总是补 \0 但 n 不含 \0(要留 1 字节),
  * 两个函数的语义差异是必背点。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex05-safe-str.c -o ex05
 // 运行：./ex05（输出 [hello, world! 0] len=15 cap=16 —— 追加被截断, len 停在 cap-1）
 // 验证状态：已验证（-Wall -Wextra 零警告; 加 -fsanitize=address,undefined 运行零报告）

@@ -2,7 +2,7 @@
 // 一句话说明：Config 类以 std::unordered_map<std::string, Value> 存键值，
 //             Value 是 std::variant<bool, int64, double, string> 的类型安全多态；
 //             查询用 std::optional 表达缺失，参数用 std::string_view 做只读视图。
-// 验证环境：Apple clang 17（g++ 兼容），C++23（涉及 <format>）
+// 验证环境：Apple clang（g++ 兼容），C++23（涉及 <format>）
 // 编译：g++ -Wall -Wextra -std=c++23 config.cpp main.cpp -o config_app
 // 验证状态：已验证
 #ifndef TENET_CONFIG_H

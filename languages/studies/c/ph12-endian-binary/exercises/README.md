@@ -2,7 +2,7 @@
 
 > 先自己做，再对照 sol-* 参考实现。每题标注难度（★~★★★）。
 
-完成顺序建议：按 1~5 顺序完成。五题与 roadmap ph12「练习」一一对应：练习 1「解析固定格式二进制 record」、练习 2「实现大端、小端转换函数」、练习 3「实现 length-prefix frame 解析器」、练习 4「实现 varint 编码和解码」、练习 5「为二进制 record（WAL/日志记录）设计 header 和 checksum」。所有题目的核心约束一致——**先校验长度与字段合法性，再读取**（roadmap 必会概念），并保持 `-Wall -Wextra -std=c11` 零警告。参考实现在 `sol-*` 文件中，做完再看。
+完成顺序建议：按 1~5 顺序完成。五题与 roadmap ph12「练习」一一对应：练习 1「解析固定格式二进制 record」、练习 2「实现大端、小端转换函数」、练习 3「实现 length-prefix frame 解析器」、练习 4「实现 varint 编码和解码」、练习 5「为二进制 record（CAN 帧记录）设计 header 和 checksum」。所有题目的核心约束一致——**先校验长度与字段合法性，再读取**（roadmap 必会概念），并保持 `-Wall -Wextra -std=c11` 零警告。参考实现在 `sol-*` 文件中，做完再看。
 
 ## 练习 1：解析固定格式二进制 record（★）
 
@@ -41,14 +41,14 @@
   - 验证：`0/127/128/16383/16384/0xFFFFFFFF` 编码字节序列正确且往返一致；连续多个 varint 依次解码
 - **验收**：零警告；6 组边界值往返全部一致；`{0x80, 0x80}` 判非法；连续解码结果与预期一致
 
-## 练习 5：为二进制 record（WAL/日志记录）设计 header 和 checksum（★★★）
+## 练习 5：为二进制 record（CAN 帧记录）设计 header 和 checksum（★★★）
 
-- **目标**：设计并实现一个带 magic + 类型 + 长度 + CRC32 的 WAL record 格式（追加写 + 回放读 + 损坏/截断检测）
+- **目标**：设计并实现一个带 magic + 类型 + 长度 + CRC32 的 CAN 记录格式（追加写 + 回放读 + 损坏/截断检测）
 - **要求**：
-  - record 布局（大端）：`magic`(u32 = "WAL1") + `type`(u8, 1=PUT 2=DEL) + `len`(u16) + `crc32`(u32, 覆盖 type+len+payload) + `payload[len]`
+  - record 布局（大端）：`magic`(u32 = "CANR") + `type`(u8, 1=SPEED 2=IGN) + `len`(u16) + `crc32`(u32, 覆盖 type+len+payload) + `payload[len]`
   - 写路径 `append`：校验长度不超上限 → 组装 → 计算 CRC 追加到内存日志
   - 读路径 `replay`：先校验剩余长度 ≥ 11 → 校验 magic/type → 校验 payload 长度 → 校验 CRC → 才拷贝 payload
   - 自测（可参考 ph11 的 examples/ex06-selftest.c 的 CHECK 宏思路，本文件 sol-05 也自带同类 CHECK 宏）：3 条 record 往返一致；翻转 payload 一位应触发 CRC 错误；截断应触发长度错误；`main` 返回 `failures == 0 ? 0 : 1`
 - **验收**：零警告；往返 + 损坏 + 截断三类自测全部通过、退出码 0；故意在 `replay` 里去掉长度检查后重编译，自测应能抓住（截断用例失败）
 
-> **提示**：练习 1~5 依次对应主文档 3.1/3.2（字节序）、3.3/3.4（对齐与 sizeof）、3.7（frame）、3.9（varint）、3.8/3.10（checksum 与 magic/版本）的知识与 examples/ 对应示例——先独立完成，再对照 `sol-*` 复盘。所有 sol 文件头的"验证环境/编译/运行/验证状态"块里的数字均来自本机（Apple clang 21.0.0, macOS arm64）实测。
+> **提示**：练习 1~5 依次对应主文档 3.1/3.2（字节序）、3.3/3.4（对齐与 sizeof）、3.7（frame）、3.9（varint）、3.8/3.10（checksum 与 magic/版本）的知识与 examples/ 对应示例——先独立完成，再对照 `sol-*` 复盘。所有 sol 文件头的"验证环境/编译/运行/验证状态"块里的数字均来自本机（Apple clang, macOS arm64）实测。

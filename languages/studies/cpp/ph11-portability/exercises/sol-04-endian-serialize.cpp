@@ -2,14 +2,14 @@
 // 练习 4 要求：实现 uint16/uint32 的"大端（网络序）"序列化与反序列化，
 // 不依赖平台字节序；round-trip 自测 + 运行期字节序探测。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   c++ -std=c++20 -Wall -Wextra sol-04-endian-serialize.cpp -o /tmp/sol-04 && /tmp/sol-04
 //     runtime endianness: little
 //     uint16 0x1234 -> bytes 12 34 -> back 0x1234 (OK)
 //     uint32 0x01020304 -> bytes 01 02 03 04 -> back 0x01020304 (OK)
 //     uint32 0xDEADBEEF -> bytes DE AD BE EF -> back 0xDEADBEEF (OK)
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 验证状态：已验证（两种编译器均零警告，round-trip 全部 OK）
 #include <cstdint>
 #include <cstdio>

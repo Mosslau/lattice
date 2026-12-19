@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/exercises/README.md 练习 3
 // 说明：错误码体系——enum class + 消息表 + AppError + 边界转换
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 exercises/sol-03-errcode.cpp -o sol03
 // 运行：./sol03
 // 验证状态：已验证

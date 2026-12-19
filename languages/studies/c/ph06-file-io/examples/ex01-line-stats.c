@@ -1,6 +1,6 @@
 // 来源：06-file-io.md 第 6 章示例 1 —— 文本文件逐行读取与统计（fgets）
 // 对应 roadmap 练习"日志系统/文本统计工具"的读取骨架
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex01-line-stats.c -o ex01-line-stats
 // 运行：./ex01-line-stats sample.txt
 // 验证状态：已验证

@@ -5,7 +5,7 @@
 //   -fvisibility=hidden 把默认可见性收为 hidden；
 //   公共接口逐个加 __attribute__((visibility("default"))) 回到导出表。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译（-fvisibility=hidden 是本例关键）：
 //   clang++ -std=c++20 -Wall -Wextra -fvisibility=hidden -dynamiclib \
 //       ex04-visibility-lib.cpp -o /tmp/libstore.dylib

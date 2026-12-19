@@ -1,6 +1,6 @@
 # examples —— Linux 系统编程阶段完整示例
 
-验证环境：Apple clang 21.0.0（`cc`），macOS（Darwin arm64），编译选项 `-Wall -Wextra -std=c11`（线程示例加 `-pthread`）。
+验证环境：Apple clang（`cc`），macOS（Darwin arm64），编译选项 `-Wall -Wextra -std=c11`（线程示例加 `-pthread`）。
 
 | 文件 | 说明 | 编译 | 运行 | 验证状态 |
 |------|------|------|------|----------|

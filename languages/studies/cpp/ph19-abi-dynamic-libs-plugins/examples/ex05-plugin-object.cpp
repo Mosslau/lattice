@@ -11,7 +11,7 @@
 //   - 宿主侧 RAII 包装（ex05-lifecycle-host.cpp）绑定「析构时调 ts_destroy」，
 //     保证销毁与 dlclose 的顺序正确（先 destroy 对象、再卸载库）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib ex05-plugin-object.cpp -o /tmp/libtextstats.dylib
 // 验证状态：已验证（双编译器实测：编译零警告）

@@ -1,5 +1,5 @@
 // examples/ex05-coverage/test_main.cpp —— classify() 的测试（覆盖率插桩的载体）
-// 验证环境：Apple clang 21.0.0 + llvm-cov/llvm-profdata 21.1.8（Homebrew LLVM）
+// 验证环境：Apple clang + llvm-cov/llvm-profdata 21.1.8（Homebrew LLVM）
 // 构建/运行：见同目录 Makefile（make report）
 #include <cstdio>
 #include <stdexcept>

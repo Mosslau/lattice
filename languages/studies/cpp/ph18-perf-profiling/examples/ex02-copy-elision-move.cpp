@@ -4,7 +4,7 @@
 // 本示例用带计数器的 Probe 把每次构造/拷贝/移动都数出来，先建立「拷贝 vs 移动
 // 成本差两个量级」的直觉，再演示 vector 增长时 reserve 消灭重分配拷贝。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：
 //   clang++ -std=c++20 -O1 -Wall -Wextra ex02-copy-elision-move.cpp -o /tmp/ph18cpp-ex02
 // 运行：/tmp/ph18cpp-ex02

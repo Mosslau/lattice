@@ -125,10 +125,10 @@ add(7, 8): 15                  ← C 标量函数
 sin(pi/2) via libm: 1.0（对照 Go math.Sin: 1.0）   ← libm 数学库
 ```
 
-**结论**：完整闭环（写 C 库 → `cc` 编静态库 → cgo 链接 → Go 调用）在本机（clang 21.0.0，CGO_ENABLED=1）跑通；`go test -race` 全绿。cgo 三要点：preamble 里 `#cgo CFLAGS/LDFLAGS` 指定头文件与链接库；`C.int`/`C.size_t` 类型映射；切片 → C 指针用 `unsafe.Pointer(&s[0])` 桥接——C 侧不做边界检查，越界风险自负（这就是 cgo 让 Go 失去内存安全的入口）。
+**结论**：完整闭环（写 C 库 → `cc` 编静态库 → cgo 链接 → Go 调用）在本机（Apple clang，CGO_ENABLED=1）跑通；`go test -race` 全绿。cgo 三要点：preamble 里 `#cgo CFLAGS/LDFLAGS` 指定头文件与链接库；`C.int`/`C.size_t` 类型映射；切片 → C 指针用 `unsafe.Pointer(&s[0])` 桥接——C 侧不做边界检查，越界风险自负（这就是 cgo 让 Go 失去内存安全的入口）。
 
 ## 验证说明
 
 - 全部示例 `go vet ./...`、`go test ./...`、`go test -race ./...` 通过（ex02/ex04/ex06 含并发/基准测试，-race 零数据竞争）；ex06 需先编译 C 库（命令见上表），ex05 的 checkptr demo 是预期崩溃的故意出错示例，不在默认测试路径里
-- 本表实测环境：go1.25.6 darwin/arm64，Apple M4 Pro，cc = Apple clang 21.0.0；机器/版本差异会导致精确数字波动（尤其 ex02 扩容取整与 ex04 基准），趋势稳定
+- 本表实测环境：go1.25.6 darwin/arm64，Apple M4 Pro，cc = Apple clang；机器/版本差异会导致精确数字波动（尤其 ex02 扩容取整与 ex04 基准），趋势稳定
 - ex02 的 `-demo=race` 与 ex05 的 checkptr demo 是"故意出错"演示（L1 教学性覆盖），运行前请读对应文件头注释

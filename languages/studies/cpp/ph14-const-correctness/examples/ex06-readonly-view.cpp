@@ -1,5 +1,5 @@
 // ex06-readonly-view.cpp —— 只读视图设计：std::string_view 与 std::span（观察不拥有）
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex06-readonly-view.cpp -o /tmp/ph14-ex06
 // 运行：/tmp/ph14-ex06
 #include <cstdio>

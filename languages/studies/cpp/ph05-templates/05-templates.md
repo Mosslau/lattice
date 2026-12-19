@@ -30,7 +30,7 @@ ph04 中大量使用的 `vector<T>`、`sort(begin,end)` 都是模板——本章
 
 模板核心设计选择是**单态化（monomorphization）**：编译器为 `<int>`、`<double>` 各生成一份独立机器码。这是与 Java 泛型（类型擦除）的根本分歧——C++ 多占编译时间和二进制体积，换零运行时开销；Java 省体积，但付出装箱/拆箱和运行时类型检查的代价。
 
-本文示例以 **C++17** 为基线（结构化绑定、`string_view` 可用），concept 示例单独标注需 C++20（`-std=c++20`），验证工具链 Apple clang 17（g++ 兼容）。
+本文示例以 **C++17** 为基线（结构化绑定、`string_view` 可用），concept 示例单独标注需 C++20（`-std=c++20`），验证工具链 Apple clang（g++ 兼容）。
 
 ## 3. 语法与参数
 
@@ -377,7 +377,7 @@ concept 在编译期执行**谓词检查**——编译器将 concept 展开为�
 
 ## 6. 代码示例
 
-> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang 17（g++ 兼容）。大部分示例编译命令 `g++ -Wall -Wextra -std=c++17`；涉及 concept / requires 的示例（1、4、5）需用 `-std=c++20`（逐文件命令见 examples/README.md）。
+> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang（g++ 兼容）。大部分示例编译命令 `g++ -Wall -Wextra -std=c++17`；涉及 concept / requires 的示例（1、4、5）需用 `-std=c++20`（逐文件命令见 examples/README.md）。
 
 ### 示例 1：函数模板 max/min + concept 约束
 

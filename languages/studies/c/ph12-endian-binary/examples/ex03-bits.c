@@ -1,5 +1,5 @@
 /* ex03-bits.c —— 位运算、掩码、移位与位域对比（安全示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex03-bits.c -o ex03
  * 运行：./ex03
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -74,7 +74,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * flags=0x85 → read=1 write=0 exec=1 owner=1
  * 提取 bit2(EXEC): 1
  * packed=0x3abc → type=3 len=2748

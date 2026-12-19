@@ -1,5 +1,5 @@
 // 来源：04-memory-mgmt.md 第 6 章示例 2 —— 动态字符串（append 操作）
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex02-dyn-str.c -o ex02-dyn-str
 // 运行：./ex02-dyn-str
 // 验证状态：已验证

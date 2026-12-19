@@ -1,5 +1,5 @@
 // async_logger.cpp —— 异步日志系统实现
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 #include "async_logger.h"
 
 #include <chrono>

@@ -4,7 +4,7 @@
 
 完成顺序建议：按 1~5 顺序完成。练习 1~4 与 roadmap ph16「练习」小节一一对应（给核心类写测试 / 配置 clang-tidy / 开启 ASan/TSan 构建 / 生成覆盖率报告）；练习 5 覆盖「学习内容」中的 clang-format。参考实现在 `sol-*` 文件中，做完再看。
 
-> ⚠️ 练习 3 的 Sanitizer 构建在本机一律用 Apple clang（`c++`）：Homebrew clang 21.1.8 的 ASan 运行时初始化即挂起、TSan 崩溃（examples/ex04 Makefile 文件头有实测记录）。
+> ⚠️ 练习 3 的 Sanitizer 构建在本机一律用 Apple clang（`c++`）：Homebrew clang 的 ASan 运行时初始化即挂起、TSan 崩溃（examples/ex04 Makefile 文件头有实测记录）。
 
 ## 练习 1：给核心类写测试（★★）
 

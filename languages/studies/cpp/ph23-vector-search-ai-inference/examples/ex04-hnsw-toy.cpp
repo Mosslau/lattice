@@ -11,7 +11,7 @@
 //   ⑤ 与暴力检索对照输出 recall@k——注意这是 toy（无启发式剪枝、无并发），只演示形态与趋势。
 //      真实 Faiss/HNSWlib 还有 neighbor selection heuristic、层数上限、mul 参数等工程细节。
 // 资源管理：全部 std::vector/unique_ptr 容器持有（R.11），无裸 new/delete。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex04-hnsw-toy.cpp -o /tmp/ph23-ex04 && /tmp/ph23-ex04
 // 验证状态：已验证（零警告、断言全绿、退出码 0；召回率实测见运行输出）
 

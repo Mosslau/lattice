@@ -15,7 +15,7 @@
 | 完整性 | checksum / CRC-32、损坏与截断的错误码区分 |
 | 格式演进 | varint 编码、magic number 与版本号、保留字段与兼容策略 |
 
-这个阶段只涉及字节序（大端/小端/网络字节序）、结构体对齐与 padding、sizeof/offsetof、位运算掩码移位、二进制 record 与 length-prefix frame 的安全解析、checksum/CRC、varint、magic number 与版本号，**不涉及 mmap、Page Cache 与 fsync 刷盘语义（ph13，roadmap 第 13 节）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、完整存储引擎实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础）和网络 socket 编程（ph08）** — 那些是 ph13 mmap、Page Cache 与可靠文件 IO 阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph16 嵌入式、车载与端侧 AI 基础阶段和 ph08 Linux 系统编程阶段的内容；位域（bit-field）布局是实现定义的，本阶段只做对照演示，**不用于跨平台格式**；并发与内存序不属于本阶段（衔接 ph08，深入属并发专题）。
+这个阶段只涉及字节序（大端/小端/网络字节序）、结构体对齐与 padding、sizeof/offsetof、位运算掩码移位、二进制 record 与 length-prefix frame 的安全解析、checksum/CRC、varint、magic number 与版本号，**不涉及 mmap、Page Cache 与 fsync 刷盘语义（ph13，roadmap 第 13 节）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、完整持久化系统实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础）和网络 socket 编程（ph08）** — 那些是 ph13 mmap、Page Cache 与可靠文件 IO 阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph16 嵌入式、车载与端侧 AI 基础阶段和 ph08 Linux 系统编程阶段的内容；位域（bit-field）布局是实现定义的，本阶段只做对照演示，**不用于跨平台格式**；并发与内存序不属于本阶段（衔接 ph08，深入属并发专题）。
 
 ## 2. 来源与演变
 
@@ -32,7 +32,7 @@
 | protobuf | 2008 | varint 让"紧凑、自描述、跨语言"成为序列化主流 |
 | C11 | 2011 | _Alignof/_Alignas 进入标准（offsetof 自 C89 已有），显式对齐可控 |
 
-本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 支持度最一致的公共子集，与 ph11 同一口径）。验证工具链：**Apple clang 21.0.0（`cc`，macOS Darwin arm64）**，全部代码 `-Wall -Wextra -std=c11` 零警告编译运行。`htonl`/`ntohl` 属于 POSIX（`arpa/inet.h`）而非标准 C，本阶段以"显式逐字节组装/拆解"为主、POSIX 函数仅作对照——显式读写是任何平台都可移植的写法。字节序与对齐的事实（"低地址放低位还是高位""int 对齐到 4 字节"）由硬件决定、数十年稳定，本阶段讲的位级处理方法短期内不会过时。
+本文示例以 **C11** 为基线（C99 之后、C23 普及之前，GCC/Clang/MSVC 支持度最一致的公共子集，与 ph11 同一口径）。验证工具链：**Apple clang（`cc`，macOS Darwin arm64）**，全部代码 `-Wall -Wextra -std=c11` 零警告编译运行。`htonl`/`ntohl` 属于 POSIX（`arpa/inet.h`）而非标准 C，本阶段以"显式逐字节组装/拆解"为主、POSIX 函数仅作对照——显式读写是任何平台都可移植的写法。字节序与对齐的事实（"低地址放低位还是高位""int 对齐到 4 字节"）由硬件决定、数十年稳定，本阶段讲的位级处理方法短期内不会过时。
 
 ## 3. 语法与参数
 
@@ -42,7 +42,7 @@
 
 ```c
 // examples/ex01-endian.c —— 大小端检测与显式字节序读写（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int is_little_endian(void) {
     uint16_t x = 0x0102u;
     uint8_t b[2];
@@ -88,7 +88,7 @@ static void write_be32(uint8_t *p, uint32_t v) {
 
 ```c
 // examples/ex02-align.c —— 结构体对齐、padding 与 sizeof/offsetof（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 struct S1 {           /* 按声明顺序自然对齐 */
     char     a;       /* 偏移 0 */
     int32_t  b;       /* 需要 4 字节对齐 → 偏移 4（1~3 是 padding） */
@@ -108,7 +108,7 @@ struct __attribute__((packed)) SP {   /* 编译器扩展：取消填充 */
 };                                      /* sizeof = 1 + 4 + 1 = 6 */
 ```
 
-本机（Apple clang 21.0.0, arm64）实测：`sizeof(struct S1) = 12`（`a` 后 3 字节 padding + 末尾 3 字节圆整）、`sizeof(struct S2) = 8`、`sizeof(struct SP) = 6`；`_Alignof(int32_t) = 4`、`_Alignof(uint64_t) = 8`。**字段重排可以显著省空间**（S1 → S2 省 4 字节）：把大对齐字段往前放，padding 自然减少——这是结构体设计的第一条经验法则。
+本机（Apple clang, arm64）实测：`sizeof(struct S1) = 12`（`a` 后 3 字节 padding + 末尾 3 字节圆整）、`sizeof(struct S2) = 8`、`sizeof(struct SP) = 6`；`_Alignof(int32_t) = 4`、`_Alignof(uint64_t) = 8`。**字段重排可以显著省空间**（S1 → S2 省 4 字节）：把大对齐字段往前放，padding 自然减少——这是结构体设计的第一条经验法则。
 
 **packed 的陷阱**：`__attribute__((packed))`（GCC/Clang 扩展，MSVC 用 `#pragma pack`）取消填充、把 `sizeof` 压到字段大小之和，但它是**编译器扩展而非标准**，且 packed 结构体里的字段可能未对齐（访问 `SP.b` 是未对齐访问，见 4.3）。**跨平台格式不要依赖 packed 结构体**：不同编译器对位域与 packed 的布局细节是实现定义的，换了工具链就变。正确的姿势是"**布局写死在解析逻辑里**"（3.6）——用显式偏移 + 显式字节序读写，struct 只作为已对齐的内存视图。
 
@@ -133,7 +133,7 @@ Align16  sizeof=16 align=16  offsetof: a=0 b=8 c=0
 
 ```c
 // examples/ex03-bits.c —— 位运算、掩码、移位与位域对比（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 #define FLAG_READ  0x01u   /* bit0 */
 #define FLAG_WRITE 0x02u   /* bit1 */
 #define FLAG_EXEC  0x04u   /* bit2 */
@@ -164,7 +164,7 @@ roadmap 必会概念第一条：**不要直接把不可信字节强转成结构�
 
 ```c
 // examples/ex04-record.c —— 安全解析二进制 record（重点示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int record_parse(const uint8_t *buf, size_t avail, size_t off,
                         Record *out, size_t *consumed) {
     if (avail - off < REC_HEADER_SIZE)
@@ -206,7 +206,7 @@ static int record_parse(const uint8_t *buf, size_t avail, size_t off,
 
 ```c
 // examples/ex05-frame.c —— length-prefix frame 增量解析器（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 typedef struct {
     uint8_t buf[FRAME_MAX_PAYLOAD + 2];   /* 上限 + 2 字节长度字段 */
     size_t  len;                          /* 当前缓冲字节数 */
@@ -259,7 +259,7 @@ static uint32_t crc32(const uint8_t *data, size_t len) {
 }
 ```
 
-**CRC 覆盖范围要"连续且不含校验字段自身"**——本阶段踩过的坑：校验值放中间会导致"被覆盖区间横跨校验字段"，写入与读取算出的值不一致。经验法则：**校验字段放记录尾部**（PNG 也是把 CRC 放 chunk 末尾），被覆盖区间从记录头到校验字段前，天然连续。roadmap 必会概念"checksum 能帮助发现半写入、截断和数据损坏"：崩溃/断电产生的半写入 record，要么长度字段非法、要么 CRC 对不上——回放时跳过即可（project/ 的 WAL 工具就是完整示例）。
+**CRC 覆盖范围要"连续且不含校验字段自身"**——本阶段踩过的坑：校验值放中间会导致"被覆盖区间横跨校验字段"，写入与读取算出的值不一致。经验法则：**校验字段放记录尾部**（PNG 也是把 CRC 放 chunk 末尾），被覆盖区间从记录头到校验字段前，天然连续。roadmap 必会概念"checksum 能帮助发现半写入、截断和数据损坏"：崩溃/断电产生的半写入 record，要么长度字段非法、要么 CRC 对不上——回放时跳过即可（project/ 的 CAN 记录工具就是完整示例）。
 
 ### 3.9 varint 编码：小整数只占 1 字节
 
@@ -267,7 +267,7 @@ static uint32_t crc32(const uint8_t *data, size_t len) {
 
 ```c
 // examples/ex06-varint.c —— varint 编码解码（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static size_t varint_encode(uint32_t v, uint8_t out[VARINT_MAX_BYTES]) {
     size_t n = 0;
     while (v >= 0x80u) {
@@ -306,7 +306,7 @@ static size_t varint_decode(const uint8_t *in, size_t avail, uint32_t *out) {
 | reserved | 为未来留位 | 非 0 视为损坏，杜绝"未定义字段被任意利用" |
 | checksum | 数据完整性 | 半写入/位翻转 → 精确报"损坏于哪个 record" |
 
-`examples/ex06-varint.c` 演示了最小文件头：`magic("NV01") + 版本(1) + 记录数(varint)`，读取时先校验 magic 与版本再解析。**版本演进策略**：永远在头部放版本号；新版本可加字段但不动旧字段的偏移；reserved 字段固定写 0、读取时校验为 0——这样旧程序读新文件能安全拒绝，新程序读旧文件能兼容（或明确报"版本过低"）。project/ 的 WAL 工具把这三件套（magic + 版本 + CRC）完整落地。
+`examples/ex06-varint.c` 演示了最小文件头：`magic("NV01") + 版本(1) + 记录数(varint)`，读取时先校验 magic 与版本再解析。**版本演进策略**：永远在头部放版本号；新版本可加字段但不动旧字段的偏移；reserved 字段固定写 0、读取时校验为 0——这样旧程序读新文件能安全拒绝，新程序读旧文件能兼容（或明确报"版本过低"）。project/ 的 CAN 记录工具把这三件套（magic + 版本 + CRC）完整落地。
 
 ## 4. 底层原理
 
@@ -356,13 +356,13 @@ CRC 把数据看作一个巨大二进制数，除以一个固定的**生成多�
 
 - mmap、Page Cache 与 fsync 刷盘边界（ph13 mmap、Page Cache 与可靠文件 IO 阶段（roadmap 第 13 节）：本阶段假设字节流已到手，ph13 回答"怎么可靠地落盘/刷盘"）
 - 跨语言 ABI / FFI（ph14 C 与 C++ / Python / Rust 互操作阶段（roadmap 第 14 节）：opaque pointer、导出符号）
-- 完整存储引擎实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础：CAN/DBC、环形缓冲、INT8 量化、向量检索内核）
+- 完整持久化系统实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础：CAN/DBC、环形缓冲、INT8 量化、向量检索内核）
 - 文本格式解析（CSV/JSON/INI 用文本解析，ph06 已示范 CSV 状态机，不需要字节序概念）
 - 纯内存同进程数据交换（结构体传值无字节序问题，见 4.4；字节序只在跨进程/跨机器时才需要处理）
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示，可任意编译运行；但请留意：示例演示的是"安全解析"模式，把字节流强转成结构体指针的坏写法只出现在文档讲解中、不落成可运行代码。以下所有实测输出来自 Apple clang 21.0.0（macOS arm64），编译命令 `cc -Wall -Wextra -std=c11` 零警告。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示，可任意编译运行；但请留意：示例演示的是"安全解析"模式，把字节流强转成结构体指针的坏写法只出现在文档讲解中、不落成可运行代码。以下所有实测输出来自 Apple clang（macOS arm64），编译命令 `cc -Wall -Wextra -std=c11` 零警告。
 
 ### 示例 1：大小端检测与显式字节序读写
 
@@ -372,7 +372,7 @@ CRC 把数据看作一个巨大二进制数，除以一个固定的**生成多�
 
 ```c
 // examples/ex01-endian.c —— 大小端检测与显式字节序读写（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int is_little_endian(void) {
     uint16_t x = 0x0102u;
     uint8_t b[2];
@@ -416,7 +416,7 @@ ntohl(htonl(0x01020304)) = 0x01020304（往返不变）
 
 ```c
 // examples/ex02-align.c —— 结构体对齐、padding 与 sizeof/offsetof（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 struct S1 {           /* 按声明顺序自然对齐 */
     char     a;       /* 偏移 0 */
     int32_t  b;       /* 需要 4 字节对齐 → 偏移 4（1~3 是 padding） */
@@ -457,7 +457,7 @@ memcpy 解析: b=0x44332211 a=0x55 c=0x66（b 的字节序随平台!）
 
 ```c
 // examples/ex03-bits.c —— 位运算、掩码、移位与位域对比（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static uint16_t pack_fields(unsigned type, unsigned len) {
     return (uint16_t)(((uint16_t)(type & 0x0Fu) << 12) | (uint16_t)(len & 0x0FFFu));
 }
@@ -496,7 +496,7 @@ packed=0x3abc → type=3 len=2748
 
 ```c
 // examples/ex04-record.c —— 安全解析二进制 record（重点示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int record_parse(const uint8_t *buf, size_t avail, size_t off,
                         Record *out, size_t *consumed) {
     if (avail - off < REC_HEADER_SIZE)
@@ -547,7 +547,7 @@ record 2: type=DEL key="old" value="" (key_len=3 value_len=0)
 解析结果: PARSE_TRUNC —— 剩余字节不足, 检测到截断
 ```
 
-解读：record 布局是 roadmap 示例 `RecordHeader` 的完整版（magic + version + type + key_len + value_len + checksum），但**解析绝不强转结构体指针**——长度 → magic → 版本 → 类型 → payload 长度 → CRC 的顺序把"截断"与"损坏"精确区分开。练习 1 与练习 5 分别是这个模式的简化版与 WAL 版。
+解读：record 布局是 roadmap 示例 `RecordHeader` 的完整版（magic + version + type + key_len + value_len + checksum），但**解析绝不强转结构体指针**——长度 → magic → 版本 → 类型 → payload 长度 → CRC 的顺序把"截断"与"损坏"精确区分开。练习 1 与练习 5 分别是这个模式的简化版与 CAN 记录版。
 
 ### 示例 5：length-prefix frame 增量解析
 
@@ -557,7 +557,7 @@ record 2: type=DEL key="old" value="" (key_len=3 value_len=0)
 
 ```c
 // examples/ex05-frame.c —— length-prefix frame 增量式流式解析（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static int fr_feed(FrameReader *r, const uint8_t *data, size_t n,
                    uint8_t *out, size_t cap, size_t *out_len) {
     if (n > sizeof r->buf - r->len)
@@ -613,7 +613,7 @@ cc -Wall -Wextra -std=c11 examples/ex05-frame.c -o /tmp/ph12/ex05
 
 ```c
 // examples/ex06-varint.c —— varint 编码解码 + magic/版本号文件头（安全示例，已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）—— 编译/运行命令见下方命令块
+// 验证环境：Apple clang（cc，macOS arm64）—— 编译/运行命令见下方命令块
 static size_t varint_encode(uint32_t v, uint8_t out[VARINT_MAX_BYTES]) {
     size_t n = 0;
     while (v >= 0x80u) {
@@ -700,17 +700,17 @@ C 是所有语言里最"裸露"的：**没有内建的字节序抽象、没有�
 - 实现大端、小端转换函数（★）
 - 实现 length-prefix frame 解析器（★★）
 - 实现 varint 编码和解码（★★）
-- 为二进制 record（WAL/日志记录）设计 header 和 checksum（★★★）
+- 为二进制 record（CAN 帧记录）设计 header 和 checksum（★★★）
 
 完成 5 题后继续。
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**WAL record 解析器**——对应 roadmap 推荐项目「WAL record 解析器」（二进制 record 解析练习），一个带 magic + 版本 + length-prefix + CRC32 的 WAL 文件工具（`make` 构建 / `make test` 自测 / `make demo` 演示损坏拦截），把"先校验长度再读字段、绝不强转结构体指针、magic/版本/checksum 格式契约"三条核心纪律落地成可运行代码。roadmap 的另三个推荐项目：「length-prefix frame parser」由示例 5 与练习 3 覆盖，「二进制数据文件解析库」由示例 4 与 project/ 的 `wal.c` 接口示范，「SSTable block header parser」同构于本项目的 record 头解析（换字段即可）。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**车载 CAN 记录文件解析器**——对应 roadmap 推荐项目「CAN 帧 / 二进制 record 解析器」，一个带 magic + 版本 + length-prefix + CRC32 的记录文件工具（`make` 构建 / `make test` 自测 / `make demo` 演示损坏拦截），把"先校验长度再读字段、绝不强转结构体指针、magic/版本/checksum 格式契约"三条核心纪律落地成可运行代码。roadmap 的另三个推荐项目：「length-prefix frame parser」由示例 5 与练习 3 覆盖，「二进制数据文件解析库」由示例 4 与 project/ 的 `record.c` 接口示范，「长度可变记录解析」同构于本项目的 record 头解析（换字段即可）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make test` 退出码 0、`make demo` 演示 CRC 拦截、`make clean` 零残留）
 
 ### 下一阶段
 
-[mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md) — 本阶段解决了"字节怎么排、怎么安全解析"，下一阶段解决"怎么可靠地落盘与刷盘"：fsync/fdatasync 的刷盘边界、mmap 与 read/write 的取舍、Page Cache 对性能与基准测试的影响、崩溃恢复中的半写入处理——本阶段 project/ 的 WAL 工具正是 ph13 讲"append-only 落盘 + 崩溃恢复"时的现成载体；两者组合即日志/持久化 IO 的底座；ph16 将转向嵌入式、车载与端侧 AI 基础（CAN/DBC 帧解析、环形缓冲滑窗、INT8 量化与向量检索内核），本阶段的字节序与 CRC 纪律同样适用于 CAN/DBC 帧与遥测记录。
+[mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md) — 本阶段解决了"字节怎么排、怎么安全解析"，下一阶段解决"怎么可靠地落盘与刷盘"：fsync/fdatasync 的刷盘边界、mmap 与 read/write 的取舍、Page Cache 对性能与基准测试的影响、崩溃恢复中的半写入处理——本阶段 project/ 的记录文件工具正是 ph13 讲"append-only 落盘 + 崩溃恢复"时的现成载体；两者组合即日志/持久化 IO 的底座；ph16 将转向嵌入式、车载与端侧 AI 基础（CAN/DBC 帧解析、环形缓冲滑窗、INT8 量化与向量检索内核），本阶段的字节序与 CRC 纪律同样适用于 CAN/DBC 帧与遥测记录。

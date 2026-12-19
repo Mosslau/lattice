@@ -30,9 +30,9 @@ Rust Unsafe 与安全抽象阶段对应 roadmap 第 14 节，目标是**理解 u
 | 2021 | `addr_of!`/`addr_of_mut!` 稳定（Rust 1.51，2021-03-25） | 不创建引用的取址宏——避免裸指针取址时误建引用 |
 | 2020~2023 | Stacked Borrows（Ralf Jung）提出，后接 Tree Borrows | 为「什么引用/指针别名合法」建立形式化模型；Miri 成为 unsafe 代码的标准检查工具 |
 | 2024 | Edition 2024 | `unsafe extern` 块（Rust 1.82 起）、`unsafe_op_in_unsafe_fn` 默认开启、`#[unsafe(no_mangle)]` 等 unsafe 属性——**unsafe 的边界更显式** |
-| 2025 | 本环境工具链：rustc 1.92.0 + Apple clang 21.0.0 | 本文全部示例与错误码（E0133/E0594/E0502/E0506）均在本环境实测 |
+| 2025 | 本环境工具链：rustc 1.92.0 + Apple clang | 本文全部示例与错误码（E0133/E0594/E0502/E0506）均在本环境实测 |
 
-本文示例以 **Rust 2021 edition（rustc 1.92.0）** 为基线（与 ph10~ph13 一致：全仓库代码层统一 `rustc --edition 2021` 单文件编译；`unsafe` 关键字与裸指针是自 1.0 起最稳定的语言特性之一，本阶段语法无后续版本变数）。2024 edition 的变化（`unsafe extern` 必须显式、`unsafe_op_in_unsafe_fn` 默认开启）以「说明」形式覆盖，不切换基线——2021 edition 下 `unsafe_op_in_unsafe_fn` 是可选 lint，示例代码除 ex01 一处刻意展示 2021 隐式上下文外统一写显式 unsafe 块（与 2024 兼容）。**验证策略**：编译错误码（E0133/E0594/E0502/E0506）与运行行为（含 UB 行为差异）全部在本环境 rustc 1.92.0 实测后写入；FFI 与自建 C 库联调使用 Apple clang 21.0.0 实测（cc 编译 .dylib + rustc 链接），平台差异处已如实标注。
+本文示例以 **Rust 2021 edition（rustc 1.92.0）** 为基线（与 ph10~ph13 一致：全仓库代码层统一 `rustc --edition 2021` 单文件编译；`unsafe` 关键字与裸指针是自 1.0 起最稳定的语言特性之一，本阶段语法无后续版本变数）。2024 edition 的变化（`unsafe extern` 必须显式、`unsafe_op_in_unsafe_fn` 默认开启）以「说明」形式覆盖，不切换基线——2021 edition 下 `unsafe_op_in_unsafe_fn` 是可选 lint，示例代码除 ex01 一处刻意展示 2021 隐式上下文外统一写显式 unsafe 块（与 2024 兼容）。**验证策略**：编译错误码（E0133/E0594/E0502/E0506）与运行行为（含 UB 行为差异）全部在本环境 rustc 1.92.0 实测后写入；FFI 与自建 C 库联调使用 Apple clang 实测（cc 编译 .dylib + rustc 链接），平台差异处已如实标注。
 
 ## 3. 语法与参数
 
@@ -258,7 +258,7 @@ unsafe { free(p); } // 谁分配谁释放——不变量由开发者维护
 
 两类实测（示例 5/6）：
 
-| FFI 目标 | 做法 | 实测结果（rustc 1.92.0 + Apple clang 21.0.0） |
+| FFI 目标 | 做法 | 实测结果（rustc 1.92.0 + Apple clang） |
 |---------|------|----------------------------------------------|
 | libc 函数（strlen/malloc/free/abs） | `extern "C"` 声明后直接调用（macOS/Linux 上 rustc 默认链接 libSystem/libc） | `strlen("hello")=5`、`abs(-42)=42`、malloc 写入读回 `0xAB` |
 | 自建 C 库（mystrlib.c） | `cc -shared -fPIC -o /tmp/libmystrlib.dylib` → `rustc -L /tmp -l dylib=mystrlib ... -C link-args="-Wl,-rpath,/tmp"` | `add_i32(3,4)=7`、`mul_u64(6,7)=42`、`point_len((3,4))=5`、`greet()="hello from C"`（结构体按值传参用 `#[repr(C)]`） |

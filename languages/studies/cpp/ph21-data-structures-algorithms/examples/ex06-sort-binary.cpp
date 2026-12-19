@@ -2,7 +2,7 @@
 // 对应主文档 3.9/3.10。教学点：sort（内省、不稳定）/stable_sort/partial_sort/nth_element 分场景；
 // lower_bound/upper_bound/equal_range 区间语义；二分只对随机访问容器真 O(log n)；
 // 双指针夹逼与滑动窗口把 O(n²) 压到 O(n)。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex06-sort-binary.cpp -o /tmp/ph21-ex06 && /tmp/ph21-ex06
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <algorithm>

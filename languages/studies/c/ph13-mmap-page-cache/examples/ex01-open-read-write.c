@@ -1,5 +1,5 @@
 // examples/ex01-open-read-write.c —— open/read/write/pread/pwrite 与文件 offset（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex01-open-read-write.c -o ex01
 // 运行：./ex01（演示文件写 /tmp/ph13-ex01.bin，运行后删除，退出码 0）
 #include <errno.h>

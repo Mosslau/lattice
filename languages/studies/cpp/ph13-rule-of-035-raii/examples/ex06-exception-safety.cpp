@@ -1,5 +1,5 @@
 // ex06-exception-safety.cpp —— 异常安全资源释放：构造函数部分失败 + 基本/强保证
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex06-exception-safety.cpp -o /tmp/ph13-ex06
 // 运行：/tmp/ph13-ex06
 #include <cstdio>

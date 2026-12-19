@@ -25,7 +25,7 @@
 
 - [ ] `make clean && make test` 退出码 0：scalar 与 unroll4、scalar 与 neon 两两「最近邻结果一致」全部 [通过]
 - [ ] `make run` 打印三行耗时/吞吐对照表，且「scalar 与 neon 最近邻结果一致」[通过]
-- [ ] 双编译器 `clang++ -std=c++20 -O3 -Wall -Wextra` 编译零警告（Apple clang 21 / Homebrew clang 21）
+- [ ] 双编译器 `clang++ -std=c++20 -O3 -Wall -Wextra` 编译零警告（Apple clang / Homebrew clang）
 - [ ] 代码无裸 new/delete（R.11）、无 C 风格数组指针裸管理（语料用 `std::vector`、向量用 `std::array`）、常量用 `constexpr`（Con.5）、无魔法数字散落（ES.45）
 - [ ] 能口头说清：为什么三种实现计算顺序不同仍必须给出**相同**的最近邻结果；为什么 `--selftest` 用 4k 语料而默认基准用 100k 语料（缓存能否装下决定测的是实现还是内存带宽）
 
@@ -39,6 +39,6 @@
 
 ## 验证环境
 
-- 实测环境：macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8，C++20（libc++）
+- 实测环境：macOS arm64，Apple clang + Homebrew clang，C++20（libc++）
 - 构建：`make`；运行：`make run` 或 `./build/vec_bench`；测试：`make test` 或 `./build/vec_bench --selftest`；清理：`make clean`
 - 验证状态：**已验证**（本机实测：`make test` 全绿退出码 0；默认基准 scalar 29.1 ms → unroll4 23.3 ms → NEON 5.3 ms（约 5.5x），最近邻结果跨实现一致）

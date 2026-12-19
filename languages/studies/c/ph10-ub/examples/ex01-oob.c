@@ -4,7 +4,7 @@
  * 故意触发的编译期警告 -Warray-bounds 也是教学点: 编译器在编译期就能
  * 看出 arr[3] 越界, 这是"边界检查"的第一道防线。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 -fsanitize=address -g ex01-oob.c -o ex01
 // 运行：./ex01（ASan 报 stack-buffer-overflow 并中止, 退出码非 0）
 // 验证状态：已验证（实测报告见主文档 6 章示例 1; 本环境 ASan 无法启动外部

@@ -4,7 +4,7 @@
  * - C 侧不看 Result，只看返回值：0=成功、负数=错误码；成功才读 out。
  * - panic 不会穿越边界（ex03_panic_probe(1) 返回 -3 而不是中止进程）。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 编译/链接/运行命令（在 examples/ex03-error-code-outparam/ 下执行）：
  *   export PATH="$HOME/.cargo/bin:$PATH"
  *   export CARGO_TARGET_DIR=/tmp/ph23-ex03-target

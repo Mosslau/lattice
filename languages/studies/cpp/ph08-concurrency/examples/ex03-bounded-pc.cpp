@@ -1,5 +1,5 @@
 // ex03-bounded-pc.cpp —— 生产者消费者模型：有界队列 + 双条件变量（not_full / not_empty）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra -pthread ex03-bounded-pc.cpp -o ex03
 // 运行：./ex03（produce/consume 各 20 行，交错出现，队列容量恒不超过 4）
 #include <condition_variable>

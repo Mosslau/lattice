@@ -1,5 +1,5 @@
 // 来源：project/ —— darray 动态数组库头文件
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99
 // 编译：gcc -Wall -Wextra -std=c99 darray.c main.c -o darray
 // 验证状态：已验证
 #ifndef DARRAY_H

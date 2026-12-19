@@ -1,5 +1,5 @@
 // sol-05-config.cpp —— 练习 5 参考实现：key=value 配置解析（错误带文件:行号）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra sol-05-config.cpp -o sol-05
 // 运行：./sol-05 [配置文件路径]（默认生成 /tmp/ph09_ex5.conf 并解析；传入坏配置可看带行号报错）
 // 验证状态：已验证（编译零警告 + 运行通过）

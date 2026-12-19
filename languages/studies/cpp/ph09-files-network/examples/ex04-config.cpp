@@ -1,5 +1,5 @@
 // ex04-config.cpp —— key=value 配置文件解析：可诊断错误（文件:行号）
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex04-config.cpp -o ex04
 // 运行：./ex04 [配置文件路径]（默认生成 /tmp/ph09_demo.conf 并解析）
 //       ./ex04 /tmp/ph09_bad.conf —— 传入含非法行的文件可观察带行号的报错

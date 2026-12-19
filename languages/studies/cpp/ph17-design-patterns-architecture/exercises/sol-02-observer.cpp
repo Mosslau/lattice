@@ -3,11 +3,11 @@
 // 订阅回调经 RAII 句柄管理（析构自动退订）；通知期间订阅表可能被回调改动，
 // 用快照拷贝防迭代器失效（回调内退订自己不会破坏遍历）。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 exercises/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra sol-02-observer.cpp -o /tmp/ph17cpp-sol02// 运行：/tmp/ph17cpp-sol02
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
 // 预期输出：每个订阅者的通知计数 + 断言行 + 全部通过，退出码 0
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <cstddef>
 #include <exception>
 #include <functional>

@@ -1,6 +1,6 @@
 # C++ 对象生命周期、值类别与所有权深入阶段
 
-> 面向高性能系统、存储引擎方向，本阶段把"对象何时创建、何时移动、何时销毁"与"表达式值类别"讲透：能分辨 lvalue / prvalue / xvalue，能预测临时对象何时析构、知道 const 引用延长生命周期的边界，能用编译器实测 RVO/NRVO 的生效条件，能设计"所有权通过类型体现、借用清晰、不悬空"的接口。
+> 面向高性能系统、嵌入式/车载与端侧 AI 方向，本阶段把"对象何时创建、何时移动、何时销毁"与"表达式值类别"讲透：能分辨 lvalue / prvalue / xvalue，能预测临时对象何时析构、知道 const 引用延长生命周期的边界，能用编译器实测 RVO/NRVO 的生效条件，能设计"所有权通过类型体现、借用清晰、不悬空"的接口。
 
 ## 1. 概述
 
@@ -29,7 +29,7 @@
 | C++17 | 2017 | **保证拷贝省略**：prvalue 场景的省略写进标准；"临时物化"概念正式化（P0135R1） |
 | C++20/23 | 2020/2023 | 维持 C++17 的值类别与生命周期语义，无结构性变化 |
 
-本文示例以 **C++20** 为基线（与 ph11 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；RVO 的 C++14 对照实验单独标注），验证工具链为 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。值类别分类（C++11 定型）与保证省略（C++17 定型）是 C++ 标准里**最稳定**的部分——十余年没有实质变化，学会了长期复用。
+本文示例以 **C++20** 为基线（与 ph11 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；RVO 的 C++14 对照实验单独标注），验证工具链为 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。值类别分类（C++11 定型）与保证省略（C++17 定型）是 C++ 标准里**最稳定**的部分——十余年没有实质变化，学会了长期复用。
 
 ## 3. 语法与参数
 
@@ -55,7 +55,7 @@
 
 ```cpp
 // examples/ex01-value-categories.cpp —— 值类别判别（节选）
-// 验证环境：Apple clang 21.0.0 与 Homebrew clang 21.1.8，C++20；已验证
+// 验证环境：Apple clang 与 Homebrew clang，C++20；已验证
 template <typename T>
 const char* describe() {
     if constexpr (std::is_lvalue_reference_v<T>) {
@@ -95,7 +95,7 @@ rref                               -> lvalue
 
 ```cpp
 // examples/ex02-temp-lifetime.cpp —— 临时对象生命周期（节选）
-// 验证环境：Apple clang 21.0.0 与 Homebrew clang 21.1.8，C++20；已验证
+// 验证环境：Apple clang 与 Homebrew clang，C++20；已验证
 Token make(const char* n) { return Token(n); }   // 按值返回：C++17 保证省略
 
 // [1] 未绑定的临时对象：完整表达式结束时析构
@@ -139,13 +139,13 @@ observe(make("arg-temp"));            // ctor → observe → dtor（调用后�
 
 ```cpp
 // examples/ex03-rvo-nrvo.cpp —— RVO/NRVO 实测（节选）
-// 验证环境：Apple clang 21.0.0 与 Homebrew clang 21.1.8；已验证
+// 验证环境：Apple clang 与 Homebrew clang；已验证
 Payload make_prvalue() { return Payload{}; }   // RVO：C++17 保证省略
 Payload make_named()   { Payload p; return p; } // NRVO：编译器决定
 
 // 本机实测（-O0 / -O2 / -O3 结果相同，默认构建零警告）：
 //   [RVO prvalue]   ctor / got id=0 / dtor                 ← 0 拷贝 0 移动
-//   [NRVO named]    ctor / got id=0 / dtor                 ← 0 拷贝 0 移动（clang 21 在 -O0 也做 NRVO）
+//   [NRVO named]    ctor / got id=0 / dtor                 ← 0 拷贝 0 移动（Apple clang 在 -O0 也做 NRVO）
 // c++ -std=c++20 -fno-elide-constructors（NRVO 被关闭，保证省略关不掉）：
 //   [NRVO named]    ctor / MOVE / dtor / got id=0 / dtor   ← 出现一次移动
 // c++ -std=c++20 -DPH12_ANTIPATTERN（反模式，1 条预期告警）：
@@ -156,7 +156,7 @@ Payload make_named()   { Payload p; return p; } // NRVO：编译器决定
 结论（实测支持）：
 
 - **RVO 在 `-O0` 到 `-O3` 全程零拷贝零移动**，`-fno-elide-constructors` 也关不掉——因为 C++17 把它从"优化"升级成"语义"：prvalue 根本就是"直接构造在目标位置"的表达式，没有中间对象可省略
-- **NRVO 依赖编译器**：本机 clang 21 在 `-O0` 也做 NRVO（结果零移动），但标准不保证——换编译器/换版本可能就多一次移动
+- **NRVO 依赖编译器**：本机 Apple clang 在 `-O0` 也做 NRVO（结果零移动），但标准不保证——换编译器/换版本可能就多一次移动
 - **`return std::move(p)` 是反模式**：clang 直接告警 `-Wpessimizing-move`（实测文本），因为移动调用把命名对象变成 xvalue，编译器失去 NRVO 机会
 - **C++14 对照**：`-std=c++14 -fno-elide-constructors` 下 RVO/NRVO 都变成"ctor / MOVE / dtor / MOVE / dtor / got id=0 / dtor"两次移动——这就是 C++17 把保证省略写进标准的原因：**"按值返回"从"依赖优化"变成"标准承诺"**
 
@@ -181,7 +181,7 @@ std::string MakeName() {
 
 ```cpp
 // examples/ex04-order.cpp —— 构造与销毁顺序（节选）
-// 验证环境：Apple clang 21.0.0 与 Homebrew clang 21.1.8，C++20；已验证
+// 验证环境：Apple clang 与 Homebrew clang，C++20；已验证
 struct Derived : Base {
     MemberB b_;          // 声明顺序：b_ 在前
     MemberA a_;
@@ -217,7 +217,7 @@ struct Derived : Base {
 
 ```cpp
 // examples/ex06-ownership.cpp —— 所有权转移与借用式接口（节选）
-// 验证环境：Apple clang 21.0.0 与 Homebrew clang 21.1.8，C++20；已验证
+// 验证环境：Apple clang 与 Homebrew clang，C++20；已验证
 std::unique_ptr<Blob> make_blob(std::string p) {
     return std::make_unique<Blob>(std::move(p));   // 所有权产出：按值返回
 }
@@ -354,7 +354,7 @@ ph03 讲过 RAII：**资源生命周期绑定对象生命周期**。本阶段的
 
 ## 6. 代码示例
 
-> 说明：示例均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`；ex01~ex04、ex06 双编译器零警告。**ex05 是故意出错示例**：默认构建零警告，危险路径（`-DPH12_DANGLING`）需 `-fsanitize=address` 编译 + `ASAN_OPTIONS=detect_stack_use_after_return=1` 运行（macOS 的 ASan 默认不检测 use-after-return），命令见 examples/README.md。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
+> 说明：示例均在本机（macOS arm64，Apple clang + Homebrew clang）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`；ex01~ex04、ex06 双编译器零警告。**ex05 是故意出错示例**：默认构建零警告，危险路径（`-DPH12_DANGLING`）需 `-fsanitize=address` 编译 + `ASAN_OPTIONS=detect_stack_use_after_return=1` 运行（macOS 的 ASan 默认不检测 use-after-return），命令见 examples/README.md。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
 
 ### 示例 1：值类别判别（examples/ex01-value-categories.cpp）
 

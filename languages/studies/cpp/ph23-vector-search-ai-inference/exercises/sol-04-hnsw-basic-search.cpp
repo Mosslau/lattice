@@ -10,7 +10,7 @@
 //   ② 否则扩展 c 的邻接表，对未访问邻居算距离，够格就进"结果集 + 候选集"；
 //   ③ 计量每次 dist2 调用 = 距离评估次数（图搜索成本的直接观测）。
 // 资源管理：纯 std::vector（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra sol-04-hnsw-basic-search.cpp -o /tmp/ph23-sol04 && /tmp/ph23-sol04
 // 验证状态：已验证（零警告、断言全绿、退出码 0）
 

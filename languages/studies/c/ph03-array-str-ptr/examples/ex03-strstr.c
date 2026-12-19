@@ -1,5 +1,5 @@
 /* examples/ex03-strstr.c —— 子串查找（朴素匹配）
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 ex03-strstr.c -o ex03
  * 运行：./ex03
  * 已验证：本环境编译零警告，输出 找到 "world"，偏移 = 6

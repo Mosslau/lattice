@@ -15,7 +15,7 @@
 //      FLOPs/带宽数字需在真实 GPU 上测（本机无 GPU），这里给的是"结构如何决定账目"
 //      的工程直觉，所有输出数字均可由代码中的公式手工复核。
 // 资源管理：纯 std::vector/无资源（R.11）。
-// 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
+// 验证环境：Apple clang（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex08-inference-serving-concepts.cpp -o /tmp/ph23-ex08 && /tmp/ph23-ex08
 // 验证状态：已验证（零警告、断言全绿、退出码 0）——验证的是"账本公式与调度模拟的确定性输出"，
 //   不涉及 GPU 实测数字。

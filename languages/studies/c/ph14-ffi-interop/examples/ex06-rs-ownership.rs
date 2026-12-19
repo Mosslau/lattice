@@ -7,7 +7,7 @@
 //!         -l bufio -o /tmp/ph14-ex/ex06-rs
 //! 运行：/tmp/ph14-ex/ex06-rs
 //!
-//! 验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）
+//! 验证环境：rustc 1.92.0 + Apple clang（macOS arm64）
 //! 要点：
 //!   - 约定 1：C 分配的内存必须用 C 侧 bufio_str_free 释放——
 //!     Rust 的 drop 不会管它（这不是 Box，是 C 的 malloc）

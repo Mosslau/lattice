@@ -617,7 +617,7 @@ typedef struct {
 - 实现大端、小端转换函数
 - 实现 length-prefix frame 解析器
 - 实现 varint 编码和解码
-- 为二进制 record（WAL/日志记录）设计 header 和 checksum
+- 为二进制 record（CAN 帧记录）设计 header 和 checksum
 
 ### 阶段验收
 
@@ -629,7 +629,6 @@ typedef struct {
 
 ### 推荐项目
 
-- WAL record 解析器
 - CAN 帧 / 二进制 record 解析器
 - length-prefix frame parser
 - 二进制数据文件解析库
@@ -740,9 +739,9 @@ int32_t add(int32_t a, int32_t b);   /* 跨语言接口用定宽类型, 不用 i
 
 ### 推荐项目
 
-- C ABI KV 插件接口
+- C ABI 信号缓存插件接口
 - Python 调用 C buffer 解析库
-- Rust 调用 C WAL 库
+- Rust 调用 C 信号解码库
 
 ## 15. 高级 C 与代码质量阶段
 
@@ -780,7 +779,7 @@ typedef void (*event_handler_t)(int event, void *ctx);
 - 事件驱动框架
 - 命令行解析器
 - ring buffer
-- 可复用 WAL / frame 解析库
+- 可复用 frame 解析库
 
 ### 阶段验收
 

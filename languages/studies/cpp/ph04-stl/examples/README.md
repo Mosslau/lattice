@@ -1,6 +1,6 @@
 # examples —— STL 标准库阶段完整示例
 
-> 每个示例是主文档 `04-stl.md` 第 6 章对应示例的完整可运行版。验证环境：Apple clang 17.0.0（g++ 兼容）。
+> 每个示例是主文档 `04-stl.md` 第 6 章对应示例的完整可运行版。验证环境：Apple clang（g++ 兼容）。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -11,4 +11,4 @@
 | `ex05-iterator-invalidation.cpp` | 迭代器失效演示：erase 安全模式 + reserve 预防扩容失效 | `g++ -Wall -Wextra -std=c++17 ex05-iterator-invalidation.cpp -o ex05-iterator-invalidation` | `./ex05-iterator-invalidation` |
 | `ex06-views-ranges.cpp` | string_view / span / ranges 组合（C++20） | `g++ -Wall -Wextra -std=c++20 ex06-views-ranges.cpp -o ex06-views-ranges` | `./ex06-views-ranges` |
 
-六个示例均已在本环境（Apple clang 17.0.0，g++ 兼容）用上述命令编译零警告并运行验证（已验证）。示例 1~5 使用 C++17，示例 6 使用 C++20（`std::span` / `std::ranges`）。
+六个示例均已在本环境（Apple clang，g++ 兼容）用上述命令编译零警告并运行验证（已验证）。示例 1~5 使用 C++17，示例 6 使用 C++20（`std::span` / `std::ranges`）。

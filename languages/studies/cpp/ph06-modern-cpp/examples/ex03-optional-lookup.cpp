@@ -1,7 +1,7 @@
 // 来源：06-modern-cpp.md 第 6 章示例 3 —— std::optional 表示查找结果 / 配置项可选值
 // 一句话说明：查找配置项可能不存在，用 optional 显式表达，拒绝 -1/空串哨兵值；
 //             value_or 给出默认值，emplace 就地构造。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex03-optional-lookup.cpp -o ex03-optional-lookup
 // 运行：./ex03-optional-lookup
 // 验证状态：已验证

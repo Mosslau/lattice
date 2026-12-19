@@ -9,7 +9,7 @@
 //   122984 / 117974 / 120359 / 112912 / 126519 / 110862，均小于 200000）；
 //   -O1 下编译器按“无跨线程修改”假设把 ++shared 累加优化进寄存器，实测 6 次
 //   恰为 200000 —— 两种“碰巧对”都不能证明无竞态，必须 TSan 复跑（修复版恒 200000）。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra -O1 -g -fsanitize=thread ex05-data-race.cpp -o /tmp/ph15-ex05
 // 运行：    /tmp/ph15-ex05              （竞态版本：TSan 报告）
 //           /tmp/ph15-ex05-fixed        （-DEX05_FIXED 版本：零报告）
@@ -49,7 +49,7 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0，-O1 -g -fsanitize=thread；两变体 -Wall -Wextra 零警告）：
+// 本机实测（Apple clang，-O1 -g -fsanitize=thread；两变体 -Wall -Wextra 零警告）：
 //   [竞态版本] TSan 报告并中止（退出码 134）：
 //     WARNING: ThreadSanitizer: data race (pid=...)
 //       Write of size 4 at 0x... by thread T2:  ... ++shared ...
@@ -61,7 +61,7 @@ int main() {
 //     122984/117974/120359/112912/126519/110862，均小于 200000）；-O1 裸跑实测 6 次
 //     恰为 200000（编译器把累加优化进寄存器）——
 //     “碰巧对”正是竞态危险之处：必须 TSan 复跑，不能靠裸跑结果判断
-//   （本环境 TSan 实测用 Apple clang 21.0.0（c++）：报告完整、退出码 134；
-//     Homebrew clang 21.1.8 的 TSan 运行时在本机 arm64 上不稳定（实测崩溃，
+//   （本环境 TSan 实测用 Apple clang（c++）：报告完整、退出码 134；
+//     Homebrew clang 的 TSan 运行时在本机 arm64 上不稳定（实测崩溃，
 //     exit 139），TSan 验证以 Apple clang 为准；TSan 与 ASan 不能同进程共存，
 //     工程化组合见 ph16）

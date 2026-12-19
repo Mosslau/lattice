@@ -31,6 +31,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -pthread`
+- Apple clang（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -pthread`
 - 构建：`make`；运行/测试：`make test`
 - 验证状态：已验证（构建零警告，`make test` 输出 100/100 且总和正确，连续运行 20 次稳定）

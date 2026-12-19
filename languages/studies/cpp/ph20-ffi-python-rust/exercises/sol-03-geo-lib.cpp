@@ -1,5 +1,5 @@
 // sol-03-geo-lib.cpp —— 练习 3 C++ 侧动态库：两点间 L2 距离
-// 验证环境：Apple clang 21.0.0（C++20）；实测编译零警告
+// 验证环境：Apple clang（C++20）；实测编译零警告
 // 构建（exercises/ 目录内）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib sol-03-geo-lib.cpp -o /tmp/libgeo.dylib
 // 运行：rustc -O sol-03-rust.rs -L /tmp -l geo -o /tmp/sol03 && /tmp/sol03

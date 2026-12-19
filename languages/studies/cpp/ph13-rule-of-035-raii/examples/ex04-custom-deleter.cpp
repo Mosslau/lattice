@@ -1,5 +1,5 @@
 // ex04-custom-deleter.cpp —— 自定义 deleter：unique_ptr 的删除策略是类型的一部分
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：c++ -std=c++20 -Wall -Wextra ex04-custom-deleter.cpp -o /tmp/ph13-ex04
 // 运行：/tmp/ph13-ex04
 #include <cstdio>

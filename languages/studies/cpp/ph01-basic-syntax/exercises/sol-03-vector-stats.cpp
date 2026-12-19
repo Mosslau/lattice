@@ -1,5 +1,5 @@
 // exercises/sol-03-vector-stats.cpp —— 练习 3 参考实现：vector 一次遍历求最值与平均
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-03-vector-stats.cpp -o sol03
 // 运行：./sol03
 // 已验证：本环境编译零警告，输出 人数 6 / 平均 81.33 / 最高 99 / 最低 63

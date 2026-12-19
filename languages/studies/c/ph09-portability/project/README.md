@@ -34,6 +34,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -pthread`
+- Apple clang（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -pthread`
 - 构建：`make`；运行/测试：`make clean && make test`
 - 验证状态：已验证（构建零警告；`make test` 自检通过、退出码 0；不清除旧日志连续运行 20 次自检均通过；追加重开不重复写头、不丢数据；`_WIN32` 分支（`CRITICAL_SECTION`/`_getpid`）未在本环境验证——需 Windows）

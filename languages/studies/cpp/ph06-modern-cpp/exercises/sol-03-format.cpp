@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 3 —— 用 std::format 重写字符串拼接
 // 参考实现（题解分离：题目见 README.md）
 // 对应 roadmap 练习"用 std::format 重写字符串拼接"
-// 验证环境：Apple clang 17（g++ 兼容），C++23（涉及 <format>/<print>）
+// 验证环境：Apple clang（g++ 兼容），C++23（涉及 <format>/<print>）
 // 编译：g++ -Wall -Wextra -std=c++23 sol-03-format.cpp -o sol-03
 // 运行：./sol-03
 // 验证状态：已验证

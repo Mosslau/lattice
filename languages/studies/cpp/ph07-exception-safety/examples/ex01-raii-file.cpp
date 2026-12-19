@@ -1,6 +1,6 @@
 // 来源：languages/cpp/ph07-exception-safety/07-exception-safety.md 第 6 章示例 1
 // 说明：异常安全资源封装——RAII 文件句柄，异常路径自动释放
-// 验证环境：Apple clang 17（g++ 兼容）
+// 验证环境：Apple clang（g++ 兼容）
 // 编译：g++ -Wall -Wextra -std=c++17 examples/ex01-raii-file.cpp -o ex01
 // 运行：./ex01
 // 验证状态：已验证

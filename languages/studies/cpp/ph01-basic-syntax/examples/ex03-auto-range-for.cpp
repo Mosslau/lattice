@@ -1,6 +1,6 @@
 // examples/ex03-auto-range-for.cpp —— CTAD、range-for 与迭代器遍历对比
 // 来源：languages/cpp/ph01-basic-syntax/01-basic-syntax.md 第 6 章示例 3
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex03-auto-range-for.cpp -o ex03
 // 运行：./ex03
 // 已验证：本环境编译零警告，两行均输出 1 2 3 4 5

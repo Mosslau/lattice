@@ -3,7 +3,7 @@
 //              get 返回 std::string_view（观察不拥有）；内部查找统计用 mutable 计数；
 //              用 const 对象 + const& 参数的只读辅助函数实测整条只读链路。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 构造：解析 key=value 文本，跳过注释与空行
 //     entries.size = 3
 //   [2] const 对象 + const& 参数的只读接口（dump 全程 const）
@@ -17,7 +17,7 @@
 //   [4] 接口不可变：Config 没有 public 修改方法——「改配置」只能构造新对象
 //     copy.get("host") = "127.0.0.1"
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-03-readonly-config.cpp -o /tmp/ph14-sol-03
 // 运行：    /tmp/ph14-sol-03
 // 验证状态：已验证（两种编译器均零警告，输出一致）

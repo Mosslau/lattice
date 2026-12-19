@@ -2,7 +2,7 @@
 // 主题：所有权应通过类型体现——unique_ptr 表达独占所有权（转移靠移动语义），
 //       裸指针 / const& / string_view / span 表达"借用"（不拥有、不负责释放）。
 //       值语义（按值返回、拷贝独立）通常让代码更简单。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex06-ownership.cpp -o /tmp/ex06
 // 运行：    /tmp/ex06
 // 验证状态：已验证（两种编译器均零警告，输出一致）

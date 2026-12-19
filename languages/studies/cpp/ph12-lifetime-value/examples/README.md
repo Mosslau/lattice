@@ -1,6 +1,6 @@
 # examples —— 对象生命周期、值类别与所有权深入阶段完整示例
 
-验证环境：Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra`。ex01~ex04、ex06 在两种编译器下均编译**零警告**并运行验证（已验证）；ex05 为故意出错示例，默认构建零警告，危险路径（`-DPH12_DANGLING`）编译产生 3 条预期告警、ASan 可在运行期抓出 UB——告警与 ASan 输出均为实测记录。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
+验证环境：Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra`。ex01~ex04、ex06 在两种编译器下均编译**零警告**并运行验证（已验证）；ex05 为故意出错示例，默认构建零警告，危险路径（`-DPH12_DANGLING`）编译产生 3 条预期告警、ASan 可在运行期抓出 UB——告警与 ASan 输出均为实测记录。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
 
 | 文件 | 说明 | 构建/运行 |
 |------|------|-----------|
@@ -18,7 +18,7 @@ c++ -std=c++20 -Wall -Wextra ex01-value-categories.cpp -o /tmp/ex01
 /tmp/ex01
 ```
 
-本机实测输出（已验证，Apple clang 21 与 Homebrew clang 21 输出一致）：
+本机实测输出（已验证，Apple clang 与 Homebrew clang 输出一致）：
 
 ```text
 == 表达式值类别实测（decltype((expr)) 判别）==
@@ -126,7 +126,7 @@ c++ -std=c++20 -Wall -Wextra -DPH12_ANTIPATTERN ex03-rvo-nrvo.cpp -o /tmp/ex03-a
 [NRVO named]    ctor / MOVE / dtor / MOVE / dtor / got id=0 / dtor   ← 两次移动
 ```
 
-要点：**C++17 起纯右值返回的拷贝省略是保证的**（`RVO prvalue` 在 `-O0` 到 `-O3` 全程零拷贝零移动，`-fno-elide-constructors` 也关不掉）；**NRVO 是允许不保证的优化**——本机 clang 21 在 `-O0` 也做 NRVO（`NRVO named` 零移动），但标准不保证；**`return std::move(p)` 是反模式**——把命名对象变 xvalue 后编译器无法 NRVO，必然一次移动，clang 直接告警 `-Wpessimizing-move`；C++14 无保证省略，`-fno-elide-constructors` 下 RVO/NRVO 都变成两次移动——这正是 C++17 把保证省略写进标准的原因。
+要点：**C++17 起纯右值返回的拷贝省略是保证的**（`RVO prvalue` 在 `-O0` 到 `-O3` 全程零拷贝零移动，`-fno-elide-constructors` 也关不掉）；**NRVO 是允许不保证的优化**——本机 Apple clang 在 `-O0` 也做 NRVO（`NRVO named` 零移动），但标准不保证；**`return std::move(p)` 是反模式**——把命名对象变 xvalue 后编译器无法 NRVO，必然一次移动，clang 直接告警 `-Wpessimizing-move`；C++14 无保证省略，`-fno-elide-constructors` 下 RVO/NRVO 都变成两次移动——这正是 C++17 把保证省略写进标准的原因。
 
 ## 示例 4：构造顺序与销毁顺序（ex04-order.cpp）
 
@@ -185,7 +185,7 @@ c++ -std=c++20 -Wall -Wextra -DPH12_DANGLING -fsanitize=address -g ex05-dangling
 ASAN_OPTIONS=detect_stack_use_after_return=1 /tmp/ex05-danger
 ```
 
-本机实测（已验证，Apple clang 21.0.0）：
+本机实测（已验证，Apple clang）：
 
 ```text
 # 危险路径编译告警（3 条，编译退出码 0）：
@@ -228,7 +228,7 @@ c++ -std=c++20 -Wall -Wextra ex06-ownership.cpp -o /tmp/ex06
 
 ## 双编译器验证记录
 
-| 示例 | Apple clang 21.0.0 | Homebrew clang 21.1.8 | 备注 |
+| 示例 | Apple clang | Homebrew clang | 备注 |
 |------|--------------------|-----------------------|------|
 | ex01 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | decltype 判别 11 个表达式 |
 | ex02 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | 6 个生命周期场景 |

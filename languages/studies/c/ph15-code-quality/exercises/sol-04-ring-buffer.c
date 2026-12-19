@@ -7,7 +7,7 @@
  *   - 所有函数用稳定错误码汇报, 不用 errno; 内部零全局状态（可重入）
  * 实测: 压入 cap 个后满; 弹出顺序 = 压入顺序(FIFO); 回绕后仍 FIFO。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：mkdir -p /tmp/ph15c-sol && cc -Wall -Wextra -std=c11 sol-04-ring-buffer.c -o /tmp/ph15c-sol/sol04
 // 运行：/tmp/ph15c-sol/sol04（无外部产物, 退出码 0）
 // 验证状态：已验证（零警告; 满/空错误码与 FIFO 顺序为实测, 见文件尾）
@@ -151,7 +151,7 @@ int main(void) {
     return fails == 0 ? 0 : 1;
 }
 
-/* 实测输出（本机一次运行, Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（本机一次运行, Apple clang, macOS arm64）：
  * === sol-04 handle-based 环形缓冲 (cap=4) ===
  * push 'a' rc=0 count=1
  * push 'b' rc=0 count=2

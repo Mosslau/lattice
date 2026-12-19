@@ -29,7 +29,7 @@
 
 ## 验证环境
 
-Apple clang 17.0.0（g++ 兼容），标准 C++17。
+Apple clang（g++ 兼容），标准 C++17。
 
 ```bash
 # 1. 编译

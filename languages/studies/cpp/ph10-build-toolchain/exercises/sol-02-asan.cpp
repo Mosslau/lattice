@@ -2,7 +2,7 @@
 // 本文件是"故意出错的参考实现"：演示"写 bug → ASan 定位 → 修复"的完整过程。
 // 教学性故意出错：循环条件 i <= n 应为 i < n（越界写 p[n]）；裸 new/delete 仅为
 // 制造堆越界场景（R.11 在非教学代码中应避免）。修复方法见文件末尾注释。
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 普通编译（能通过，但掩盖问题）：c++ -std=c++20 -Wall -Wextra sol-02-asan.cpp -o sol-02
 // ASan 编译：c++ -std=c++20 -g -fsanitize=address -fno-omit-frame-pointer \
 //              sol-02-asan.cpp -o sol-02-asan
@@ -27,7 +27,7 @@ int main() {
     return 0;
 }
 
-// 本机实测 ASan 报告要点（已验证，Apple clang 21 + -fsanitize=address 重跑记录）：
+// 本机实测 ASan 报告要点（已验证，Apple clang + -fsanitize=address 重跑记录）：
 //   ERROR: AddressSanitizer: heap-buffer-overflow on address ...
 //   WRITE of size 4 at ... thread T0
 //   #0 ... in main+0xb0 (.../sol-02-asan:arm64+0x1000008c8)

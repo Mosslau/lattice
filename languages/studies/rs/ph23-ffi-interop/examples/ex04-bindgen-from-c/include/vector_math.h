@@ -4,7 +4,7 @@
  * 教学点：bindgen 的输入就是这种普通头文件——C 库无需为 Rust 做任何改造，
  * Rust 侧「把 C 声明翻译成 Rust extern 块」的动作被工具自动化。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）；编译在 build.rs 内自动完成。
+ * 验证环境：Apple clang（macOS arm64）；编译在 build.rs 内自动完成。
  */
 #ifndef VECTOR_MATH_H
 #define VECTOR_MATH_H

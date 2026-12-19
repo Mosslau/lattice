@@ -11,7 +11,7 @@
 //      结论看"参数旋钮移动时 recall 与耗时是否同向"，以及 ANN vs flat 的差值方向。
 // 注意：本文件依赖外部库 faiss；编译/运行命令见下。若用 /tmp 源码构建的 faiss
 //   （无 OpenMP），链接还需 omp 桩库（本仓库在无 brew 环境的验证路径，见 README）。
-// 验证环境：macOS arm64，Faiss 1.9.0（/tmp 源码构建）+ Apple clang 21.0.0；
+// 验证环境：macOS arm64，Faiss 1.9.0（/tmp 源码构建）+ Apple clang；
 // 编译命令：
 //   clang++ -std=c++17 -O2 -Wall -Wextra ex07-faiss-bench.cpp \
 //       -I/tmp/faiss-install/include -I/tmp/omp-stub \
@@ -19,7 +19,7 @@
 //       -framework Accelerate -o /tmp/ph23-ex07
 //   （brew install faiss 的机器简化为：... -lfaiss，去掉 omp 桩与手动 include）
 // 运行命令：/tmp/ph23-ex07
-// 验证状态：已验证（Apple clang 21.0.0 + faiss 1.9.0 /tmp 构建；运行输出见下）
+// 验证状态：已验证（Apple clang + faiss 1.9.0 /tmp 构建；运行输出见下）
 
 #include <chrono>
 #include <cmath>

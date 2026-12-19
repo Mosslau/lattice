@@ -5,7 +5,7 @@
 //   优化：对 string_view 单遍扫描，字段用 std::from_chars 直读（零分配、无 locale）
 // 实测吞吐差一个数量级很正常。优化后字段解析不经过「先造字符串再转换」的中间态。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++（C++20）
+// 验证环境：macOS arm64，Apple clang，libc++（C++20）
 // 编译：clang++ -std=c++20 -O2 -Wall -Wextra sol-02-csv-parse.cpp -o /tmp/ph18sol-02
 // 运行：/tmp/ph18sol-02
 // 验证状态：已验证（本机实测：10 万行，基线约 11 ms（171 MB/s）、优化约 3 ms

@@ -1,5 +1,5 @@
 // exercises/sol-02-string-ops.cpp —— 练习 2 参考实现：std::string 拼接 / find / substr
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-02-string-ops.cpp -o sol02
 // 运行：./sol02
 // 已验证：本环境编译零警告，输出 hello cpp world! / 6 / cpp

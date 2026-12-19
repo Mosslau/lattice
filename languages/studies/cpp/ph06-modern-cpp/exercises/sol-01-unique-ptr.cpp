@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 1 —— 用 unique_ptr 管理对象
 // 参考实现（题解分离：题目见 README.md）
 // 对应 roadmap 练习"用 unique_ptr 管理对象"
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-01-unique-ptr.cpp -o sol-01
 // 运行：./sol-01
 // 验证状态：已验证

@@ -1,5 +1,5 @@
 /* exercises/sol-03-recursion.c —— 递归阶乘与斐波那契参考实现
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 sol-03-recursion.c -o sol03
  * 运行：./sol03   （输入一个非负整数，如 5）
  * 已验证：本环境编译零警告，输入 5 输出 5! = 120 / fib(5) = 5

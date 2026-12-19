@@ -5,7 +5,7 @@
 //   nprobe/efSearch 增大 → recall 与耗时同向"。
 // 本机无 brew faiss：验证走 /tmp 源码构建（faiss 1.9.0，摘除 OpenMP 依赖 + omp 桩，
 //   单线程 generic 构建）——绝对 QPS 与官方发行版不同，请看曲线不看绝对值。
-// 验证环境：macOS arm64，Faiss 1.9.0（/tmp 源码构建）+ Apple clang 21.0.0。
+// 验证环境：macOS arm64，Faiss 1.9.0（/tmp 源码构建）+ Apple clang。
 // 编译命令：
 //   clang++ -std=c++17 -O2 -Wall -Wextra sol-05-faiss-recall.cpp \
 //       -I/tmp/faiss-install/include -I/tmp/omp-stub \

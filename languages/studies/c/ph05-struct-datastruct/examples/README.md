@@ -1,6 +1,6 @@
 # examples —— 结构体与数据结构阶段完整示例
 
-验证环境：Apple clang 17（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`。
+验证环境：Apple clang（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -12,4 +12,4 @@
 | `ex06-min-heap.c` | 二叉堆：push 上浮 / pop 下沉 O(log n) | `gcc -Wall -Wextra -std=c99 ex06-min-heap.c -o ex06-min-heap` | `./ex06-min-heap` |
 | `ex07-graph-bfs.c` | 图（邻接表）：BFS 最短跳数 | `gcc -Wall -Wextra -std=c99 ex07-graph-bfs.c -o ex07-graph-bfs` | `./ex07-graph-bfs` |
 
-七个示例均已在 Apple clang 17（gcc 兼容）下编译零警告并运行验证（已验证）。
+七个示例均已在 Apple clang（gcc 兼容）下编译零警告并运行验证（已验证）。

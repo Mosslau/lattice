@@ -1,5 +1,5 @@
 // sol-04-summarize.cpp —— 练习 4 参考实现：格式化文本写进「调用者提供的缓冲」
-// 验证环境：Apple clang 21.0.0（C++20）；实测编译零警告、ctypes 断言全绿
+// 验证环境：Apple clang（C++20）；实测编译零警告、ctypes 断言全绿
 // 构建（exercises/ 目录内）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib sol-04-summarize.cpp -o /tmp/libsumm.dylib
 // 运行：python3 sol-04-ctypes.py

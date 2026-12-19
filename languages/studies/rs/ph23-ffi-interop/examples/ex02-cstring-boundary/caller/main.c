@@ -3,7 +3,7 @@
  * 教学点：同一批字节，C 的 strlen 数的是字节数；ex02_bytes_len 与 C 一致；
  * ex02_utf8_chars 才是「字符数」；内嵌 NUL 在 C 侧与 Rust 侧都只认到首个 NUL。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 编译/链接/运行命令（在 examples/ex02-cstring-boundary/ 下执行）：
  *   export PATH="$HOME/.cargo/bin:$PATH"
  *   export CARGO_TARGET_DIR=/tmp/ph23-ex02-target

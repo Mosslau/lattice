@@ -1,6 +1,6 @@
 # examples —— C++ 性能优化与 Profiling 阶段完整示例
 
-验证环境（实测）：macOS arm64，Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`），C++20（libc++）。**全部示例已验证**（双编译器 `-Wall -Wextra` 本机实测：6 个示例编译零警告、运行通过、断言自测全绿、退出码 0）。代码写法以零警告为目标：无裸 new/delete（R.11）、RAII、`const` 优先（Con.1/ES.25）、无魔法数字（ES.45）。**构建产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下命令均在 examples/ 目录内执行。
+验证环境（实测）：macOS arm64，Apple clang（`c++`）+ Homebrew clang（`clang++`），C++20（libc++）。**全部示例已验证**（双编译器 `-Wall -Wextra` 本机实测：6 个示例编译零警告、运行通过、断言自测全绿、退出码 0）。代码写法以零警告为目标：无裸 new/delete（R.11）、RAII、`const` 优先（Con.1/ES.25）、无魔法数字（ES.45）。**构建产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下命令均在 examples/ 目录内执行。
 
 计时类示例（ex01/ex03/ex05/ex06）的**数字是教学证据不是固定规格**：不同 CPU/编译器下相对趋势一致、绝对值会变——这正是主文档反复强调的「先测量、再下结论」。
 

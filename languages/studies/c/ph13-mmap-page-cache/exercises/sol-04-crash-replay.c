@@ -11,7 +11,7 @@
  *   ② 半写入残尾被 长度/CRC 识别, ftruncate 截掉即恢复。
  * 实测: 500 条全部恢复, 残尾停在偏移 16284, 修复后文件恢复可追加。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-04-crash-replay.c -o sol04
 // 运行：./sol04（写 /tmp/ph13-sol04.log 后删除, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）
@@ -146,7 +146,7 @@ int main(void) {
         _exit(0);                          /* 到不了 */
     }
 
-    /* ---- 父进程：确认死因, 然后像存储引擎一样恢复 ---- */
+    /* ---- 父进程：确认死因, 然后像日志系统一样恢复 ---- */
     int status = 0;
     waitpid(pid, &status, 0);
     printf("① 子进程 %s（写入 500 条 + 半条残记录后被 kill -9）\n",

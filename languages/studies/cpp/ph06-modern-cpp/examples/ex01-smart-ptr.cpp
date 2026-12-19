@@ -1,7 +1,7 @@
 // 来源：06-modern-cpp.md 第 6 章示例 1 —— 智能指针管理资源（make_unique / make_shared，RAII 替代裸 new/delete）
 // 一句话说明：unique_ptr 唯一所有权 + move 转移、shared_ptr 共享所有权 + 引用计数、
 //             weak_ptr 观察不持有；对象离开作用域自动释放，全程无手写 delete。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex01-smart-ptr.cpp -o ex01-smart-ptr
 // 运行：./ex01-smart-ptr
 // 验证状态：已验证

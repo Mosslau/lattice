@@ -3,12 +3,12 @@
 // 按行连续求和 vs 按列跨步求和——后者每次取数都跨一整行（16 KB），几乎每次都
 // 错过缓存行且无法被硬件预取利用；本示例把这条差距量化成数字，先测量再下结论。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译（-O3 才谈得上 cache locality；-O0 会让差距失真，教学时请勿用 -O0）：
 //   clang++ -std=c++20 -O3 -Wall -Wextra ex01-cache-line.cpp -o /tmp/ph18cpp-ex01
 // 运行：/tmp/ph18cpp-ex01
 // 预期输出（节选）：见 main() 内注释（逐行打印行主序/列主序耗时与慢倍率）
-// 验证状态：已验证（Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器 -O3
+// 验证状态：已验证（Apple clang 与 Homebrew clang 双编译器 -O3
 //   实测：编译零警告、运行通过、断言行全绿；本机列主序慢约 5.6 倍）
 #include <chrono>
 #include <cmath>

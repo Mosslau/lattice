@@ -3,7 +3,7 @@
  * 增量状态机: 数据分块喂入仍能正确拆帧; 返回 1=完整 frame / 0=还差数据 / -1=长度非法。
  * 实测: 变长块(1,2,3,...)喂入 3 个 frame 全部解出; 截断与超限正确识别。
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 sol-03-frame-parser.c -o sol03
 // 运行：./sol03（变长块喂入 + 截断 + 超限, 退出码 0）
 // 验证状态：已验证（-Wall -Wextra 零警告; 实测输出见文件尾注释）
@@ -103,7 +103,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64）：
+/* 实测输出（Apple clang, macOS arm64）：
  * == 变长块喂入（1,2,3,... 字节）==
  * 解出 frame 1: "ping" (4 字节)
  * 解出 frame 2: "pong" (4 字节)

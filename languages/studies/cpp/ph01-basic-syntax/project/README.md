@@ -31,4 +31,4 @@
 
 ## 验证环境
 
-Apple clang 17.0.0（g++ 兼容），标准 C++17。编译：`g++ -Wall -Wextra -std=c++17 contact_book.cpp -o contact_book`；运行：`./contact_book`。已在本环境验证（编译零警告，上述验收标准逐项通过）。
+Apple clang（g++ 兼容），标准 C++17。编译：`g++ -Wall -Wextra -std=c++17 contact_book.cpp -o contact_book`；运行：`./contact_book`。已在本环境验证（编译零警告，上述验收标准逐项通过）。

@@ -5,7 +5,7 @@
 // 测时纪律：预热 + 多轮取最优；每轮把两个容器的**首元素**都 +1（O(1) 扰动），
 // 让每轮输入略有变化，编译器无法把整段遍历提升到计时循环外。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++（C++20）
+// 验证环境：macOS arm64，Apple clang，libc++（C++20）
 // 编译：clang++ -std=c++20 -O2 -Wall -Wextra sol-01-vector-vs-list.cpp -o /tmp/ph18sol-01
 // 运行：/tmp/ph18sol-01
 // 验证状态：已验证（本机实测：2M 个 int，vector 约 0.24 ms、list 约 1.8 ms，

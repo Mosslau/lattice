@@ -2,7 +2,7 @@
 // 主题：临时对象的析构时机由 C++ 标准规定——默认在"完整表达式"结束时销毁；
 //       绑定到 const 左值引用 / 右值引用时，生命周期延长到引用离开作用域，
 //       但延长有明确边界（不跨函数返回、不跨函数参数）。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex02-temp-lifetime.cpp -o /tmp/ex02
 // 运行：    /tmp/ex02
 // 验证状态：已验证（两种编译器均零警告，输出一致）

@@ -4,7 +4,7 @@
 
 ## 1. 概述
 
-C++ 面向对象阶段的定位是：**能设计清晰的类接口，用封装组织数据，用继承表达 is-a，用组合获得灵活性，用多态实现可扩展的接口**。本阶段的示例与练习以 Page、Block、Segment、IStorage、IIndex、IExecutor 等对象建模为教学壳，其接口设计与分层方法可直接平移到端侧运行时、模型推理后端与信号解码器。
+C++ 面向对象阶段的定位是：**能设计清晰的类接口，用封装组织数据，用继承表达 is-a，用组合获得灵活性，用多态实现可扩展的接口**。本阶段的示例与练习以 Page、Block、Segment、ISignalBuffer、ISignalIndex、IModelExecutor 等对象建模为教学壳，其接口设计与分层方法可直接平移到端侧运行时、模型推理后端与信号解码器。
 
 | 核心维度 | 覆盖内容 |
 |----------|---------|
@@ -129,14 +129,14 @@ private:
 多态通过基类指针/引用调用派生类实现的虚函数完成。抽象类包含纯虚函数，不能直接实例化，适合作为接口。
 
 ```cpp
-class IStorage {
+class ISignalBuffer {
 public:
-    virtual ~IStorage() = default;
+    virtual ~ISignalBuffer() = default;
     virtual void put(const std::string& k, const std::string& v) = 0;
     virtual std::string get(const std::string& k) = 0;
 };
 
-class MemoryStorage : public IStorage {
+class MemorySignalBuffer : public ISignalBuffer {
 public:
     void put(const std::string& k, const std::string& v) override { store_[k] = v; }
     std::string get(const std::string& k) override {
@@ -229,7 +229,7 @@ Derived()
 | 场景 | 涉及知识点 | 示例 |
 |------|-----------|------|
 | 数据建模 | class、访问控制、构造/析构 | Student、Page、Block |
-| 接口抽象 | 抽象类、纯虚函数 | IStorage、IIndex、IExecutor |
+| 接口抽象 | 抽象类、纯虚函数 | ISignalBuffer、ISignalIndex、IModelExecutor |
 | 可扩展设计 | 继承 + 多态 | 不同存储后端实现同一接口 |
 | 共享状态 | static 成员 | 全局计数器、日志级别 |
 | 资源管理 | 析构函数释放资源 | Buffer、文件句柄包装 |
@@ -291,14 +291,14 @@ private:
 
 class Block {
 public:
-    void add_page(const Page& page) { pages_.push_back(page); }
+    void add_page(const Page& page) { buffers_.push_back(page); }
     size_t total_size() const {
         size_t sum = 0;
-        for (const auto& p : pages_) sum += p.size();
+        for (const auto& p : buffers_) sum += p.size();
         return sum;
     }
 private:
-    std::vector<Page> pages_;
+    std::vector<Page> buffers_;
 };
 
 class Segment {
@@ -360,57 +360,57 @@ int main() {
 }
 ```
 
-### 示例 4：IStorage / IExecutor 抽象接口
+### 示例 4：ISignalBuffer / IModelExecutor 抽象接口
 
-完整文件：`examples/ex04-istorage-iexecutor.cpp`
+完整文件：`examples/ex04-signal-buffer-model.cpp`
 
 ```cpp
 #include <iostream>
 #include <string>
 #include <unordered_map>
 
-class IStorage {
+class ISignalBuffer {
 public:
-    virtual ~IStorage() = default;
-    virtual void write(int page_id, const std::string& data) = 0;
-    virtual std::string read(int page_id) = 0;
+    virtual ~ISignalBuffer() = default;
+    virtual void write(int frame_id, const std::string& data) = 0;
+    virtual std::string read(int frame_id) = 0;
 };
 
-class MemoryStorage : public IStorage {
+class MemorySignalBuffer : public ISignalBuffer {
 public:
-    void write(int page_id, const std::string& data) override {
-        pages_[page_id] = data;
+    void write(int frame_id, const std::string& data) override {
+        buffers_[frame_id] = data;
     }
-    std::string read(int page_id) override {
-        auto it = pages_.find(page_id);
-        return it == pages_.end() ? "" : it->second;
+    std::string read(int frame_id) override {
+        auto it = buffers_.find(frame_id);
+        return it == buffers_.end() ? "" : it->second;
     }
 private:
-    std::unordered_map<int, std::string> pages_;
+    std::unordered_map<int, std::string> buffers_;
 };
 
-class IExecutor {
+class IModelExecutor {
 public:
-    virtual ~IExecutor() = default;
+    virtual ~IModelExecutor() = default;
     virtual void execute(const std::string& plan) = 0;
 };
 
-class ScanExecutor : public IExecutor {
+class RuleExecutor : public IModelExecutor {
 public:
     void execute(const std::string& plan) override {
-        std::cout << "ScanExecutor running: " << plan << "\n";
+        std::cout << "RuleExecutor running: " << plan << "\n";
     }
 };
 
-void run_plan(IExecutor& exec, const std::string& plan) { exec.execute(plan); }
+void run_model(IModelExecutor& exec, const std::string& plan) { exec.execute(plan); }
 
 int main() {
-    MemoryStorage storage;
-    storage.write(1, "page content");
+    MemorySignalBuffer storage;
+    storage.write(1, "can frame bytes");
     std::cout << "read: " << storage.read(1) << "\n";
 
-    ScanExecutor scanner;
-    run_plan(scanner, "table_scan users");
+    RuleExecutor scanner;
+    run_model(scanner, "decode_speed");
     return 0;
 }
 ```

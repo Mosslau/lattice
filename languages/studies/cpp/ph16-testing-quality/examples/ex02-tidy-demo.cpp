@@ -1,7 +1,7 @@
 // examples/ex02-tidy-demo.cpp —— clang-tidy 演示：坏版本触发 4 类规则 5 条告警
 // （modernize-use-nullptr 两处：lookup_env 的 return 与 main 的 == 比较，代码内已标注释），
 // -DEX02_FIXED 为修复版
-// 验证环境：clang-tidy 21.1.8（/opt/homebrew/opt/llvm/bin/clang-tidy），Apple clang 21.0.0
+// 验证环境：clang-tidy 21.1.8（/opt/homebrew/opt/llvm/bin/clang-tidy），Apple clang
 // 运行前提：坏版本（默认）专门给 clang-tidy 看，刻意违反 4 类规则（共 5 条告警）
 //           （编译时还会自带 1 条 -Wrange-loop-construct 警告——教学点：编译器自身
 //           是第一道静态分析，clang-tidy 是第二道、规则更多）；

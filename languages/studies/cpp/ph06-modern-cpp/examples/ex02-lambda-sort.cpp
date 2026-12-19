@@ -1,7 +1,7 @@
 // 来源：06-modern-cpp.md 第 6 章示例 2 —— 用 lambda 定义排序规则与回调（std::sort + capture）
 // 一句话说明：lambda 就地定义降序排序规则；按值捕获外部阈值做过滤；
 //             std::function 类型擦除包装回调。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-lambda-sort.cpp -o ex02-lambda-sort
 // 运行：./ex02-lambda-sort
 // 验证状态：已验证

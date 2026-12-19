@@ -1,6 +1,6 @@
 // 来源：06-file-io.md 第 6 章示例 5 —— append-only 日志文件
 // 对应 roadmap 练习"日志系统"与推荐项目"append-only 数据文件"
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex05-append-log.c -o ex05-append-log
 // 运行：./ex05-append-log   （生成 app.log；运行产物验证后清理）
 // 验证状态：已验证

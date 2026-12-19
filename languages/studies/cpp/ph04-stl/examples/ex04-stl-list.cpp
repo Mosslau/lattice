@@ -1,7 +1,7 @@
 // 来源：04-stl.md 第 6 章示例 4 —— 用 STL 重写链表操作（list vs vector 对比）
 // 一句话说明：ph02 手动实现的链表查找/插入/删除，在 STL 中由 std::list 与
 //             <algorithm> 直接提供；同逻辑用 std::vector 写更贴近默认选择。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex04-stl-list.cpp -o ex04-stl-list
 // 运行：./ex04-stl-list
 // 验证状态：已验证

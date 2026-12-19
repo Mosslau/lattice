@@ -1,5 +1,5 @@
 // math.cpp —— CMake 多目标示例：实现
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建：由 ex06-cmake/CMakeLists.txt 的 add_library(math ...) 负责
 #include "math.h"
 

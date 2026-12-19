@@ -3,7 +3,7 @@
 //              可变句柄 label() 保留非 const 版本并补 const 版本（const& 返回），
 //              用成员指针类型断言 + const 对象实测验证。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [A] 修复前：name() 未标 const，const 对象调用是编译错误
 //     （旧代码 Device::name 没有 const 限定——cs.name() 无法编译）
 //   [B] 修复后：只读成员全部 const，成员指针类型断言通过
@@ -16,7 +16,7 @@
 //     label 已改为 main-pump
 //     非 const 句柄 = std::string&；const 句柄 = const std::string&
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-01-add-const-member-functions.cpp -o /tmp/ph14-sol-01
 // 运行：    /tmp/ph14-sol-01
 // 验证状态：已验证（两种编译器均零警告，输出一致）

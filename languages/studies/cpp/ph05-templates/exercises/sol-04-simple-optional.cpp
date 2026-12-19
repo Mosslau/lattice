@@ -2,7 +2,7 @@
 // 一句话说明：用 std::unique_ptr<T> 持有值实现最小 Optional<T>：
 //             拷贝=深拷贝（Rule of Five），移动=默认，空态 value() 抛异常。
 // 说明：std::unique_ptr 完整语义属于 ph06 智能指针阶段，这里只借用其 RAII 释放能力。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-04-simple-optional.cpp -o sol-04-simple-optional
 // 运行：./sol-04-simple-optional
 // 验证状态：已验证

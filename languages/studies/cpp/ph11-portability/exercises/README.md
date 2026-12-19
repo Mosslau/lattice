@@ -1,6 +1,6 @@
 # exercises —— 标准、编译器与可移植性阶段练习
 
-完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中，做完再看。验证环境：Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`c++ -std=c++20 -Wall -Wextra`；本机无 GCC/MSVC，涉及这两家的条目如实标注「未在本环境验证」。练习 1~3 与 roadmap ph11「练习」小节的三个承诺一一对应，练习 4/5 覆盖 roadmap「学习内容」中的固定宽度类型与字节序。
+完成顺序建议：按 1~5 顺序完成。参考实现在 `sol-*` 文件中，做完再看。验证环境：Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`c++ -std=c++20 -Wall -Wextra`；本机无 GCC/MSVC，涉及这两家的条目如实标注「未在本环境验证」。练习 1~3 与 roadmap ph11「练习」小节的三个承诺一一对应，练习 4/5 覆盖 roadmap「学习内容」中的固定宽度类型与字节序。
 
 ## 练习 1：同一份代码双编译器编译，对齐告警（★）
 
@@ -10,7 +10,7 @@
   - 分别用 `c++` 与 `clang++` 编译（`-std=c++20 -Wall -c`），把两家的告警措辞记下来对照
   - 修复两处笔误，重编译确认两家都零警告
 - **验收**：能说出修复前两处告警的措辞差异；修复后 `c++` 与 `clang++` 都零警告、运行输出符合预期
-- **提示**：本机两家都是 clang，诊断措辞一致（实测 `-Wparentheses` / `-Wtautological-constant-compare`，链式比较在 clang 21 下甚至是 error）；若在真 GCC 上编译，告警命名会不同（如 `-Wbool-compare`）——GCC 侧未在本环境验证。告警对齐的核心是"同批代码三套编译器都过"，MSVC 用 `/W4 /WX`
+- **提示**：本机两家都是 clang，诊断措辞一致（实测 `-Wparentheses` / `-Wtautological-constant-compare`，链式比较在 Apple clang 下甚至是 error）；若在真 GCC 上编译，告警命名会不同（如 `-Wbool-compare`）——GCC 侧未在本环境验证。告警对齐的核心是"同批代码三套编译器都过"，MSVC 用 `/W4 /WX`
 
 ## 练习 2：为平台 API 写适配层（★★）
 

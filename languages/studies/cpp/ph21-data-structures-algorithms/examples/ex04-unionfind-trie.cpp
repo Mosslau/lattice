@@ -1,7 +1,7 @@
 // ex04-unionfind-trie.cpp —— 两个 STL 无等价物的手写结构：并查集 + Trie
 // 对应主文档 3.6/3.7。教学点：并查集 = 两个 vector 装下的森林（路径压缩 + 按大小合并，
 // 均摊 O(α(n))）；Trie = 指针树但所有权必须 RAII（子节点 unique_ptr，析构自动递归）。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex04-unionfind-trie.cpp -o /tmp/ph21-ex04 && /tmp/ph21-ex04
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <array>

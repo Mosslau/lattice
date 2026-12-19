@@ -6,7 +6,7 @@
  * 3. getpid 的差异(POSIX vs _getpid)同样用 #ifdef 收进小封装;
  * 4. 时间/文件/可变参数(ISO C)与轮转(remove/rename, ISO C)天然跨平台
  *
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 -pthread
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64），-Wall -Wextra -std=c11 -pthread
  * 编译：make（或 cc -Wall -Wextra -std=c11 -pthread -c log.c -o log.o）
  * 运行/测试：make test
  * 验证状态：已验证（POSIX 分支构建零警告, make test 自检通过, 连续运行 20 次

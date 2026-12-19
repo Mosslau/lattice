@@ -2,7 +2,7 @@
 // 一句话说明：LRU（Least Recently Used）Cache，order_ 维护访问序、table_ 做 O(1) 定位，
 //             get/put 均 O(1)，超容量时淘汰最久未使用项。
 // 模板类实现必须放在头文件（实例化时需要完整定义），这是模板与普通类 .cpp/.h 分离的差异。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 main.cpp -o lru_cache
 // 验证状态：已验证
 #ifndef TENET_CPP_PH04_LRU_CACHE_H

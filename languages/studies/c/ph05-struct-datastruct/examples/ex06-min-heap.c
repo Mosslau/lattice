@@ -1,6 +1,6 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 6 —— 二叉堆（任务优先级队列）
 // 设计要点：堆用数组存完全二叉树——父 i 的子 2i+1/2i+2；push 上浮、pop 下沉均 O(log n)
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex06-min-heap.c -o ex06-min-heap
 // 运行：./ex06-min-heap
 // 验证状态：已验证

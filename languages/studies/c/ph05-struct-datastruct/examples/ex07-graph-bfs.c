@@ -1,6 +1,6 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 7 —— 图（邻接表）BFS 最短跳数
 // 设计要点：邻接表 = 指针数组 + 每顶点一条链表；BFS 第一次到达即最短跳数
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex07-graph-bfs.c -o ex07-graph-bfs
 // 运行：./ex07-graph-bfs
 // 验证状态：已验证

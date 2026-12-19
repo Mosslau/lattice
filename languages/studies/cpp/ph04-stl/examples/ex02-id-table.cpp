@@ -1,7 +1,7 @@
 // 来源：04-stl.md 第 6 章示例 2 —— ID 查询表（unordered_map 带 struct 值）
 // 一句话说明：用 std::unordered_map<int, Record> 做 ID → 记录的 O(1) 查找表，
 //             演示 find 命中/未命中的两种处理路径。
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex02-id-table.cpp -o ex02-id-table
 // 运行：./ex02-id-table
 // 验证状态：已验证

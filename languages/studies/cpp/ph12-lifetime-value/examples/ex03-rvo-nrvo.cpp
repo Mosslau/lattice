@@ -5,7 +5,7 @@
 //       本文件只用 C++11 兼容写法，可在 -std=c++14/17/20 与 -O0/-O2/-O3、
 //       -fno-elide-constructors 下交叉编译，对比拷贝/移动计数。
 //       定义 PH12_ANTIPATTERN 后额外编译 make_move 反模式用例（产生 1 条预期告警）。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++）
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++）
 // 编译：    c++ -std=c++20 -Wall -Wextra -O0 ex03-rvo-nrvo.cpp -o /tmp/ex03-O0
 //           c++ -std=c++20 -Wall -Wextra -O2 ex03-rvo-nrvo.cpp -o /tmp/ex03-O2
 //           c++ -std=c++20 -Wall -Wextra -fno-elide-constructors ex03-rvo-nrvo.cpp -o /tmp/ex03-noelide
@@ -58,10 +58,10 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   c++ -std=c++20 -Wall -Wextra -O0/-O2/-O3（默认构建，零警告）：
 //     [RVO prvalue]   ctor / got id=0 / dtor                    ← 0 拷贝 0 移动（C++17 保证省略）
-//     [NRVO named]    ctor / got id=0 / dtor                    ← 0 拷贝 0 移动（clang 21 在 -O0 也做 NRVO）
+//     [NRVO named]    ctor / got id=0 / dtor                    ← 0 拷贝 0 移动（Apple clang 在 -O0 也做 NRVO）
 //   c++ -std=c++20 -fno-elide-constructors（默认构建）：
 //     [RVO prvalue]   ctor / got id=0 / dtor                    ← 保证省略不受 -fno-elide-constructors 影响
 //     [NRVO named]    ctor / MOVE / dtor / got id=0 / dtor      ← NRVO 被关闭 → 出现一次移动

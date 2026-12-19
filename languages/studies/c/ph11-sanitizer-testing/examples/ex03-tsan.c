@@ -6,7 +6,7 @@
  *    race : 无锁自增 → WARNING: ThreadSanitizer: data race, 中止(退出码 134)
  *    fixed: 加互斥锁自增 → 零报告, 稳定输出 counter = 200000(退出码 0)
  * 编译: cc -Wall -Wextra -std=c11 -fsanitize=thread -g ex03-tsan.c -o ex03
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 验证状态: 已验证（race 报告与 fixed 输出见 README 表格与主文档示例 3）
  * 注: 锁设计与内存序分析不属于本阶段（见主文档边界声明）, 这里只用锁
  *     证明"TSan 能检测→修复后复跑零报告"的闭环。

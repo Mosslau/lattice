@@ -4,7 +4,7 @@
 
 ## 1. 概述
 
-C 与 C++ / Python / Rust 互操作阶段是 C 学习路线中"从库到生态"的关卡。目标（roadmap §14）：**理解 C ABI 的边界，用 C 作为跨语言接口层**。ph07 讲过动态库的编译链接，ph09 讲过定宽整数与可移植类型，ph12 讲过二进制格式的字节序纪律，ph13 用 kvlog 库验证了可靠文件 IO——本阶段回答它们共同缺的那一环：**C 的函数与数据怎么穿过语言边界，被 C++、Python、Rust 可靠地调用**。
+C 与 C++ / Python / Rust 互操作阶段是 C 学习路线中"从库到生态"的关卡。目标（roadmap §14）：**理解 C ABI 的边界，用 C 作为跨语言接口层**。ph07 讲过动态库的编译链接，ph09 讲过定宽整数与可移植类型，ph12 讲过二进制格式的字节序纪律，ph13 用 slog 库验证了可靠文件 IO——本阶段回答它们共同缺的那一环：**C 的函数与数据怎么穿过语言边界，被 C++、Python、Rust 可靠地调用**。
 
 | 核心维度 | 覆盖内容 |
 |----------|---------|
@@ -17,7 +17,7 @@ C 与 C++ / Python / Rust 互操作阶段是 C 学习路线中"从库到生态"�
 | 错误码与错误消息 | 0 成功/负数错误；err_out 出参；strerror 式消息函数；不用 errno |
 | 跨语言所有权规则 | 字符串/数组/结构体的三种所有权约定；POD 结构体跨语言布局一致 |
 
-这个阶段只涉及 C ABI 与跨语言互操作——头文件接口、动态库导出符号、C++ / Python / Rust 三方的调用与包装、opaque pointer 与 create/destroy、错误码与错误消息、跨语言所有权约定，**不涉及完整的状态机/回调框架/宏技巧与 API 工程化（ph15 高级 C 与代码质量阶段，roadmap 第 15 节）、完整存储引擎实现（不在本 C 路线范围）和网络 socket 编程（ph08）** — 那些是 ph15 高级 C 与代码质量阶段、ph16 嵌入式、车载与端侧 AI 基础阶段和 ph08 Linux 系统编程阶段的内容；互操作中用到的 mmap/fsync 语义（ph13）、二进制字节序与 padding（ph12）只引用不展开；Python 的 C 扩展（写 CPython 扩展模块）只做与 ctypes 的取舍对比，具体写法（PyObject 引用计数、setup.py）不展开；Rust 的 bindgen/cbindgen 自动化工具只做提及。
+这个阶段只涉及 C ABI 与跨语言互操作——头文件接口、动态库导出符号、C++ / Python / Rust 三方的调用与包装、opaque pointer 与 create/destroy、错误码与错误消息、跨语言所有权约定，**不涉及完整的状态机/回调框架/宏技巧与 API 工程化（ph15 高级 C 与代码质量阶段，roadmap 第 15 节）、完整持久化系统实现（不在本 C 路线范围）和网络 socket 编程（ph08）** — 那些是 ph15 高级 C 与代码质量阶段、ph16 嵌入式、车载与端侧 AI 基础阶段和 ph08 Linux 系统编程阶段的内容；互操作中用到的 mmap/fsync 语义（ph13）、二进制字节序与 padding（ph12）只引用不展开；Python 的 C 扩展（写 CPython 扩展模块）只做与 ctypes 的取舍对比，具体写法（PyObject 引用计数、setup.py）不展开；Rust 的 bindgen/cbindgen 自动化工具只做提及。
 
 ## 2. 来源与演变
 
@@ -36,7 +36,7 @@ C 与 C++ / Python / Rust 互操作阶段是 C 学习路线中"从库到生态"�
 | cbindgen | 2018 | 从 Rust 源码生成 C 头文件，反向 FFI（Rust 实现、C 头文件输出）的工程化 |
 | Rust 2024 版（unsafe extern 块） | 2024 | `extern "C"` 块在 2024 edition 下必须写 `unsafe extern "C"`——边界显式化 |
 
-本文示例以 **C11 + C++17 + Python 3.13（ctypes）+ Rust 1.92（edition 2021）** 为基线（四门语言当前稳定版本，覆盖"哪一端的语法都可能升级，但 C ABI 不动"的现实；C11 与全库 ph09/ph12/ph13 同一口径）。验证工具链：**Apple clang 21.0.0（`cc` / `c++`，macOS arm64）+ Python 3.13.9 + rustc 1.92.0**。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告、C++ 代码 `c++ -Wall -Wextra -std=c++17` 零警告、Rust 代码 `rustc -D warnings` 零警告；**每个调用方（C / C++ / Python / Rust）都在本机真实编译运行验证**，文档引用的输出均为实测。C ABI 是几十年来最稳定的接口层：**变化的是各语言的 FFI 语法（Python 2.5 的 ctypes → 3.13 仍是 ctypes），不是 C 侧的函数签名与数据布局**。
+本文示例以 **C11 + C++17 + Python 3.13（ctypes）+ Rust 1.92（edition 2021）** 为基线（四门语言当前稳定版本，覆盖"哪一端的语法都可能升级，但 C ABI 不动"的现实；C11 与全库 ph09/ph12/ph13 同一口径）。验证工具链：**Apple clang（`cc` / `c++`，macOS arm64）+ Python 3.13.9 + rustc 1.92.0**。全部 C 代码 `cc -Wall -Wextra -std=c11` 零警告、C++ 代码 `c++ -Wall -Wextra -std=c++17` 零警告、Rust 代码 `rustc -D warnings` 零警告；**每个调用方（C / C++ / Python / Rust）都在本机真实编译运行验证**，文档引用的输出均为实测。C ABI 是几十年来最稳定的接口层：**变化的是各语言的 FFI 语法（Python 2.5 的 ctypes → 3.13 仍是 ctypes），不是 C 侧的函数签名与数据布局**。
 
 ## 3. 语法与参数
 
@@ -257,10 +257,10 @@ Rust 侧的纪律（ex04/ex05/project 全部实测）：
 **字符串、数组、结构体都要定义所有权规则**（roadmap 必会概念）——三种约定（ex06 完整演示，C/Python/Rust 三侧输出一致）：
 
 - **约定 1（谁分配谁释放）**：C 分配（malloc），调用方用完必须调 C 侧释放函数（`bufio_str_dup` / `bufio_str_free`）。跨语言时"释放"也必须回到 C 侧——Python 的 GC、Rust 的 drop 都不管 C 的 malloc
-- **约定 2（调用方分配，C 只写）**：缓冲区由调用方分配（Python `create_string_buffer` / Rust `Vec<u8>`，ex06-rs 用 `vec![0u8; 32]`；栈上 `[u8; N]` 数组亦可，见 project/rs_kvdb 的 `[0u8; 64]`），C 只往里面写（`bufio_str_copy`）——缓冲区的生命周期天然归调用方
+- **约定 2（调用方分配，C 只写）**：缓冲区由调用方分配（Python `create_string_buffer` / Rust `Vec<u8>`，ex06-rs 用 `vec![0u8; 32]`；栈上 `[u8; N]` 数组亦可，见 project/rs_sigdb 的 `[0u8; 64]`），C 只往里面写（`bufio_str_copy`）——缓冲区的生命周期天然归调用方
 - **约定 3（C 只读借用）**：C 借用调用方的数据（`bufio_sum` 借用数组）或借出内部指针（`session_name`）——借用期间双方都要保证对方数据存活，注释写明"不得 free / 不得修改"
 
-**ABI 稳定比源码语法更重要**（roadmap 必会概念）：跨语言边界的每一端都可能不再重新编译，所以——函数签名（参数个数/类型/顺序）改了，对端崩溃；结构体加字段，对端布局错位；导出符号改名，对端链接失败；错误码改值，对端判断全错。**稳定性来自"不变量"**：用定宽类型（不变量 = 宽度）、opaque 句柄（不变量 = 布局可藏）、create/destroy（不变量 = 所有权闭环）、版本化错误码（不变量 = 数值语义）。这也正是 ph13 之后把 kvlog 升级为 C ABI 库（project/）的价值。
+**ABI 稳定比源码语法更重要**（roadmap 必会概念）：跨语言边界的每一端都可能不再重新编译，所以——函数签名（参数个数/类型/顺序）改了，对端崩溃；结构体加字段，对端布局错位；导出符号改名，对端链接失败；错误码改值，对端判断全错。**稳定性来自"不变量"**：用定宽类型（不变量 = 宽度）、opaque 句柄（不变量 = 布局可藏）、create/destroy（不变量 = 所有权闭环）、版本化错误码（不变量 = 数值语义）。这也正是 ph13 之后把 slog 的落盘纪律升级为 C ABI 信号缓存库（project/ 的 sigdb）的价值。
 
 ## 4. 底层原理
 
@@ -315,7 +315,7 @@ C 侧分配:  bufio_str_dup ──▶ 堆内存 ──只能由──▶ bufio_s
 
 | 场景 | 用什么 | 依据 |
 |------|--------|------|
-| 插件系统 / 语言边界（数据库、编辑器、游戏引擎） | C ABI 动态库 + opaque 句柄 | 任何语言都能调；句柄藏住内部状态（project/ 的 kvdb 即 C ABI KV 插件接口） |
+| 插件系统 / 语言边界（数据库、编辑器、游戏引擎） | C ABI 动态库 + opaque 句柄 | 任何语言都能调；句柄藏住内部状态（project/ 的 sigdb 即 C ABI 信号缓存插件接口） |
 | Python 高性能计算 / 调现成 C 库 | ctypes（或 C 扩展） | 计算密集部分下沉 C；ctypes 零编译链、不改解释器（3.6） |
 | Rust 安全地调 C 系统库 | extern "C" + unsafe 封装 + 类型化错误 | 把 C 错误码在边界映射成 Result，业务代码不碰裸指针（3.7/sol-03） |
 | C++ 项目嵌入 C 库 | extern "C" 头文件 + RAII 包装 | 避免 mangling；RAII 把 create/destroy 变成构造/析构（3.5/ex05-cpp/sol-02） |
@@ -333,7 +333,7 @@ C 侧分配:  bufio_str_dup ──▶ 堆内存 ──只能由──▶ bufio_s
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示（唯一例外 ex02-mangle-fail 是演示链接失败的"故意出错"用例，其文件头注释写明了运行前提）；可任意编译运行。以下所有实测输出来自 Apple clang 21.0.0 + Python 3.13.9 + rustc 1.92.0（macOS arm64）；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示（唯一例外 ex02-mangle-fail 是演示链接失败的"故意出错"用例，其文件头注释写明了运行前提）；可任意编译运行。以下所有实测输出来自 Apple clang + Python 3.13.9 + rustc 1.92.0（macOS arm64）；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
 
 ### 示例 1：C 动态库与导出符号（nm 实测）
 
@@ -343,7 +343,7 @@ C 侧分配:  bufio_str_dup ──▶ 堆内存 ──只能由──▶ bufio_s
 
 ```c
 // examples/ex01-c-main.c —— C 主程序调用 libcalc 动态库（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
     int32_t sum = calc_add(20, 22);
     int32_t prod = calc_mul(6, 7);
     int32_t q = 0;
@@ -382,7 +382,7 @@ calc_strlen(hello) = 5
 
 ```cpp
 // examples/ex02-cpp-main.cpp —— C++ 调 C（calc.h 自带 extern "C" 守卫，已验证）
-// 验证环境：Apple clang 21.0.0（c++，macOS arm64）
+// 验证环境：Apple clang（c++，macOS arm64）
 int main() {
     std::int32_t sum = calc_add(20, 22);          /* 按 C 函数直接调用 */
     std::int32_t q = 0;
@@ -417,7 +417,7 @@ c: after set, greet() = hello from C!
 
 ```python
 # examples/ex03-py-ctypes.py —— Python 用 ctypes 调用 libcalc（已验证）
-# 验证环境：Python 3.13.9 + Apple clang 21.0.0（macOS arm64）
+# 验证环境：Python 3.13.9 + Apple clang（macOS arm64）
 out = ctypes.c_int32()
 rc = lib.calc_div(84, 2, ctypes.byref(out))
 assert rc == 0 and out.value == 42, f"div(84,2): rc={rc} out={out.value}"
@@ -448,7 +448,7 @@ py-ctypes: add(20,22)=42 add(-1,1)=0 div(84,2)=rc0/42 div(1,0)=rc-1 strlen(hello
 
 ```rust
 // examples/ex04-rs-ffi.rs —— Rust 用 extern "C" 调用 libcalc（已验证）
-// 验证环境：rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）
+// 验证环境：rustc 1.92.0 + Apple clang（macOS arm64）
     let mut q: i32 = 0;
     let rc = unsafe { calc_div(84, 2, &mut q) };
     assert_eq!((rc, q), (0, 42), "calc_div(84,2) 结果不符");
@@ -480,7 +480,7 @@ rs-ffi: calc_add(20,22)=42 calc_div(84,2)=rc0/42 calc_div(1,0)=rc-1 strlen(hello
 
 ```c
 // examples/ex05-c-handle.c —— C 调用 session 句柄库（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
     session_t *s = session_create("c-caller", &err);
     if (s == NULL) {
         printf("create 失败: %s\n", session_strerror(err));
@@ -525,7 +525,7 @@ rs:  create 成功 name=rs-caller   total=42   空 name → NULL, err=-1 msg=inv
 
 ```c
 // examples/ex06-c-ownership.c —— 三种所有权约定的 C 侧对照（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
     /* 约定 1：C 分配、C 释放 */
     char *dup = bufio_str_dup("malloc'd by C");
     printf("约定1: dup=%s\n", dup);
@@ -614,7 +614,7 @@ Rust:   rs 约定1: dup=malloc'd by C  rs 约定2: buf=caller buffer need=13  rs
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**kvdb——C ABI KV 库（WAL 持久化）**——对应 roadmap ph14「推荐项目」三个之一体（C ABI KV 插件接口 + Python 调用 C buffer 解析库 + Rust 调用 C WAL 库）：一个 `cc -Wall -Wextra -std=c11` 零警告的 C ABI 库，被 C CLI（22 项断言自测）、Python ctypes、Rust extern "C" 三方真实调用，覆盖本阶段全部核心概念（opaque 句柄、create/destroy、错误码/消息、所有权、简单稳定类型、WAL 回放持久化），并把 ph13 的 append-only log 升级为可跨语言调用的 WAL 底座。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**sigdb——车载信号缓存 C ABI 库**——对应 roadmap ph14「推荐项目」三个之一体（C ABI 信号缓存插件接口 + Python 调用 C buffer 解析库 + Rust 调用 C 信号解码库）：一个 `cc -Wall -Wextra -std=c11` 零警告的 C ABI 库，被 C CLI、Python ctypes、Rust extern "C" 三方真实调用，覆盖本阶段全部核心概念（opaque 句柄、create/destroy、错误码/消息、所有权、简单稳定类型、跨语言状态读写）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make test` 三方全过退出码 0、`make clean` 零残留）

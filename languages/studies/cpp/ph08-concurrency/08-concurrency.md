@@ -33,7 +33,7 @@ C++20 继续补齐高层抽象：**jthread**（析构自动 join + stop_token �
 | C++14/17 | ISO C++14/17 | shared_timed_mutex / shared_mutex、并行算法起步 |
 | C++20 | ISO C++20 | jthread / stop_token、semaphore / latch / barrier、协程 |
 
-本文示例以 **C++20** 为基线（jthread、semaphore、latch、barrier 与协程均为 C++20 引入，是本阶段的核心增量），验证工具链 Apple clang 21（g++ 兼容），编译选项 `-std=c++20 -Wall -Wextra -pthread`。线程库自 C++11 定型以来接口高度稳定——C++14/17/20 只做加法，这个阶段的语法是 C++ 并发中最稳定的部分。
+本文示例以 **C++20** 为基线（jthread、semaphore、latch、barrier 与协程均为 C++20 引入，是本阶段的核心增量），验证工具链 Apple clang（g++ 兼容），编译选项 `-std=c++20 -Wall -Wextra -pthread`。线程库自 C++11 定型以来接口高度稳定——C++14/17/20 只做加法，这个阶段的语法是 C++ 并发中最稳定的部分。
 
 ## 3. 语法与参数
 
@@ -372,7 +372,7 @@ int main() {
 }
 ```
 
-要点（编译：GCC 10 需显式开启 `-fcoroutines`，GCC 11 起 `-std=c++20` 默认启用协程；基线 Apple clang 21 无需该 flag）：
+要点（编译：GCC 10 需显式开启 `-fcoroutines`，GCC 11 起 `-std=c++20` 默认启用协程；基线 Apple clang 无需该 flag）：
 
 - **必会概念：C++20 协程是无栈协程，编译器将函数体转换为可恢复状态机**（见 4.5）
 - `co_await` 挂起/恢复（等一个异步结果）；`co_return` 结束并返回值；`co_yield` 逐个产出值
@@ -465,7 +465,7 @@ C++20 协程的无栈（stackless）实现，本质是**编译期状态机转换
 
 ## 6. 代码示例
 
-> 说明：每个示例的完整可运行文件在 [`examples/`](./examples/) 目录（ex01~ex06，与下面示例 1~6 一一对应），验证环境 Apple clang 21（g++ 兼容），编译命令统一 `c++ -std=c++20 -Wall -Wextra -pthread`（示例 6 是故意出错示例，需 `-fsanitize=thread`，命令见 examples/README.md）。全部示例已在本环境编译零警告并运行验证（已验证）。
+> 说明：每个示例的完整可运行文件在 [`examples/`](./examples/) 目录（ex01~ex06，与下面示例 1~6 一一对应），验证环境 Apple clang（g++ 兼容），编译命令统一 `c++ -std=c++20 -Wall -Wextra -pthread`（示例 6 是故意出错示例，需 `-fsanitize=thread`，命令见 examples/README.md）。全部示例已在本环境编译零警告并运行验证（已验证）。
 
 ### 示例 1：多线程计数器（mutex 保护 + 对比 atomic）
 

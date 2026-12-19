@@ -1,7 +1,7 @@
 // ex04-symbols.cpp —— 符号表观察：nm / objdump 视角
 // 本文件故意放置了"全局函数/静态函数/非零初始化全局/零初始化全局/静态变量"各一种，
 // 编译成目标文件后用 nm / objdump 观察符号表里的类型字母。
-// 验证环境：Apple clang 21（g++ 兼容），C++20（本机 nm/objdump 为 LLVM 实现，Mach-O 格式）
+// 验证环境：Apple clang（g++ 兼容），C++20（本机 nm/objdump 为 LLVM 实现，Mach-O 格式）
 // 编译：c++ -std=c++20 -Wall -Wextra -c ex04-symbols.cpp -o ex04-symbols.o
 // 观察：nm ex04-symbols.o            （T=全局函数 t=静态函数 D=数据段全局
 //                                     S=零初始化全局（__common） b=静态变量 U=未定义）

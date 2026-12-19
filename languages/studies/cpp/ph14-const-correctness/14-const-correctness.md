@@ -29,7 +29,7 @@
 | C++14/17 | 2014/2017 | C++17 `std::string_view` 进入标准库——**只读视图成为一等接口元素**；`std::as_const` 补位 |
 | C++20 | 2020 | `std::span` 进入标准库（连续内存只读/读写视图）；const 相关规则稳定无变化 |
 
-本文示例以 **C++20** 为基线（与 ph11/ph12/ph13 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；本阶段用到的 `std::string_view` 需 C++17+、`std::span` 需 C++20，均在 C++20 内），验证工具链为 **Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。const 的类型系统规则（C++98 定型）与只读视图（C++17/20 定型）是这门语言**最稳定**的部分——学会了长期复用，不会随编译器升级失效。
+本文示例以 **C++20** 为基线（与 ph11/ph12/ph13 一致：roadmap 主线使用 C++20，`-std=c++20` 是稳定度与功能的平衡点；本阶段用到的 `std::string_view` 需 C++17+、`std::span` 需 C++20，均在 C++20 内），验证工具链为 **Apple clang（`c++`）+ Homebrew clang（`clang++`）**，全部示例已在本环境实际编译运行验证（已验证）；GCC/MSVC 本机没有对应编译器，涉及这两家的行为如实标注「未在本环境验证」。const 的类型系统规则（C++98 定型）与只读视图（C++17/20 定型）是这门语言**最稳定**的部分——学会了长期复用，不会随编译器升级失效。
 
 ## 3. 语法与参数
 
@@ -326,7 +326,7 @@ struct Registry {
 
 ## 6. 代码示例
 
-> 说明：示例均在本机（macOS arm64，Apple clang 21.0.0 + Homebrew clang 21.1.8）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`，双编译器零警告、输出一致。**ex04 的 `-DPH14_CONST_UB` 是故意出错路径**：修改真正 const 对象是未定义行为，必须单独编译运行，实测 O0 下 Bus error: 10（SIGBUS，退出码 138）、O2 下常量折叠打印 42。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
+> 说明：示例均在本机（macOS arm64，Apple clang + Homebrew clang）实际编译运行验证（已验证），编译命令一律 `-std=c++20 -Wall -Wextra`，双编译器零警告、输出一致。**ex04 的 `-DPH14_CONST_UB` 是故意出错路径**：修改真正 const 对象是未定义行为，必须单独编译运行，实测 O0 下 Bus error: 10（SIGBUS，退出码 138）、O2 下常量折叠打印 42。完整可运行文件在 [`examples/`](./examples/)，此处展示关键片段。
 
 ### 示例 1：顶层 const 与底层 const（examples/ex01-top-level-low-level-const.cpp）
 

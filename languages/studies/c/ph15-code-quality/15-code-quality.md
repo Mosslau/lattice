@@ -16,7 +16,7 @@
 | handle-based API / opaque pointer | create/destroy 生命周期；结构体藏 .c；借用指针注释；衔接 ph14 的句柄心智 |
 | API 设计与跨平台 | 前缀命名、错误码契约、条件编译平台层、内部零全局状态 |
 
-这个阶段只涉及"纯 C 库/组件怎么写才稳"的方法论与机制，**不涉及未定义行为的系统排查（ph10 未定义行为 UB 与常见坑阶段：越界、悬垂、别名、溢出案例）、Sanitizer 与单测工具链（ph11 Sanitizer / 静态分析 / 单元测试阶段）、字节序与二进制格式的位级处理（ph12 字节序、内存对齐与二进制格式解析阶段）、mmap/fsync/Page Cache 与落盘（ph13 mmap、Page Cache 与可靠文件 IO 阶段）和跨语言 ABI 互操作（ph14 C 与 C++ / Python / Rust 互操作阶段）** — 那些是 ph10/ph11/ph12/ph13/ph14 阶段的内容；完整存储引擎实现属后续深入方向（不在本 C 路线范围）；ph16 [嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)（roadmap 第 16 节）转向 CAN/DBC、环形缓冲与端侧推理内核，本阶段的 ring buffer / frame 解析组件只做"可复用组件 API"的教学载体，落盘与格式细节不展开；平台差异的完整抽象（特征宏清单、LP64/LLP64、GCC/Clang/MSVC 差异）属 ph09 C 标准、编译器与可移植性阶段，本阶段只在其结论之上讲"API 怎么设计"。回调的线程安全分发属 ph08 Linux 系统编程阶段的并发专题，本阶段一律单线程演示。
+这个阶段只涉及"纯 C 库/组件怎么写才稳"的方法论与机制，**不涉及未定义行为的系统排查（ph10 未定义行为 UB 与常见坑阶段：越界、悬垂、别名、溢出案例）、Sanitizer 与单测工具链（ph11 Sanitizer / 静态分析 / 单元测试阶段）、字节序与二进制格式的位级处理（ph12 字节序、内存对齐与二进制格式解析阶段）、mmap/fsync/Page Cache 与落盘（ph13 mmap、Page Cache 与可靠文件 IO 阶段）和跨语言 ABI 互操作（ph14 C 与 C++ / Python / Rust 互操作阶段）** — 那些是 ph10/ph11/ph12/ph13/ph14 阶段的内容；完整持久化系统实现属后续深入方向（不在本 C 路线范围）；ph16 [嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)（roadmap 第 16 节）转向 CAN/DBC、环形缓冲与端侧推理内核，本阶段的 ring buffer / frame 解析组件只做"可复用组件 API"的教学载体，落盘与格式细节不展开；平台差异的完整抽象（特征宏清单、LP64/LLP64、GCC/Clang/MSVC 差异）属 ph09 C 标准、编译器与可移植性阶段，本阶段只在其结论之上讲"API 怎么设计"。回调的线程安全分发属 ph08 Linux 系统编程阶段的并发专题，本阶段一律单线程演示。
 
 ## 2. 来源与演变
 
@@ -38,7 +38,7 @@
 | C11 | 2011 | _Static_assert、_Generic 等；本文基线 |
 | C23 __VA_OPT__ | 2023 | 标准化的"逗号吞并"，取代 ##__VA_ARGS__ 扩展 |
 
-本文示例以 **C11** 为基线（与全库 ph09/ph12/ph13/ph14 同一口径；宏与 API 设计的核心机制 C11 已全部具备，C23 的 __VA_OPT__ 只作对照说明）。验证工具链：**Apple clang 21.0.0（cc，macOS arm64，ProductVersion 26.6.2）**。全部代码 `cc -Wall -Wextra -std=c11` 零警告、本机真实编译运行；**状态转移序列、回调顺序、日志级别过滤、错误码路径均为实测输出**，文档引用的输出与 examples/、exercises/、project/ 的实际运行一致。涉及 `_WIN32` 分支的示例（ex01/ex06）只验证了 POSIX/macOS 分支，Windows 分支未在本环境验证；ex05 的时间格式化用 POSIX 的 `localtime_r`（Windows 需换 `localtime_s`，本示例不处理该差异）。**变化的是工具链与标准版本，不变的是"行为数据化、稳定性优先、可追踪性优先"这三条设计惯性**。
+本文示例以 **C11** 为基线（与全库 ph09/ph12/ph13/ph14 同一口径；宏与 API 设计的核心机制 C11 已全部具备，C23 的 __VA_OPT__ 只作对照说明）。验证工具链：**Apple clang（cc，macOS arm64，ProductVersion 26.6.2）**。全部代码 `cc -Wall -Wextra -std=c11` 零警告、本机真实编译运行；**状态转移序列、回调顺序、日志级别过滤、错误码路径均为实测输出**，文档引用的输出与 examples/、exercises/、project/ 的实际运行一致。涉及 `_WIN32` 分支的示例（ex01/ex06）只验证了 POSIX/macOS 分支，Windows 分支未在本环境验证；ex05 的时间格式化用 POSIX 的 `localtime_r`（Windows 需换 `localtime_s`，本示例不处理该差异）。**变化的是工具链与标准版本，不变的是"行为数据化、稳定性优先、可追踪性优先"这三条设计惯性**。
 
 ## 3. 语法与参数
 
@@ -59,7 +59,7 @@ static inline int imax(int a, int b) {
 }
 ```
 
-`MAX_BAD` 只在参数两边加括号还不够：`MAX_BAD(i++, 0)` 展开成 `((i++)>(0)?(i++):(0))`，`i++` 在比较处与真分支各出现一次——**总共被求值两次**。正解是"要函数语义就别用宏"：`static inline` 函数参数只求值一次、有类型检查、可内联，代价为零。实测（ex01，Apple clang 21.0.0）对比如下：
+`MAX_BAD` 只在参数两边加括号还不够：`MAX_BAD(i++, 0)` 展开成 `((i++)>(0)?(i++):(0))`，`i++` 在比较处与真分支各出现一次——**总共被求值两次**。正解是"要函数语义就别用宏"：`static inline` 函数参数只求值一次、有类型检查、可内联，代价为零。实测（ex01，Apple clang）对比如下：
 
 ```c
 int i = 1;
@@ -461,7 +461,7 @@ ctx 的机器级含义: void *ctx 就是"一个指针宽的寄存器/栈槽",
 
 ## 6. 代码示例
 
-> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示（ex01 的"反例"宏是教学对照，运行安全、结果即教训）；可任意编译运行。以下所有实测输出来自 Apple clang 21.0.0（macOS arm64）；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
+> 完整可运行文件在 [`examples/`](./examples/) 目录（编译/运行命令与验证状态见其 README）。本阶段示例均为**正常工程代码**，无故意出错演示（ex01 的"反例"宏是教学对照，运行安全、结果即教训）；可任意编译运行。以下所有实测输出来自 Apple clang（macOS arm64）；文档内嵌片段与对应源文件逐字一致（节选关键部分，完整文件以 examples/ 为准）。
 
 ### 示例 1：宏技巧（副作用陷阱 / do-while(0) / 可变参宏 / X-Macro）
 
@@ -471,7 +471,7 @@ ctx 的机器级含义: void *ctx 就是"一个指针宽的寄存器/栈槽",
 
 ```c
 // examples/ex01-macro-tricks.c —— 宏技巧：副作用陷阱/do-while(0)/可变参宏/X-Macro（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 /* 反例：宏参数只加括号不够 —— 展开后参数表达式被求值多次。
  * MAX_BAD(i++, 10) 展开为 ((i++) > (10) ? (i++) : (10))：i++ 出现了两次。 */
 #define MAX_BAD(a, b) ((a) > (b) ? (a) : (b))
@@ -507,7 +507,7 @@ mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex01-macro-tricks.c -o /tmp/
 
 ```c
 // examples/ex02-callback-ctx.c —— 函数指针/回调：上下文约定 + 回调顺序实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 /* 回调签名：回调要"记住"的数据装进 void *ctx 传回。
  * 约定（roadmap 必会概念）：ctx 由注册者提供并负责生命周期——回调只读用、
  * 不释放；注册者必须保证 ctx 存活到"注销/不再回调"之后。 */
@@ -552,7 +552,7 @@ mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex02-callback-ctx.c -o /tmp/
 
 ```c
 // examples/ex03-state-machine.c —— 表驱动状态机：状态转移序列实测（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 static const transition_t g_trans[] = {
     { ST_CLOSED,      EV_CONNECT,   act_alloc_conn,   ST_LISTEN },
     { ST_LISTEN,      EV_ACCEPT,    act_start_read,   ST_ESTABLISHED },
@@ -597,7 +597,7 @@ mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex03-state-machine.c -o /tmp
 
 ```c
 // examples/ex04-error-code.c —— 错误码设计：稳定、可追踪（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
     CFG_OK = 0,
     /* 历史错误码：一经发布不得改值。新增错误只追加新项 */
     CFG_ERR_OPEN = -1,     /* 配置文件打不开           （历史, 勿改） */
@@ -635,7 +635,7 @@ mkdir -p /tmp/ph15c-ex && cc -Wall -Wextra -std=c11 ex04-error-code.c -o /tmp/ph
 
 ```c
 // examples/ex05-logging.c —— 日志系统：级别/阈值过滤/trace id/诊断（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 
     /* 时间（秒级; 精确到毫秒需要 clock_gettime, 见 ph09 project 的跨平台日志库） */
     time_t now = time(NULL);
@@ -680,7 +680,7 @@ emitted=6 dropped=2 (场景1 输出 4 条; 场景2 输出 2 条、过滤 2 条)
 
 ```c
 // examples/ex06-handle-api.c —— handle-based API/opaque pointer：承接 ph14（已验证）
-// 验证环境：Apple clang 21.0.0（cc，macOS arm64）
+// 验证环境：Apple clang（cc，macOS arm64）
 
 typedef struct cfg cfg_t;   /* opaque 句柄 */
 

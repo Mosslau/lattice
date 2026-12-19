@@ -1,7 +1,7 @@
 // 来源：06-file-io.md 第 6 章示例 4 —— 二进制文件读写结构体（fwrite/fread）
 // 参考实现复用自 examples/ex04-bin-record.c（题解分离：题目见 README.md）
 // 对应 roadmap 练习"二进制文件读写结构体数据"
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex04-bin-record.c -o ex04-bin-record
 // 运行：./ex04-bin-record   （生成 records.bin 后读回；运行产物验证后清理）
 // 验证状态：已验证

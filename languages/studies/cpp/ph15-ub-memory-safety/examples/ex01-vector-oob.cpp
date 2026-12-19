@@ -2,7 +2,7 @@
 // 主题：vector::operator[] 不做边界检查（越界即 UB），at() 是检查版（越界抛
 //       std::out_of_range，定义行为）；ASan 靠红区抓 vector/std::array 越界，
 //       UBSan 只抓内建数组（int c[3]）的下标越界 —— 两种工具覆盖不同形态；
-//       实测（本机 Apple clang 21.0.0）：越界写在 -O0/-O1/-O2 三档 + ASan 下均报
+//       实测（本机 Apple clang）：越界写在 -O0/-O1/-O2 三档 + ASan 下均报
 //       heap-buffer-overflow（越界写后紧跟对同一越界位置的 printf 读，写无法被优化器
 //       消除）——UB 演示统一用 -O0 只为行号稳定、报告可控，不是防漏报（C 系 ph10 4.2
 //       的“优化改变 UB 表现”演示针对可整体折叠的表达式，与本示例场景不同）。
@@ -12,7 +12,7 @@
 //   -DEX01_CARRAY     必须用 c++ -std=c++20 -Wall -Wextra -O0 -g -fsanitize=undefined
 //                     -fno-sanitize-recover=all 编译运行（C 数组越界写）
 // 默认（无 -D）编译零警告：打印“为什么 operator[] 不检查边界”的安全对照，可任意运行。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex01-vector-oob.cpp -o /tmp/ph15-ex01        （零警告）
 // 运行：    /tmp/ph15-ex01
 // 验证状态：已验证（默认零警告；三个故意出错变体报告实测记录于本文件底部注释）
@@ -84,8 +84,8 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0，-O0/-O1/-O2 -g 均触发）：
-//   [默认] 输出 [1][2][3] 三组对照；-Wall -Wextra 零警告（Homebrew clang 21.1.8 同）
+// 本机实测（Apple clang，-O0/-O1/-O2 -g 均触发）：
+//   [默认] 输出 [1][2][3] 三组对照；-Wall -Wextra 零警告（Homebrew clang 同）
 //   [-DEX01_VEC_OOB + ASan] 三档均退出码 134：
 //     ERROR: AddressSanitizer: heap-buffer-overflow on address ...
 //     WRITE of size 4 at ... thread T0

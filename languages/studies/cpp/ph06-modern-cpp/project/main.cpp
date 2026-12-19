@@ -1,7 +1,7 @@
 // 来源：project/ —— 配置管理模块：自测 + CLI 入口
 // 一句话说明：无参数时生成样例配置 sample.conf 并跑 assert 自测；
 //             带参数时加载并 dump 指定配置文件。
-// 验证环境：Apple clang 17（g++ 兼容），C++23（涉及 <format>）
+// 验证环境：Apple clang（g++ 兼容），C++23（涉及 <format>）
 // 编译：g++ -Wall -Wextra -std=c++23 config.cpp main.cpp -o config_app
 // 运行：./config_app [配置文件]   （无参数：生成 sample.conf 并自测）
 // 验证状态：已验证

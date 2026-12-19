@@ -33,7 +33,7 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -O1 -g`
+- Apple clang（`cc`），macOS（Darwin arm64），`-Wall -Wextra -std=c11 -O1 -g`
 - 构建：`make`；测试：`make test`；Sanitizer：`make asan`；覆盖率：`make coverage`；清理：`make clean`
 - 验证状态：已验证（`make test` 30 断言全过、退出码 0；`make asan` 零报告；覆盖率数字见上；`make clean` 零残留）。注意 macOS 的 `.gcda` 名带可执行名前缀（`test_buffer_cov-buffer.gcda`），Linux gcc 直接是源码名，Makefile 的 coverage 目标已兼容两者。
 

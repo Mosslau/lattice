@@ -1,5 +1,5 @@
 // ex03-dynlib.cpp —— 动态库源码：编译为 libex03.dylib
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建（macOS）：c++ -std=c++20 -Wall -Wextra -dynamiclib \
 //                   -install_name @rpath/libex03.dylib ex03-dynlib.cpp -o libex03.dylib
 // 构建（Linux 对应）：c++ -std=c++20 -Wall -Wextra -shared -fPIC \

@@ -1,5 +1,5 @@
 /* examples/ex04-multiplication-table.c —— 九九乘法表
- * 验证环境：Apple clang 17.0.0（gcc 兼容），C99
+ * 验证环境：Apple clang（gcc 兼容），C99
  * 编译：gcc -Wall -Wextra -std=c99 ex04-multiplication-table.c -o ex04
  * 运行：./ex04
  * 已验证：本环境编译零警告，输出标准九九乘法表

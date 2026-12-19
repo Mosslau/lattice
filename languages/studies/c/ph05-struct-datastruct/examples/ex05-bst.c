@@ -1,6 +1,6 @@
 // 来源：05-struct-datastruct.md 第 6 章示例 5 —— 二叉搜索树 BST（有序字典）
 // 设计要点：递归释放必须后序（先子后父），否则 free 父节点后左右指针悬空
-// 验证环境：Apple clang 17（gcc 兼容），-Wall -Wextra -std=c99 零警告
+// 验证环境：Apple clang（gcc 兼容），-Wall -Wextra -std=c99 零警告
 // 编译：gcc -Wall -Wextra -std=c99 ex05-bst.c -o ex05-bst
 // 运行：./ex05-bst
 // 验证状态：已验证

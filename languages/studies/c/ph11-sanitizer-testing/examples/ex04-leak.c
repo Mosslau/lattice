@@ -13,7 +13,7 @@
  *   3. Linux/macOS(Intel): Valgrind memcheck（不需重编译, 20~50 倍开销）
  *      valgrind --leak-check=full ./ex04 → "64 bytes in 1 blocks are definitely lost"
  *      （本机 Apple Silicon 官方不支持 Valgrind, 未在本环境验证）
- * 验证环境: Apple clang 21.0.0（cc，macOS arm64）
+ * 验证环境: Apple clang（cc，macOS arm64）
  * 验证状态: 已验证（macOS 上 LSan 不可用 + leaks 报告均实测, 见主文档示例 4）
  */
 #include <stdio.h>

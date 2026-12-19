@@ -1,6 +1,6 @@
 # examples —— 标准、编译器与可移植性阶段完整示例
 
-验证环境：Apple clang 21.0.0（`c++`/`g++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20 -Wall -Wextra` 编译全部零警告。本机无 GCC/MSVC 编译器，GCC/MSVC 相关分支代码可编译（见 ex04 说明）但未在本环境验证。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
+验证环境：Apple clang（`c++`/`g++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20 -Wall -Wextra` 编译全部零警告。本机无 GCC/MSVC 编译器，GCC/MSVC 相关分支代码可编译（见 ex04 说明）但未在本环境验证。**全部产物输出到 /tmp，验证后清理，仓库不落二进制**（本目录只含源码）。
 
 | 文件 | 说明 | 构建/运行 |
 |------|------|-----------|
@@ -17,7 +17,7 @@ c++ -std=c++20 -Wall -Wextra ex01-stdint.cpp -o /tmp/ex01-stdint
 /tmp/ex01-stdint
 ```
 
-本机实测输出（已验证，Apple clang 21 与 Homebrew clang 21 输出一致）：
+本机实测输出（已验证，Apple clang 与 Homebrew clang 输出一致）：
 
 ```text
 int8_t=1  int16_t=2  int32_t=4  int64_t=8
@@ -86,14 +86,14 @@ clang++ -std=c++20 -Wall -Wextra ex04-compilers.cpp -o /tmp/ex04-hb
 本机实测输出（已验证，两行输出对比）：
 
 ```text
-# Apple clang 21.0.0（c++）:
+# Apple clang（c++）:
 compiler family: Clang
   __clang_major__ = 21, __clang_minor__ = 0
   __GNUC__        = 4.2.1 (GCC 主版本号；Clang 下是兼容值)
   __cplusplus     = 202002
   __VERSION__     = "Apple LLVM 21.0.0 (clang-2100.1.1.101)"
 
-# Homebrew clang 21.1.8（clang++）:
+# Homebrew clang（clang++）:
 compiler family: Clang
   __clang_major__ = 21, __clang_minor__ = 1
   __GNUC__        = 4.2.1 (GCC 主版本号；Clang 下是兼容值)
@@ -130,7 +130,7 @@ separator: \
 
 ## 双编译器验证记录
 
-| 示例 | Apple clang 21.0.0 | Homebrew clang 21.1.8 | -D_WIN32 模拟 |
+| 示例 | Apple clang | Homebrew clang | -D_WIN32 模拟 |
 |------|--------------------|-----------------------|---------------|
 | ex01 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | — |
 | ex02 | ✅ 零警告，输出一致 | ✅ 零警告，输出一致 | — |

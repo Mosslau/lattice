@@ -3,13 +3,13 @@
 // （magic 4 字节 + version uint16 + 记录数 uint32 + 每条记录 uint64），
 // 写读往返自测，并验证"任何字节序机器读同一文件结果一致"。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   c++ -std=c++20 -Wall -Wextra sol-05-bin-header.cpp -o /tmp/sol-05 && /tmp/sol-05
 //     native endianness: little
 //     header bytes: 50 48 4C 31 | 00 01 | 00 00 00 02 | 00 00 00 00 00 00 00 2A | 00 00 00 00 00 00 00 2B
 //     readback magic=0x50484C31 version=1 count=2 records[0]=42 records[1]=43  (OK)
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 验证状态：已验证（两种编译器均零警告，往返一致）
 #include <bit>
 #include <cstdint>

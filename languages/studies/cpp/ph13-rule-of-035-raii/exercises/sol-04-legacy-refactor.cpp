@@ -2,7 +2,7 @@
 // 练习 4 要求：给定"malloc + 多处 early return"的 legacy 函数（泄漏 2 处），
 //   用 unique_ptr + 自定义 deleter 改造，并用计数器证明每条路径都平衡。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] legacy 版（保留作对照，注释掉泄漏路径的实际执行，只数成功路径）
 //     legacy 成功路径: alloc=3 free=3（但错误路径各漏 1~2 块）
 //   [2] 改造版：三条路径逐一验证
@@ -11,7 +11,7 @@
 //     step3 失败: alloc=3 free=3 差值=0
 //   [3] 结论：旧代码 3 条路径要 3 组 free 配对；RAII 版 0 组手动配对
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-04-legacy-refactor.cpp -o /tmp/ph13-sol-04
 // 运行：    /tmp/ph13-sol-04
 // 验证状态：已验证（两种编译器均零警告，三条路径计数全部平衡）

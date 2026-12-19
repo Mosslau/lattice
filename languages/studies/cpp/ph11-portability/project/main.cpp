@@ -1,6 +1,6 @@
 // main.cpp —— 跨平台文件工具库 CLI 入口
 // 子命令：join <base> <rel> | normalize <path> | ext <path> | info <path> | ls <dir>
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra main.cpp path_util.cpp file_info.cpp -o /tmp/ftool
 // 运行：    /tmp/ftool <子命令> <参数...>
 // 验证状态：已验证（两种编译器均零警告，示例输出见 project/README.md）

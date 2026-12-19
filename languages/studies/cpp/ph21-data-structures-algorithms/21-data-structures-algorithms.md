@@ -32,7 +32,7 @@
 | 并查集 | ❌ 无 | — | 手写：路径压缩 + 按秩合并，代码极短（见 3.6） |
 | Trie | ❌ 无 | — | 手写：注意节点所有权用 `unique_ptr`，字符集决定子节点容器（见 3.7） |
 | LRU Cache | ❌ 无（需 `list`+`unordered_map` 组合） | 组合即标准答案 | 手写时防迭代器失效、cap=0 边界（见 3.8/ex03/练习 1） |
-| SkipList / Bloom Filter | ❌ 无 | — | 无 STL 等价物的手写结构：ph21 project 落地 SkipList 有序 KV 原型，Bloom Filter 可在后续检索/过滤场景练手 |
+| SkipList / Bloom Filter | ❌ 无 | — | 无 STL 等价物的手写结构：ph21 project 落地 SkipList 有序信号索引原型，Bloom Filter 可在后续检索/过滤场景练手 |
 | HNSW | ❌ 无 | — | 属于 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)，本阶段只提不展开 |
 
 这个阶段只涉及**在内存中组织和操作数据：线性/哈希/树/堆/图结构、并查集/Trie/LRU 的手写、排序二分与算法模式，以及全部结构的复杂度分析与 STL 工程选型**，**不涉及把结构接进持久化与存储内核（把有序结构接上日志/归并/页缓存等属后续数据基础设施方向，不在本 C++ 路线阶段内——本阶段所有结构都「脱离磁盘」演示）、不涉及向量检索与 AI 推理引擎方向（HNSW 的工业级实现、图库接入、IVF/PQ、SIMD 距离与 Faiss 体系是 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)的内容——roadmap §21 推荐项目里的「HNSW toy implementation」本阶段不做，它会被 ph23 作为入门级 demo 吸收；roadmap §21 推荐项目里的「Bloom Filter」「LRU 缓存库」同理，前者本阶段给出结构认知、落地作为后续检索/过滤练习，后者以 examples/ex03 + 练习 1 形式落在本阶段）、不涉及 STL 容器 API 的逐个教学（那是 ph04 的内容，本阶段引用结论不再展开）**。同时本阶段不重复 ph20 的 C ABI 层：所有结构与示例都是纯 C++ 进程内形态；若未来想把这些结构暴露给 Python/Rust 生态，走的正是 ph20 学的 C 包装层路线。
@@ -43,16 +43,16 @@
 
 线一的源头是 Alexander Stepanov 与 David Musser 在 1980 年代提出的泛型编程。1994 年 Stepanov 在 SGI 完成 STL 参考实现，核心思想「容器（数据）+ 迭代器（指针抽象）+ 算法（操作）三分离」至今仍是 C++ 标准库的骨架；C++98 把它收进标准后，编译器厂商各自实现——**libstdc++（GCC）**直接由 SGI STL 演进而来（早期代码里有 SGI 版权注释），**MSVC 的 STL** 来自 Dinkumware 授权（2016 年微软将其开源为「MSVC STL」由 Stephan T. Lavavej 维护），**libc++（LLVM）**是 Howard Hinnant 2010 年起为 C++11 全新写的实现（它的 `std::string` SSO 布局、`unordered_map` 的 node 形态与本阶段讨论的容器行为直接相关）。三个实现行为略有差异——这正是 ph11（可移植性）的素材，本阶段只在涉及「容量翻倍策略 / rehash 时机」时点名差异。
 
-线二按时间看：**LRU（Least Recently Used）**思想来自 1960 年代操作系统页置换研究（Belady 的最优算法论证了「未来不可知，过去的最近性是最好的代理」），工程形态「哈希表 O(1) 定位 + 链表 O(1) 调整顺序」在缓存（CPU cache 行、页缓存、Buffer Pool）里是标准件；**Bloom Filter** 是 Burton Bloom 1970 年论文「Space/Time Trade-offs in Hash Coding with Allowable Errors」提出的概率结构——用 k 个哈希位标记存在性，换「绝不漏报、少量误报」，早年在拼写检查词典里省内存，后来成了数据库 LSM 减少无效磁盘读的标准件；**Skip List** 是 William Pugh 1990 年在 CACM 发表的「Skip Lists: A Probabilistic Alternative to Balanced Trees」——用「多层有序链表 + 随机提升层数」把平衡树的查找变成概率意义的 O(log n)，写起来远比红黑树简单、且天然适合并发改造，LevelDB/RocksDB 的 MemTable 与 Redis 的有序集合都选它；**HNSW（Hierarchical Navigable Small World）**是 Malkov & Yashunin 2016 年提出（论文 2018 年正式发表）的近似最近邻图索引——把 NSW 小世界图叠成多层「上粗下细」的金字塔，从高层大跨度起跳、逐层精化，工程上被 FAISS / Milvus 等向量库采用。
+线二按时间看：**LRU（Least Recently Used）**思想来自 1960 年代操作系统页置换研究（Belady 的最优算法论证了「未来不可知，过去的最近性是最好的代理」），工程形态「哈希表 O(1) 定位 + 链表 O(1) 调整顺序」在缓存（CPU cache 行、页缓存、资源池）里是标准件；**Bloom Filter** 是 Burton Bloom 1970 年论文「Space/Time Trade-offs in Hash Coding with Allowable Errors」提出的概率结构——用 k 个哈希位标记存在性，换「绝不漏报、少量误报」，早年在拼写检查词典里省内存，后来成了数据库 LSM 减少无效磁盘读的标准件；**Skip List** 是 William Pugh 1990 年在 CACM 发表的「Skip Lists: A Probabilistic Alternative to Balanced Trees」——用「多层有序链表 + 随机提升层数」把平衡树的查找变成概率意义的 O(log n)，写起来远比红黑树简单、且天然适合并发改造，Redis 的有序集合等内存有序索引都选它；**HNSW（Hierarchical Navigable Small World）**是 Malkov & Yashunin 2016 年提出（论文 2018 年正式发表）的近似最近邻图索引——把 NSW 小世界图叠成多层「上粗下细」的金字塔，从高层大跨度起跳、逐层精化，工程上被 FAISS / Milvus 等向量库采用。
 
-**「算法题文化」与「工程结构」的分野**也必须讲清：刷题（LeetCode/ICPC）的场景是「输入规模明确、一次运行、单线程、数据结构当纯算法组件用、容器实现被 API 抽象掉」；工程场景则是「输入是流式的、结构要活在整个进程生命周期里、内存布局影响 cache 与分配次数、迭代器与引用要跨函数存活、可能需要多线程访问、还要考虑 RAII 与异常安全」。所以同一道 LRU 题：刷题答案直接 `std::list` + `unordered_map` 就完了；工程答案要多问——容量是静态还是动态？get 要不要线程安全？节点内存能不能用 arena 摊平？——ph22 的 Buffer Pool 就是在 LRU 上加 pin/unpin 与脏页位。**本阶段刻意把两种视角并排讲**：结构选型与复杂度是刷题给的，容器行为、生命周期与内存布局是工程补的。
+**「算法题文化」与「工程结构」的分野**也必须讲清：刷题（LeetCode/ICPC）的场景是「输入规模明确、一次运行、单线程、数据结构当纯算法组件用、容器实现被 API 抽象掉」；工程场景则是「输入是流式的、结构要活在整个进程生命周期里、内存布局影响 cache 与分配次数、迭代器与引用要跨函数存活、可能需要多线程访问、还要考虑 RAII 与异常安全」。所以同一道 LRU 题：刷题答案直接 `std::list` + `unordered_map` 就完了；工程答案要多问——容量是静态还是动态？get 要不要线程安全？节点内存能不能用 arena 摊平？——长期运行的缓存会在 LRU 上加 pin/unpin 与引用计数。**本阶段刻意把两种视角并排讲**：结构选型与复杂度是刷题给的，容器行为、生命周期与内存布局是工程补的。
 
 | 版本/里程碑 | 年份 | 主要变化 |
 |------|------|---------|
 | LRU 页置换思想（Belady 等） | 1960s | 操作系统换页算法的理论基础；「最近最少使用」成为缓存标准语义 |
 | Bloom Filter（Burton Bloom） | 1970 | 概率性集合成员查询；可调误报率，空间换时间 |
 | SGI STL（Stepanov） | 1994 | 容器/迭代器/算法三分离的参考实现；现代 STL 的源头 |
-| Skip List（William Pugh） | 1990 | 概率平衡的替代：LevelDB/RocksDB MemTable、Redis zset 的数据结构 |
+| Skip List（William Pugh） | 1990 | 概率平衡的有序结构：Redis zset、内存有序索引的候选实现 |
 | C++98 | 1998 | STL 进标准；`std::vector`/`map`/`list` 等成为语言标配 |
 | TR1（2005）→ C++11 | 2005~2011 | `unordered_map`/`set`（链式哈希）从 TR1 进标准；move 语义使 vector 扩容可转移元素 |
 | libc++（LLVM） | 2010 | 为 C++11 全新实现的标准库；其容器布局（SSO、node 形态）成 libstdc++ 对照面 |
@@ -61,7 +61,7 @@
 | HNSW（Malkov & Yashunin） | 2016 | 分层小世界图近似最近邻；FAISS/Milvus 向量索引的主力结构 |
 | C++23（展望） | 2023 | `flat_map`/`flat_set`（有序 + 连续存储）、unordered 异质查找——属于 roadmap §11 标准演进 |
 
-本文示例以 **C++20** 为基线（roadmap §6 现代 C++ 之后、range/span 已可用；决定本阶段代码的语法面与标准库形态），验证工具链为 **Apple clang 21.0.0**（`/usr/bin/clang++`，默认 PATH）+ **Homebrew clang 21.1.8**（`/opt/homebrew/opt/llvm/bin/clang++`，交叉编译核对），macOS arm64 + libc++。**本阶段全部代码均为纯 C++（无第三方依赖），已逐个在 Apple clang 21.0.0 下 `-std=c++20 -Wall -Wextra` 编译运行验证**，示例/练习/项目文件头标注各自验证状态。数据结构的语法在 C++20 上是最稳定的部分——本阶段示例除少量 C++20 特性（`std::span`、ranges 头）外几乎全部可在 C++11 编译，读者换编译器时若报错优先检查是否误用 C++20-only API。
+本文示例以 **C++20** 为基线（roadmap §6 现代 C++ 之后、range/span 已可用；决定本阶段代码的语法面与标准库形态），验证工具链为 **Apple clang**（`/usr/bin/clang++`，默认 PATH）+ **Homebrew clang**（`/opt/homebrew/opt/llvm/bin/clang++`，交叉编译核对），macOS arm64 + libc++。**本阶段全部代码均为纯 C++（无第三方依赖），已逐个在 Apple clang 下 `-std=c++20 -Wall -Wextra` 编译运行验证**，示例/练习/项目文件头标注各自验证状态。数据结构的语法在 C++20 上是最稳定的部分——本阶段示例除少量 C++20 特性（`std::span`、ranges 头）外几乎全部可在 C++11 编译，读者换编译器时若报错优先检查是否误用 C++20-only API。
 
 ## 3. 语法与参数
 
@@ -73,7 +73,7 @@
 
 ```cpp
 // examples/ex01-stl-selection.cpp —— 线性容器选型演示（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 std::vector<int> v;
 v.reserve(8);                    // 预先分配，避免反复扩容（4.1）
 v.push_back(3); v.push_back(1);
@@ -111,7 +111,7 @@ q.push(10); q.push(20);          // BFS 的标准队列（3.12）
 
 ```cpp
 // examples/ex02-hashmap-truth.cpp —— unordered_map 工程真相（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 std::unordered_map<std::string, int> m;
 m.reserve(1000);                     // 预分桶：装 ~1000 个元素不 rehash
 m.max_load_factor(0.7f);             // 更早 rehash，换更短冲突链（空间换时间）
@@ -180,7 +180,7 @@ for (auto it2 = m.lower_bound(2); it2 != m.end(); ++it2) {
 
 ```cpp
 // 教学骨架片段（roadmap §21 示例）：priority_queue 最小盘——完整用法见 ex05 的 Dijkstra
-// 与练习 2 的任务调度器；验证环境：Apple clang 21.0.0，已实测
+// 与练习 2 的任务调度器；验证环境：Apple clang，已实测
 std::priority_queue<int> max_heap;       // 默认：最大堆（roadmap §21 示例）
 max_heap.push(10); max_heap.push(3); max_heap.push(7);
 // top()=10，pop 顺序 10,7,3 —— 最大堆的弹出序即降序
@@ -207,7 +207,7 @@ std::priority_queue<int, std::vector<int>, std::greater<>> min_heap;  // 最小�
 
 ```cpp
 // examples/ex05-graph-algos.cpp —— 邻接表构建（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 struct graph {                        // 带权无向图
     int n;                            // 顶点数 0..n-1
     std::vector<std::vector<std::pair<int, int>>> adj;  // adj[u] = {(v, w), ...}
@@ -229,7 +229,7 @@ struct graph {                        // 带权无向图
 
 ```cpp
 // examples/ex04-unionfind-trie.cpp —— 并查集（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 class union_find {
 public:
     explicit union_find(int n) : parent_(static_cast<std::size_t>(n)),
@@ -275,7 +275,7 @@ Trie 是第二个「STL 没有、必须手写」的结构：按字符串前缀�
 
 ```cpp
 // examples/ex04-unionfind-trie.cpp —— Trie（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 class trie {
 public:
     void insert(std::string_view word) {
@@ -324,7 +324,7 @@ LRU 是「STL 没有直接等价物，但组合 STL 就是标准答案」的典�
 
 ```cpp
 // examples/ex03-lru-cache.cpp —— LRU：list + unordered_map 组合（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 template <typename K, typename V>
 class lru_cache {
 public:
@@ -379,7 +379,7 @@ private:
 
 ```cpp
 // examples/ex06-sort-binary.cpp —— 排序族与二分族（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 std::vector<int> xs{5, 2, 9, 1, 7};
 std::sort(xs.begin(), xs.end());                    // 升序：内省排序 O(n log n)
 std::sort(xs.begin(), xs.end(), std::greater<>{});  // 降序：传比较器
@@ -410,7 +410,7 @@ if (std::binary_search(v.begin(), v.end(), x)) { /* 只问在不在 */ }
 
 ```cpp
 // examples/ex06-sort-binary.cpp 姊妹题（节选，滑动窗口在完整示例）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 // 滑动窗口：找「和 <= S 的最长连续子数组」（正整数数组，窗口右扩左缩）
 std::vector<int> a{3, 1, 2, 1, 1, 1, 4, 2};   // S = 5 的最长窗口长 4（{1,2,1,1}，窗口右扩左缩）
 std::size_t left = 0;
@@ -473,7 +473,7 @@ BFS/DFS/Dijkstra 是「结构 + STL 组合」的综合训练：它们本身是�
 
 ```cpp
 // examples/ex05-graph-algos.cpp —— BFS 无权最短路径（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 std::vector<int> bfs_shortest(const graph& g, int src) {
     std::vector<int> dist(static_cast<std::size_t>(g.n), -1);  // -1 = 不可达
     std::queue<int> q;
@@ -495,7 +495,7 @@ std::vector<int> bfs_shortest(const graph& g, int src) {
 
 ```cpp
 // examples/ex05-graph-algos.cpp —— Dijkstra + 懒删除（节选）
-// 验证环境：Apple clang 21.0.0（对应完整示例已实测；此处教学节选）
+// 验证环境：Apple clang（对应完整示例已实测；此处教学节选）
 std::vector<long long> dijkstra(const graph& g, int src) {
     std::vector<long long> dist(static_cast<std::size_t>(g.n), k_inf);
     using item = std::pair<long long, int>;              // {距离, 节点}：距离在前才能按距离排
@@ -610,7 +610,7 @@ introsort(n)：
 
 ## 6. 代码示例
 
-> 说明：`examples/` 目录共 6 个主题文件，**全部已在 Apple clang 21.0.0 下 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿**，其中 ex05 另做 Homebrew clang 21.1.8 交叉核对。每个示例文件头标注验证环境、命令与状态。构建/运行命令与教学要点见 [`examples/README.md`](./examples/README.md)，以下展示关键片段并标注对应正文小节。
+> 说明：`examples/` 目录共 6 个主题文件，**全部已在 Apple clang 下 `clang++ -std=c++20 -Wall -Wextra` 编译零警告、运行断言全绿**，其中 ex05 另做 Homebrew clang 交叉核对。每个示例文件头标注验证环境、命令与状态。构建/运行命令与教学要点见 [`examples/README.md`](./examples/README.md)，以下展示关键片段并标注对应正文小节。
 
 ```bash
 # 通用命令（在 examples/ 目录内执行；产物一律输出到 /tmp，仓库不落二进制）：
@@ -664,7 +664,7 @@ clang++ -std=c++20 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph21-exNN && /tmp/ph21-e
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**SkipList 有序内存 KV 结构**——手写概率平衡的有序键值结构（STL 无等价物），自带 put/get/delete/有序扫描与边界测试，为后续车载/向量检索中的手写结构训练打底（另三个推荐项目：LRU 缓存库、Bloom Filter、HNSW toy implementation 的去向见 project/README「扩展方向」与 1 节边界声明）。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**SkipList 有序信号索引**——手写概率平衡的有序键值结构（STL 无等价物），用于车载信号时间线按时间点查询，自带 put/erase/有序扫描与边界测试，为后续车载/向量检索中的手写结构训练打底（另三个推荐项目：LRU 缓存库、Bloom Filter、HNSW toy implementation 的去向见 project/README「扩展方向」与 1 节边界声明）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make clean && make test` 退出码 0、结构断言 + 边界断言全绿）

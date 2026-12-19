@@ -1,6 +1,6 @@
 // ex04-compilers.cpp —— 编译器差异宏实测（GCC / Clang / MSVC）
 // 主题：同一段源码在不同编译器下，预定义宏的值各不相同——用宏检测编译器家族与版本。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex04-compilers.cpp -o /tmp/ex04-compilers
 // 运行：    /tmp/ex04-compilers   （另用 clang++ 编译对比，见 examples/README.md）
 // 验证状态：已验证（Apple clang 与 Homebrew clang 均零警告；实测宏值见文件尾注释；
@@ -52,13 +52,13 @@ int main() {
 }
 
 // 本机实测（已验证，C++20）：
-//   Apple clang 21.0.0（c++）:
+//   Apple clang（c++）:
 //     compiler family: Clang
 //     __clang_major__ = 21, __clang_minor__ = 0
 //     __GNUC__        = 4.2.1 (Clang 兼容值)
 //     __cplusplus     = 202002
 //     __VERSION__     = "Apple LLVM 21.0.0 (clang-2100.1.1.101)"
-//   Homebrew clang 21.1.8（clang++）:
+//   Homebrew clang（clang++）:
 //     compiler family: Clang
 //     __clang_major__ = 21, __clang_minor__ = 1
 //     __GNUC__        = 4.2.1 (Clang 兼容值)

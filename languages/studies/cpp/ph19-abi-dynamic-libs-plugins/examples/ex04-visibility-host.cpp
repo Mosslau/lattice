@@ -3,7 +3,7 @@
 // 全局/匿名命名空间函数即便声明了也无法链接——这层「链接期护栏」把插件
 // 库的公共表面（C ABI）与实现细节（C++ 符号、内部 helper）切开。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 前置：先按 ex04-visibility-lib.cpp 文件头编译 /tmp/libstore.dylib
 // 编译宿主：
 //   clang++ -std=c++20 -Wall -Wextra ex04-visibility-host.cpp -L/tmp -lstore -o /tmp/ph19cpp-ex04-host

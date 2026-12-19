@@ -2,7 +2,7 @@
 // 被测类 BankAccount 内嵌于此（自包含，单文件可编译）；测试用内嵌最小断言助手，
 // 与 examples/ex01-mini-test.h 同构（真实工程用 GoogleTest/Catch2）。
 //
-// 验证环境：Apple clang 21.0.0 + Homebrew clang 21.1.8
+// 验证环境：Apple clang + Homebrew clang
 // 编译：c++ -std=c++20 -Wall -Wextra sol-01-bank-account-test.cpp -o /tmp/ph16cpp-sol01
 // 运行：/tmp/ph16cpp-sol01
 // 预期输出（退出码 0）：

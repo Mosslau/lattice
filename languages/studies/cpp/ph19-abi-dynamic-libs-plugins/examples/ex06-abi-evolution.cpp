@@ -7,7 +7,7 @@
 // 字段全部移位（老宿主按老偏移读到脏数据）。并演示插件边界常用的
 //「接口版本号 + major/minor 兼容规则」——宿主在加载后、使用前先校验版本。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
+// 验证环境：macOS arm64，Apple clang / Homebrew clang，libc++
 // 编译：clang++ -std=c++20 -Wall -Wextra ex06-abi-evolution.cpp -o /tmp/ph19cpp-ex06
 // 运行：/tmp/ph19cpp-ex06
 // 验证状态：已验证（双编译器实测：编译零警告、运行通过、断言全绿、退出码 0）

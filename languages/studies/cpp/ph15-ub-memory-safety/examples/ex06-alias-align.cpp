@@ -11,7 +11,7 @@
 //   -DEX06_MISALIGN    必须用 c++ -std=c++20 -Wall -Wextra -O0 -g -fsanitize=undefined
 //                       -fno-sanitize-recover=all 编译运行（未对齐访问 → UBSan 报告）
 // 默认（无 -D）编译零警告：打印正解对照（std::bit_cast / memcpy / 对齐安全写法），可任意运行。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex06-alias-align.cpp -o /tmp/ph15-ex06
 // 运行：    /tmp/ph15-ex06
 // 验证状态：已验证（默认零警告；变体实测记录于本文件底部注释）
@@ -83,7 +83,7 @@ int main() {
 #endif
     return 0;
 }
-// 本机实测（Apple clang 21.0.0；默认零警告，Homebrew clang 21.1.8 同）：
+// 本机实测（Apple clang；默认零警告，Homebrew clang 同）：
 //   [默认] 输出 [1] bits=3f800000 back=1.0；[2] bits=3f800000；[3] 读出 11223344
 //   [-DEX06_PUN_PTR] 实测 -O0/-O2 均输出 bits=3f800000 —— 与正解相同（“碰巧正确”：
 //     本次 clang 未按别名假设重排；换代码形状/编译器/版本即可能不同 —— UB 判断依标准）

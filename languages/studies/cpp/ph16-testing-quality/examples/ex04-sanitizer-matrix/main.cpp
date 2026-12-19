@@ -5,7 +5,7 @@
 // 运行前提：默认构建是安全版（任何构建方式下都应零报告）；
 //           -DEX04_OOB 是故意出错版（越界写，必须用 ASan 构建运行，勿裸跑）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0（c++）+ Homebrew clang 21.1.8（clang++）
+// 验证环境：macOS arm64，Apple clang（c++）+ Homebrew clang（clang++）
 // 构建/运行：见同目录 Makefile（make check / make demo-oob）
 #include <cstdio>
 #include <mutex>

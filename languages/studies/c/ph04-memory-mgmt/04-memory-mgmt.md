@@ -31,7 +31,7 @@
 
 **C 选择手动管理而非 GC 的根源**：PDP-11 上内存只有几十 KB，GC 不可承受。更深层的原因：C 是"可移植的汇编"——每一条内存操作应对程序员可见、可控。指针让你**看到**地址，malloc/free 让你**管理**地址背后的生命周期。
 
-本文示例以 **C99** 为基线（编译加 `-Wall -Wextra -std=c99`），验证工具链 Apple clang 17（gcc 兼容）。
+本文示例以 **C99** 为基线（编译加 `-Wall -Wextra -std=c99`），验证工具链 Apple clang（gcc 兼容）。
 
 ## 3. 语法与参数
 
@@ -270,7 +270,7 @@ malloc 不每次调用都发起系统调用——它维护用户态空闲链表�
 
 ## 6. 代码示例
 
-> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang 17（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`（命令见 examples/README.md）。
+> 本节每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang（gcc 兼容），编译命令统一 `gcc -Wall -Wextra -std=c99`（命令见 examples/README.md）。
 
 ### 示例 1：动态数组（含扩容与缩容）
 

@@ -26,7 +26,7 @@
 
 - [ ] `make clean && make check` 退出码 0：10 个用例全过（三种构建各跑一遍）、clang-tidy 零用户告警、格式门禁零输出、覆盖率报告正常输出
 - [ ] 覆盖率报告中 `stl_utils.h` 行/区域覆盖 100%（工具库被测透）；`ex01-mini-test.h` 的失败打印分支盖不到是健康的（只有测试失败才执行）
-- [ ] 全部代码双编译器（Apple clang 21.0.0 + Homebrew clang 21.1.8）`-std=c++20 -Wall -Wextra` 零警告
+- [ ] 全部代码双编译器（Apple clang + Homebrew clang）`-std=c++20 -Wall -Wextra` 零警告
 - [ ] `stl_utils.h` 无裸 new/delete（R.11）、Rule of Zero（C.20）、查询函数全 const（Con.2）
 - [ ] `make clean` 后 `build/` 不存在
 
@@ -40,6 +40,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20`；clang-tidy / clang-format / llvm-cov / llvm-profdata 均为 Homebrew LLVM 21.1.8（`/opt/homebrew/opt/llvm/bin/`）
-- **Sanitizer 构建一律用 Apple clang**（Homebrew clang 21.1.8 的 ASan 运行时在本机初始化即挂起、TSan 崩溃——实测记录见 examples/ex04 Makefile 文件头）
+- Apple clang（`c++`）+ Homebrew clang（`clang++`），`-std=c++20`；clang-tidy / clang-format / llvm-cov / llvm-profdata 均为 Homebrew LLVM 21.1.8（`/opt/homebrew/opt/llvm/bin/`）
+- **Sanitizer 构建一律用 Apple clang**（Homebrew clang 的 ASan 运行时在本机初始化即挂起、TSan 崩溃——实测记录见 examples/ex04 Makefile 文件头）
 - 验证状态：已验证（`make clean && make check` 退出码 0；双编译器零警告；`make clean` 无残留）

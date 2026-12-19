@@ -7,7 +7,7 @@
 //! - 验证方式：同一批向量用 C 实现与纯 Rust 实现各算一遍，断言结果一致，
 //!   证明绑定真的在调 C 库而不是「碰巧长得像」。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + bindgen 0.71.1 + Apple clang 21.0.0；本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + bindgen 0.71.1 + Apple clang；本机实测「已验证」。
 
 // bindgen 生成的绑定是给机器看的，命名风格跟随 C 头文件，这里整体放行 lint。
 #![allow(non_snake_case, non_camel_case_types, dead_code)]

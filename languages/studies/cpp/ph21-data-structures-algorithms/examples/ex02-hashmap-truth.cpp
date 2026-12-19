@@ -1,7 +1,7 @@
 // ex02-hashmap-truth.cpp —— 哈希表工程真相：reserve/load factor/rehash/自定义 hash/插入语义
 // 对应主文档 3.2。教学点：链式哈希 = bucket 数组 + 冲突链；rehash 让迭代器失效（引用仍有效）；
 // reserve 免反复 rehash；operator[] / insert_or_assign / try_emplace 三种语义；pair key 需自定义 hash。
-// 验证环境：Apple clang 21.0.0（/usr/bin/clang++），macOS arm64 + libc++
+// 验证环境：Apple clang（/usr/bin/clang++），macOS arm64 + libc++
 // 编译/运行：clang++ -std=c++20 -Wall -Wextra ex02-hashmap-truth.cpp -o /tmp/ph21-ex02 && /tmp/ph21-ex02
 // 验证状态：已验证（编译零警告、断言全绿、退出码 0）
 #include <cstddef>

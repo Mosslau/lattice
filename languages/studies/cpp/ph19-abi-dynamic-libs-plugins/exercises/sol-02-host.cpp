@@ -3,7 +3,7 @@
 // 运行期按路径加载、按名字找符号；Windows 对照 LoadLibrary/GetProcAddress/
 // FreeLibrary（未在本环境验证）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 前置：先按 sol-02-operator-plugin.cpp 文件头编译 /tmp/libop_sum.dylib
 // 编译宿主：
 //   clang++ -std=c++20 -Wall -Wextra sol-02-host.cpp -o /tmp/ph19cpp-sol02-host

@@ -6,8 +6,8 @@
 //   race  竞态版本：两线程无锁 ++shared（UB）——TSan 报 data race 并中止
 //   good  修复版本：scoped_lock 保护（CP.2/CP.20）——TSan 零报告，输出确定 200000
 // 运行前提：必须用 -fsanitize=thread 编译运行（Makefile: make race），勿裸跑竞态版本。
-// 验证环境：Apple clang 21.0.0（c++），C++20；TSan 实测见 project/README.md 实测表
-//   （Homebrew clang 21.1.8 的 TSan 运行时在本机 arm64 上不稳定（实测崩溃），未使用）
+// 验证环境：Apple clang（c++），C++20；TSan 实测见 project/README.md 实测表
+//   （Homebrew clang 的 TSan 运行时在本机 arm64 上不稳定（实测崩溃），未使用）
 #include <cstdio>
 #include <cstring>
 #include <mutex>

@@ -1,6 +1,6 @@
 # examples —— 构建工具链阶段完整示例
 
-验证环境：Apple clang 21（`c++`，g++ 兼容），`-std=c++20 -Wall -Wextra` 编译全部零警告；`ar`/`nm`/`objdump` 为 LLVM 实现（Mach-O 格式），`make` 为 GNU Make 3.81，`cmake` 为 4.2.3。**全部产物输出到 `/tmp` 或 `build/` 子目录，验证后清理，仓库不落二进制**（本目录只含源码与构建描述文件）。
+验证环境：Apple clang（`c++`，g++ 兼容），`-std=c++20 -Wall -Wextra` 编译全部零警告；`ar`/`nm`/`objdump` 为 LLVM 实现（Mach-O 格式），`make` 为 GNU Make 3.81，`cmake` 为 4.2.3。**全部产物输出到 `/tmp` 或 `build/` 子目录，验证后清理，仓库不落二进制**（本目录只含源码与构建描述文件）。
 
 | 文件 | 说明 | 构建/运行 |
 |------|------|-----------|
@@ -139,7 +139,7 @@ rm -rf build build-rel                    # 产物全部在 build 目录，清�
 
 ## 工具链可移植性说明（本机 vs Linux）
 
-- 本机 `c++` 是 **Apple clang 21**，`nm`/`objdump`/`ar` 均为 **LLVM 实现**（`objdump` 即 llvm-objdump，命令名与 Linux GNU binutils 相同，输出格式不同：Mach-O vs ELF）；若某些发行版只装 `llvm-objdump` 不带 `objdump`，用 `llvm-objdump` 即可
+- 本机 `c++` 是 **Apple clang**，`nm`/`objdump`/`ar` 均为 **LLVM 实现**（`objdump` 即 llvm-objdump，命令名与 Linux GNU binutils 相同，输出格式不同：Mach-O vs ELF）；若某些发行版只装 `llvm-objdump` 不带 `objdump`，用 `llvm-objdump` 即可
 - 符号字母 `T/t/U` 一致；零初始化全局本机显示 `S`（`__common`），Linux ELF 显示 `B`；符号名本机带前缀下划线（`__Z3gcdii` vs `_Z3gcdii`）
 - 动态库：macOS `-dynamiclib` + `@rpath`/`DYLD_LIBRARY_PATH`；Linux `-shared -fPIC` + `LD_LIBRARY_PATH`。细节差异属 ph11 可移植性阶段
 - `ar`/`make`/`cmake` 用法与 Linux 相同（`ar rcs`、GNU Make、CMake 生成器差异见主文档 4.1）

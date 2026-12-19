@@ -3,7 +3,7 @@
 //   逐项报告 lvalue/prvalue/xvalue；先凭直觉预测，再运行核对，解释两个"坑"
 //   （有名字的右值引用是 lvalue；字符串字面量是 lvalue）。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   x++                                -> prvalue
 //   ++x                                -> lvalue
 //   flag ? x : g_x                     -> lvalue
@@ -25,7 +25,7 @@
 //   - std::move(s) / static_cast<T&&> → xvalue；有名字的 rref 是 lvalue；"lit" 是 lvalue
 //   - 比较 x == 42 的结果是 bool 临时值 → prvalue
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-02-value-category-quiz.cpp -o /tmp/sol-02
 // 运行：    /tmp/sol-02
 // 验证状态：已验证（两种编译器均零警告，输出一致）

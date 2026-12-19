@@ -1,5 +1,5 @@
 // examples/ex03-logger-static.cpp —— Logger：static 成员属于类而非对象
-// 验证环境：Apple clang 17.0.0（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 ex03-logger-static.cpp -o ex03
 // 运行：./ex03
 // 已验证：本环境编译零警告，输出两条日志 + total logs: 2

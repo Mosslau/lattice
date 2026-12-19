@@ -1,6 +1,6 @@
 # examples —— C++ 设计模式与架构能力阶段完整示例
 
-验证环境（计划）：macOS arm64，Apple clang 21.0.0（`c++`）+ Homebrew clang 21.1.8（`clang++`），C++17（libc++）。**全部示例已验证**（Apple clang 21.0.0，`-std=c++17 -Wall -Wextra` 本机实测：5 个示例编译零警告、运行通过）；代码写法以 `clang++ -std=c++17 -Wall -Wextra` 能过为目标（零警告写法：无裸 new/delete、Rule of Zero/Five、`override`、`enum class`、`nullptr`、`const&` 传参——C++ Core Guidelines 要点）。**构建产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下编译/运行命令均在 examples/ 目录内执行。
+验证环境（计划）：macOS arm64，Apple clang（`c++`）+ Homebrew clang（`clang++`），C++17（libc++）。**全部示例已验证**（Apple clang，`-std=c++17 -Wall -Wextra` 本机实测：5 个示例编译零警告、运行通过）；代码写法以 `clang++ -std=c++17 -Wall -Wextra` 能过为目标（零警告写法：无裸 new/delete、Rule of Zero/Five、`override`、`enum class`、`nullptr`、`const&` 传参——C++ Core Guidelines 要点）。**构建产物一律输出到 /tmp，验证后清理，仓库不落二进制**。以下编译/运行命令均在 examples/ 目录内执行。
 
 | 文件 | 说明 | 构建/运行 | 验证状态 |
 |------|------|-----------|----------|
@@ -30,7 +30,7 @@ clang++ -std=c++17 -Wall -Wextra ex01-factory.cpp -o /tmp/ph17cpp-ex01
 ```bash
 # 1. 编译：
 clang++ -std=c++17 -Wall -Wextra ex02-strategy.cpp -o /tmp/ph17cpp-ex02
-# 2. 运行（预期：两行 PLAIN/KV + 带前缀行 + 按名选中的 KV 行 + 全部通过，退出码 0）：
+# 2. 运行（预期：两行 PLAIN/键值 + 带前缀行 + 按名选中的 键值行 + 全部通过，退出码 0）：
 /tmp/ph17cpp-ex02
 ```
 

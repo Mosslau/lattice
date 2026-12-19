@@ -30,13 +30,13 @@
 
 ## 扩展方向
 
-- 支持 `int` 值（union 或泛型化），对齐数据库的 value 类型
+- 支持 `int` 值（union 或泛型化），对齐通用键值结构的 value 类型
 - 自动扩容：装载因子 > 0.75 时翻倍桶数并 rehash（生产哈希表必做）
 - 遍历排序输出（按 key 字典序），做 Top-N 查询
 
 ## 验证环境
 
-- Apple clang 17（gcc 兼容），`-Wall -Wextra -std=c99`
+- Apple clang（gcc 兼容），`-Wall -Wextra -std=c99`
 - 编译：`gcc -Wall -Wextra -std=c99 kv.c main.c -o kvstore`
 - 运行：`./kvstore`
 - 验证状态：已验证

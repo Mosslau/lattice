@@ -1,7 +1,7 @@
 // 来源：project/ —— RingBuffer 自测（assert 全过则输出一句话）
 // 一句话说明：覆盖 FIFO 基本路径、满态拒绝、环形回绕、空态 pop、
 //             front/back、满态首尾共 6 组断言。
-// 验证环境：Apple clang 17（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译：g++ -Wall -Wextra -std=c++20 main.cpp -o ring_buffer
 // 运行：./ring_buffer
 // 验证状态：已验证

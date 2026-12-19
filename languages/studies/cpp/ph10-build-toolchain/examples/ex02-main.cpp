@@ -1,5 +1,5 @@
 // ex02-main.cpp —— 静态库消费者：链接 libex02.a
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 编译+链接：c++ -std=c++20 -Wall -Wextra ex02-main.cpp libex02.a -o ex02-app
 // 运行：./ex02-app（全部断言通过退出码 0）
 // 说明：本文件只引用 gcd/lcm，is_prime/factorial 所在成员 ex02-libmath.o

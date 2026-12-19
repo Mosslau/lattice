@@ -1,5 +1,5 @@
 /* ex01-host-main.c —— C 宿主：直接 include C 头、链接期绑定调用
- * 验证环境：clang（Apple clang 21.0.0，C11）；dylib 由 clang++ 编出
+ * 验证环境：clang（Apple clang，C11）；dylib 由 clang++ 编出
  * 构建/运行：
  *   clang++ -std=c++20 -Wall -Wextra -dynamiclib ex01-stats-wrap.cpp -o /tmp/libvtest.dylib
  *   clang -std=c11 -Wall -Wextra ex01-host-main.c -L/tmp -lvtest -o /tmp/ph20-ex01-host

@@ -19,7 +19,7 @@
 | `./ub_catalog <name>` | 触发该类坏版本（Sanitizer 报错中止）；`<name> good` 运行好版本 |
 | `make check` | 8 个好版本（ASan+UBSan 零报告）+ race 好版本（TSan 零报告），退出码 0 |
 | `make demos` | 循环逐个触发坏版本（每个被中止后继续下一个），演示报告 |
-| `make race` / `race-demo` | TSan 构建 / 演示数据竞争报告（Apple clang 21.0.0） |
+| `make race` / `race-demo` | TSan 构建 / 演示数据竞争报告（Apple clang） |
 | 工具边界教学 | alias/uninit 两个“工具抓不到”的坑会跑完并打印提示（见下） |
 | 产物纪律 | 产物全在 `build/`，`make clean` 即净，仓库不落二进制 |
 
@@ -30,13 +30,13 @@
 - [ ] `make demos` 逐个触发坏版本：oob/dangling/uaf/doublefree/uam/align 各产生对应 Sanitizer 报告（关键行见下表），alias/uninit 无报告并跑完打印提示，race 段 TSan 报 data race
 - [ ] `./ub_catalog list` 表格可读，9 行（8 类 + race）与主文档 3.1~3.7 及 examples/ 一一对应
 - [ ] `make clean` 清空全部产物（build/ 目录不存在）
-- [ ] 全部代码 `-std=c++20`；主文件无裸 new/delete（R.11；坏版本是故意演示，行内注释标明）；双编译器（Apple clang 21.0.0 + Homebrew clang 21.1.8）主文件零警告
+- [ ] 全部代码 `-std=c++20`；主文件无裸 new/delete（R.11；坏版本是故意演示，行内注释标明）；双编译器（Apple clang + Homebrew clang）主文件零警告
 
 ## 关于故意出错的代码
 
 坏版本全部是**故意写错的 UB 演示**，设计上依赖 Sanitizer 中止：构建默认 `-fsanitize=address,undefined -fno-sanitize-recover=all -O0`，坏版本一触发即报错退出，**禁止去掉 Sanitizer 后运行**（裸跑可能崩溃或静默损坏数据）。构建统一 `-O0`——实测（examples/ex01）越界写在 `-O0`/`-O1`/`-O2` 三档 + ASan 下均报 heap-buffer-overflow、退出码 134，`-O0` 不是防漏报的必要条件；用 `-O0` 是为行号稳定、报告可控（真实项目的 Sanitizer CI 构建才用 `-O1`）。
 
-各坏版本的实测报告关键行（本环境实测：Apple clang 21.0.0，macOS arm64，`make demos` 可见完整输出；本环境 ASan/UBSan 无法启动外部符号器（llvm-symbolizer spawn 失败 errno 9），报告栈帧未符号化，但错误类型/访问大小/行号信息完整）：
+各坏版本的实测报告关键行（本环境实测：Apple clang，macOS arm64，`make demos` 可见完整输出；本环境 ASan/UBSan 无法启动外部符号器（llvm-symbolizer spawn 失败 errno 9），报告栈帧未符号化，但错误类型/访问大小/行号信息完整）：
 
 | 名称 | 检测工具 | 实测报告关键行 |
 |------|---------|---------------|
@@ -64,6 +64,6 @@
 
 ## 验证环境
 
-- Apple clang 21.0.0（`c++`，g++ 兼容）+ Homebrew clang 21.1.8（`clang++`），`-std=c++20`；TSan 实测用 Apple clang（Homebrew clang 21.1.8 的 TSan 运行时在本机 arm64 上不稳定，实测崩溃，未使用）
+- Apple clang（`c++`，g++ 兼容）+ Homebrew clang（`clang++`），`-std=c++20`；TSan 实测用 Apple clang（Homebrew clang 的 TSan 运行时在本机 arm64 上不稳定，实测崩溃，未使用）
 - 构建：`make`；自检：`make clean && make check`；演示：`make demos`；清单：`./ub_catalog list`；race：`make race && ./build/race_demo race`
 - 验证状态：已验证（双编译器主文件零警告、输出一致；check 退出码 0；demos 逐坑出报告；clean 无残留）

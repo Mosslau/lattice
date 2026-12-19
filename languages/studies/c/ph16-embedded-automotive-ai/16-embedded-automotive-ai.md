@@ -34,7 +34,7 @@
 | RISC-V 嵌入式生态 | 2010s 起 | 开放指令集 MCU，C 工具链（gcc/clang）进一步普及 |
 | C11 | 2011 | 本文基线：定宽整数、`_Static_assert`、零开销静态分配 |
 
-本文示例以 **C11** 为基线（与全库 ph09~ph15 同一口径），验证工具链为 **Apple clang 17.0.0**（`cc`，macOS arm64），全部代码 `cc -Wall -Wextra -std=c11` 零警告编译并真实运行；**文中数字均来自 examples/、exercises/、project/ 的实测输出**。真实车载工程通常还要叠加交叉编译（`arm-none-eabi-gcc`）、链接脚本、HAL 库与 MISRA 检查，但本阶段先把「语言层和硬件打交道的最小集」练对——这些在任何 MCU 上都不变。
+本文示例以 **C11** 为基线（与全库 ph09~ph15 同一口径），验证工具链为 **Apple clang**（`cc`，macOS arm64），全部代码 `cc -Wall -Wextra -std=c11` 零警告编译并真实运行；**文中数字均来自 examples/、exercises/、project/ 的实测输出**。真实车载工程通常还要叠加交叉编译（`arm-none-eabi-gcc`）、链接脚本、HAL 库与 MISRA 检查，但本阶段先把「语言层和硬件打交道的最小集」练对——这些在任何 MCU 上都不变。
 
 ## 3. 语法与参数
 

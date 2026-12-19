@@ -1,6 +1,6 @@
 # examples —— 模板与泛型编程阶段完整示例
 
-> 每个示例是主文档 `05-templates.md` 第 6 章对应示例的完整可运行版。验证环境：Apple clang 17（g++ 兼容）。示例 1、4、5 涉及 concept / requires / std::ranges，须用 C++20；其余用 C++17。
+> 每个示例是主文档 `05-templates.md` 第 6 章对应示例的完整可运行版。验证环境：Apple clang（g++ 兼容）。示例 1、4、5 涉及 concept / requires / std::ranges，须用 C++20；其余用 C++17。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -11,4 +11,4 @@
 | `ex05-ring-buffer.cpp` | RingBuffer<T,N>：非类型参数 + requires 约束 + optional pop（C++20） | `g++ -Wall -Wextra -std=c++20 ex05-ring-buffer.cpp -o ex05-ring-buffer` | `./ex05-ring-buffer` |
 | `ex06-dependent-name.cpp` | 依赖名称消歧义：typename / template 关键字 | `g++ -Wall -Wextra -std=c++17 ex06-dependent-name.cpp -o ex06-dependent-name` | `./ex06-dependent-name` |
 
-六个示例均已在本环境（Apple clang 17，g++ 兼容）用上述命令编译零警告并运行验证（已验证）。
+六个示例均已在本环境（Apple clang，g++ 兼容）用上述命令编译零警告并运行验证（已验证）。

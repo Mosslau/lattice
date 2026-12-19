@@ -5,7 +5,7 @@
  *   归还时必须带上与分配时一致的 len。
  * - ex07_sum 是对 C 改写的校验：证明内存是同一块，不是拷贝。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 编译/链接/运行命令（在 examples/ex07-ownership-box-transfer/ 下执行）：
  *   export PATH="$HOME/.cargo/bin:$PATH"
  *   export CARGO_TARGET_DIR=/tmp/ph23-ex07-target

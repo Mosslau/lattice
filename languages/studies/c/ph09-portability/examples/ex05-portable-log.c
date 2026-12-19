@@ -3,7 +3,7 @@
  * 天然跨平台; 唯一需要抽象的差异(getpid)用 #ifdef 收进小封装;
  * "pid=%" PRId64 是字符串字面量拼接, 拼出平台无关的 64 位格式串
  */
-// 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+// 验证环境：Apple clang（cc），macOS（Darwin arm64）
 // 编译：cc -Wall -Wextra -std=c11 ex05-portable-log.c -o ex05
 // 运行：cd /tmp && /path/to/ex05 && cat app.log（日志文件写当前目录, 请到 /tmp 下运行）
 // 验证状态：已验证（POSIX 分支编译运行通过; _WIN32 分支(_getpid)未在本环境验证——需 Windows）

@@ -2,7 +2,7 @@
 // 练习 2 要求：把"按值接收大对象"的旧函数改成 const& 接收（F.16），
 //              用拷贝计数实测优化前后差异；"需要拿走所有权"的 sink 情形按值 + std::move。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [1] 旧代码：按值传大对象 —— 每次调用复制一次
 //     Doc ctor（body 2048 字节）
 //     Doc copy-ctor（旧代码按值传参触发拷贝）
@@ -17,7 +17,7 @@
 //     拷贝计数 = 1（仍只有 [1] 那一次）
 //   [4] 拷贝计数实测：by_value = 1 次拷贝，const_ref = 0 次拷贝
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-02-const-ref-params.cpp -o /tmp/ph14-sol-02
 // 运行：    /tmp/ph14-sol-02
 // 验证状态：已验证（两种编译器均零警告，输出一致）

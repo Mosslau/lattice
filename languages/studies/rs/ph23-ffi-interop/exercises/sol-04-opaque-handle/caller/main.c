@@ -3,7 +3,7 @@
  * 教学点：VecStore 对 C 是完全不透明类型（只有前向声明），所有操作走句柄函数；
  * 归还唯一通道是 vecstore_destroy——C 侧没有机会用 free()/sizeof 犯错。
  *
- * 验证环境：Apple clang 21.0.0（macOS arm64）。
+ * 验证环境：Apple clang（macOS arm64）。
  * 命令（在 sol-04-opaque-handle/ 下执行）：
  *   export PATH="$HOME/.cargo/bin:$PATH"
  *   export CARGO_TARGET_DIR=/tmp/ph23-sol04-target

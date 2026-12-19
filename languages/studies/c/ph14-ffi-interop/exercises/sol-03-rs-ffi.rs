@@ -6,7 +6,7 @@
 //! 编译: rustc --edition 2021 -D warnings sol-03-rs-ffi.rs \
 //!         -L /tmp/ph14-sol03 -l leap -o /tmp/ph14-sol03/sol03
 //! 运行: /tmp/ph14-sol03/sol03
-//! 验证环境: rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）
+//! 验证环境: rustc 1.92.0 + Apple clang（macOS arm64）
 //! 验证状态: 已验证（零警告; 4 条断言全过, 退出码 0; 实测输出见文件尾）
 //!
 //! 要点:

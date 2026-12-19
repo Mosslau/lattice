@@ -13,7 +13,7 @@
 //! unsafe 边界最小化：裸指针只出现在 `*_shim` 形态的导出函数内、一进函数就转成安全类型；
 //! 每个 unsafe 块的 soundness 前提都写在紧邻的注释里（rust-patterns 纪律）。
 //!
-//! 验证环境：cargo/rustc 1.92.0 + Apple clang 21.0.0（macOS arm64）；本机实测「已验证」。
+//! 验证环境：cargo/rustc 1.92.0 + Apple clang（macOS arm64）；本机实测「已验证」。
 
 use std::ffi::{CStr, CString};
 use std::os::raw::{c_char, c_int};

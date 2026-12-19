@@ -1,5 +1,5 @@
 /* ex02-align.c —— 结构体对齐、padding 与 sizeof/offsetof（安全示例，已验证）
- * 验证环境：Apple clang 21.0.0（cc），macOS（Darwin arm64）
+ * 验证环境：Apple clang（cc），macOS（Darwin arm64）
  * 编译：cc -Wall -Wextra -std=c11 ex02-align.c -o ex02
  * 运行：./ex02
  * 验证状态：已验证（-Wall -Wextra 零警告，退出码 0，输出见文件尾注释）
@@ -85,7 +85,7 @@ int main(void) {
     return 0;
 }
 
-/* 实测输出（Apple clang 21.0.0, macOS arm64, _Alignof(int)=4）：
+/* 实测输出（Apple clang, macOS arm64, _Alignof(int)=4）：
  * int32_t 对齐: 4, uint64_t 对齐: 8
  * S1       sizeof=12 align=4  offsetof: a=0 b=4 c=8
  * S2       sizeof=8  align=4  offsetof: a=4 b=0 c=5

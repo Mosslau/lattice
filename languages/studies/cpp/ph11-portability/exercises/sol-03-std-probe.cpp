@@ -2,7 +2,7 @@
 // 练习 3 要求：打印当前编译模式（__cplusplus）、头文件可用性（__has_include）、
 // 标准库特性宏（__cpp_lib_*），并用 -std=c++17 与 -std=c++20 分别编译对比差异。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0）：
+// 本机实测输出（已验证，Apple clang）：
 //   c++ -std=c++17 -Wall -Wextra sol-03-std-probe.cpp -o /tmp/sol-03-17 && /tmp/sol-03-17
 //     __cplusplus = 201703 (C++17)
 //     __has_include(<optional>) = yes
@@ -20,7 +20,7 @@
 //   差异结论：__cpp_lib_optional 从 201606 升到 202106（libc++ 在 C++20 下给新版宏），
 //   __cpp_lib_format 在 C++17 下未定义、C++20 下为 202110——这就是"特性宏随标准模式变化"。
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++）
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++）
 // 验证状态：已验证（两种编译器、两个 -std 均零警告，输出一致）
 #include <cstdio>
 

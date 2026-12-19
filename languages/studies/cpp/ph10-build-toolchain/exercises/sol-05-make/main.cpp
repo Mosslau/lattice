@@ -1,5 +1,5 @@
 // main.cpp —— 练习 5 参考实现：入口 + 自检
-// 验证环境：Apple clang 21（g++ 兼容），C++20
+// 验证环境：Apple clang（g++ 兼容），C++20
 // 构建/运行：make && make run
 // 增量验证（touch 实测，先 sleep 1）：见 Makefile 头部注释
 // 验证状态：已验证（make 构建零警告 + 运行断言通过 + touch 增量实测

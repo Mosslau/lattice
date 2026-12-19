@@ -1,7 +1,7 @@
 # ph01 基础语法 练习
 
 > 先自己做，再对照 sol-* 参考实现。每题标注难度（★~★★★）。
-> 验证环境：Apple clang 17.0.0（g++ 兼容），标准 C++17。编译统一加 `-Wall -Wextra -std=c++17`。
+> 验证环境：Apple clang（g++ 兼容），标准 C++17。编译统一加 `-Wall -Wextra -std=c++17`。
 > 所有题目要求：优先用 `std::string` 和 `std::vector`，不用 C 风格字符串与裸数组，不出现裸 `new`/`delete`（Core Guidelines R.11）。
 
 ## 练习 1：姓名与年龄问候（★）

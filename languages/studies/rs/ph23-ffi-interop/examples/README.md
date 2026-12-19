@@ -172,5 +172,5 @@ clang -Wall -Wextra -O2 caller/main.c -o /tmp/ph23-ex07-main \
 
 ## 验证状态汇总
 
-- ex01~ex07：**全部已验证**（cargo 1.92.0 + clang 21.0.0 + Python 3.13.12，本机实测；bindgen 0.71.1 / cbindgen 0.27.0 / pyo3 0.23.5，crate 均从 crates.io 在线拉取成功）
+- ex01~ex07：**全部已验证**（cargo 1.92.0 + Apple clang + Python 3.13.12，本机实测；bindgen 0.71.1 / cbindgen 0.27.0 / pyo3 0.23.5，crate 均从 crates.io 在线拉取成功）
 - 无任何命令输出为虚构；运行数字以你本机复现为准（工具链不同可能导致细节差异，例如静态库符号表、dylib 安装名）

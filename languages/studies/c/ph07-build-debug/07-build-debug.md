@@ -29,7 +29,7 @@
 
 调试器与崩溃分析工具同步演进：1986 年 Stallman 又写出了 **GDB**（GNU Debugger），配合 `-g` 生成的调试信息（DWARF 格式）实现断点、单步、变量查看；**core dump**（核心转储）机制源于 Unix 早期——进程崩溃时内核把内存映像写入 core 文件，GDB 可离线回放崩溃现场，无需重跑程序。如今 lldb（LLVM 系）与 GDB 并立，但"符号化调试"的模型一脉相承。
 
-本文示例以 **C99** 为基线（Makefile 语法与 GCC/Clang 通用，GDB 命令与版本无关），验证工具链 Apple clang 17 + CMake 3.31 + GDB。
+本文示例以 **C99** 为基线（Makefile 语法与 GCC/Clang 通用，GDB 命令与版本无关），验证工具链 Apple clang + CMake 3.31 + GDB。
 
 | 时间 | 工具 | 关键演变 |
 |------|------|---------|
@@ -343,7 +343,7 @@ GDB 的机制由此可解：**断点 = 在目标行对应的指令地址写入�
 
 ## 6. 代码示例
 
-> 说明：示例均可在 Linux/macOS 上原样运行；示例 4 是故意写错的程序，用于演示 GDB 调试流程。每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang 17（gcc 兼容）/ CMake 3.31，编译命令统一 `gcc -Wall -Wextra -std=c11`（命令见 examples/README.md）。
+> 说明：示例均可在 Linux/macOS 上原样运行；示例 4 是故意写错的程序，用于演示 GDB 调试流程。每个示例的完整可运行文件在 [`examples/`](./examples/) 目录，验证环境 Apple clang（gcc 兼容）/ CMake 3.31，编译命令统一 `gcc -Wall -Wextra -std=c11`（命令见 examples/README.md）。
 
 ### 示例 1：多文件项目 + Makefile
 

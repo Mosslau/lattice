@@ -203,7 +203,7 @@ Rule of 0 是目标，Rule of 5 是手段。业务代码遵循 Rule of 0；底�
 | 资源包装 | RAII、Rule of 5、noexcept | 文件句柄、socket、互斥锁 |
 | 动态容器 | 深拷贝、移动语义 | 动态数组类、String 类 |
 | 缓冲区管理 | 移动构造/赋值、noexcept | 布隆过滤器位数组、缓存缓冲区 |
-| WAL 日志 | RAII 文件类、析构保证 flush | 数据库 WAL writer |
+| 车载 CAN 日志 | RAII 文件类、析构保证 flush | 帧记录 writer |
 | 消除拷贝 | 移动语义、std::move、RVO | 工厂函数返回大对象 |
 | 异常安全 | RAII、析构释放 | 事务式资源管理 |
 
@@ -398,9 +398,9 @@ int main() {
 }
 ```
 
-### 示例 4：RAII 文件句柄（WAL 日志管理）
+### 示例 4：RAII 文件句柄（车载 CAN 日志记录）
 
-完整文件：`examples/ex04-wal-writer.cpp`
+完整文件：`examples/ex04-canlog-handle.cpp`
 
 ```cpp
 #include <cstdio>
@@ -438,14 +438,14 @@ int main() {
     const char* path = "/tmp/ph03_wal_test.log";
     {
         WalWriter wal(path);
-        if (!wal) { std::cerr << "failed to open WAL\n"; return 1; }
-        wal.append("key1", "value1");
-        wal.append("key2", "value2");
-        wal.flush();
-        std::cout << "WAL records written\n";
+        if (!log) { std::cerr << "failed to open CAN log\n"; return 1; }
+        log.append(0x0B4, "00 1C 84 00 E2 04 00 00");
+        log.append(0x0AA, "00 19 50 19 64 18 EC 19");
+        log.flush();
+        std::cout << "CAN frames written\n";
     }  // wal 析构自动 fclose
 
-    std::cout << "--- WAL file content ---\n";
+    std::cout << "--- CAN log file content ---\n";
     std::FILE* f = std::fopen(path, "r");
     if (f) { char buf[256]; while (std::fgets(buf, sizeof(buf), f)) std::cout << buf; std::fclose(f); }
     return 0;

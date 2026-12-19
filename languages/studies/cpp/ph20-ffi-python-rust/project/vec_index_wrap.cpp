@@ -1,5 +1,5 @@
 // vec_index_wrap.cpp —— C 包装层：把 vindex::flat_index 以 C ABI 暴露
-// 验证环境：Apple clang 21.0.0（C++20），实测编译零警告
+// 验证环境：Apple clang（C++20），实测编译零警告
 // 验证状态：已验证（C 驱动 + Python ctypes 断言全绿）
 // 教学点：核心类只抛异常、包装层全 catch 转错误码（异常不穿 C ABI）；
 //         search 的结果写进「调用者提供的缓冲」= 零所有权转移（主文档 3.8 规则 2）；

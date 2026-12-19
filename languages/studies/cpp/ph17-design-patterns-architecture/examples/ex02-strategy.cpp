@@ -2,12 +2,12 @@
 // 教学点：算法族封装为可替换策略（运行期换算法）；两种载体（继承 vs 类型擦除）的取舍；
 // 按名选择策略（策略注册表，与 ex01 工厂注册表同构）；策略生命周期归上下文所有。
 //
-// 验证环境：Apple clang 21.0.0（c++）/ Homebrew clang 21.1.8（clang++），macOS arm64，libc++
+// 验证环境：Apple clang（c++）/ Homebrew clang（clang++），macOS arm64，libc++
 // 编译（在 examples/ 目录内执行）：clang++ -std=c++17 -Wall -Wextra ex02-strategy.cpp -o /tmp/ph17cpp-ex02
 // 运行：/tmp/ph17cpp-ex02
-// 预期输出：两条 PLAIN 日志 + 两条 KV 日志 + 一条带前缀日志（逐行见 main 内注释）
+// 预期输出：两条 PLAIN 日志 + 两条 键值日志 + 一条带前缀日志（逐行见 main 内注释）
 // 测试：main 自带断言式自检（check 计数，失败非零退出）
-// 验证状态：已验证（Apple clang 21.0.0，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
+// 验证状态：已验证（Apple clang，-std=c++17 -Wall -Wextra 本机实测：编译零警告、运行通过）
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -136,12 +136,12 @@ int main() {
           "载体 A：PLAIN 格式正确");
     check(KeyValueFormatter{}.format(err) ==
               "level=ERROR message=disk full ts=1700000001",
-          "载体 A：KV 格式正确");
+          "载体 A：键值格式正确");
     const LogFormatter lambda_kv = [](const LogRecord& r) {
         return "level=" + r.level + " message=" + r.message;
     };
     check(lambda_kv(err) == "level=ERROR message=disk full",
-          "载体 B：按名选择的 KV 语义正确");
+          "载体 B：按名选择的 键值语义正确");
 
     std::cout << (g_failures == 0 ? "全部通过，退出码 0" : "存在失败") << '\n';
     return g_failures == 0 ? 0 : 1;

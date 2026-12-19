@@ -2,7 +2,7 @@
 // 教学点：extern "C" 头声明一次、库实现与宿主都 include；C++ 函数与
 // extern "C" 函数并存，nm 可对照两类符号。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0，libc++
+// 验证环境：macOS arm64，Apple clang，libc++
 // 编译（dylib；Linux 对照：-fPIC -shared）：
 //   clang++ -std=c++20 -Wall -Wextra -dynamiclib sol-01-geometry-lib.cpp -o /tmp/libgeo.dylib
 // 看导出符号（extern "C" 是 _rect_area 形态；C++ 是 __Z 开头的 mangled 形态）：

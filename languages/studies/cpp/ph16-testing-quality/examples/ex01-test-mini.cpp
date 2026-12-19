@@ -3,7 +3,7 @@
 // 「TEST 用例 + EXPECT 断言 + 汇总退出码」的核心模式；GoogleTest/Catch2 真实版本
 // 见 ex01-test-gtest.cpp / ex01-test-catch2.cpp（未在本环境验证）。
 //
-// 验证环境：macOS arm64，Apple clang 21.0.0（c++）+ Homebrew clang 21.1.8（clang++）
+// 验证环境：macOS arm64，Apple clang（c++）+ Homebrew clang（clang++）
 // 编译：c++ -std=c++20 -Wall -Wextra ex01-test-mini.cpp -o /tmp/ph16cpp-ex01-mini
 // 运行：/tmp/ph16cpp-ex01-mini        # 退出码 0 = 全过，1 = 有失败（CI 信号）
 #include <stdexcept>

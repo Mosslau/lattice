@@ -7,7 +7,7 @@
 //       ASAN_OPTIONS=detect_stack_use_after_return=1 运行——macOS 的 ASan 默认
 //       不检测 use-after-return（实测默认运行时程序"看似正常"直接通过，不报错），
 //       必须显式开启该选项才能抓到。普通编译裸跑属于 UB，结果不可预期，勿依赖。
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra ex05-dangling.cpp -o /tmp/ex05          （零警告，安全路径）
 //           c++ -std=c++20 -Wall -Wextra -DPH12_DANGLING -fsanitize=address -g \
 //                ex05-dangling.cpp -o /tmp/ex05-danger                             （预期 3 条告警）
@@ -54,7 +54,7 @@ int main() {
 #endif
     return 0;
 }
-// 实测记录（已验证，Apple clang 21.0.0）：
+// 实测记录（已验证，Apple clang）：
 // ① 危险路径编译告警（-DPH12_DANGLING，共 3 条，编译退出码 0）：
 //   ex05-dangling.cpp:25:12: warning: reference to stack memory associated with local variable 's' returned [-Wreturn-stack-address]
 //   ex05-dangling.cpp:30:12: warning: returning reference to local temporary object [-Wreturn-stack-address]

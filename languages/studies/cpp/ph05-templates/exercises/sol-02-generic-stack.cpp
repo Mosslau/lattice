@@ -1,7 +1,7 @@
 // 来源：exercises/ 练习 2 —— 泛型 Stack（题目见 exercises/README.md，题解分离）
 // 一句话说明：Stack<T> 类模板，底层 std::vector<T>（Rule of Zero），
 //             能 const 的成员函数全标 const。
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-02-generic-stack.cpp -o sol-02-generic-stack
 // 运行：./sol-02-generic-stack
 // 验证状态：已验证

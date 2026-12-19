@@ -15,7 +15,7 @@
 //       const std::string* first_;        // ← 扩容后指向已释放的旧缓冲区
 //   };
 //
-// 本机实测（坏版本，Apple clang 21.0.0，-O0 -g -fsanitize=address，add 至扩容后调 first()）：
+// 本机实测（坏版本，Apple clang，-O0 -g -fsanitize=address，add 至扩容后调 first()）：
 //   ERROR: AddressSanitizer: heap-use-after-free on address ...
 //   READ of size 4 at ... thread T0          （退出码 134，与 examples/ex02 扩容失效同源）
 //
@@ -26,7 +26,7 @@
 //      后续容器变化不影响拿到的副本）；
 //   3. 类若确实要长期持有“某个名字”，用值成员（std::string）而不是容器元素指针。
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-01-fix-container-dangling.cpp -o /tmp/ph15-sol-01
 // 运行：    /tmp/ph15-sol-01
 // 验证状态：已验证（两种编译器零警告、输出一致；加 -fsanitize=address,undefined 运行零报告）

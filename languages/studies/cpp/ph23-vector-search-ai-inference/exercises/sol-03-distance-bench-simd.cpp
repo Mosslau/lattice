@@ -14,7 +14,7 @@
 //        clang++ -std=c++20 -O3 -ffast-math sol-03-distance-bench-simd.cpp -o /tmp/ph23-sol03o3 && /tmp/ph23-sol03o3
 //   x86 说明：把手写段换成 AVX2（_mm256_load_ps/_mm256_fmadd_ps），编译加 -mavx2 -mfma；
 //   本机 arm64 不验证该命令。
-// 验证状态：已验证（三种形态零警告、断言全绿；Apple clang 21.0.0 与 Homebrew clang 21.1.8）
+// 验证状态：已验证（三种形态零警告、断言全绿；Apple clang 与 Homebrew clang）
 
 #include <arm_neon.h>
 #include <algorithm>

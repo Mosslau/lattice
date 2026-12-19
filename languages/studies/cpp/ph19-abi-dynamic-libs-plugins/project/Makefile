@@ -1,51 +1,39 @@
-# Makefile —— C ABI 插件式存储引擎 demo（ph19 project）
-# 构建两个存储引擎插件（mem_store / file_store）与插件宿主 store_host。
-# 产物一律输出到 build/（构建目录），验证后 make clean 清理，不落仓库。
-#
-# 工具链（实测）：Apple clang 21.0.0（clang++）/ Homebrew clang 21.1.8，
-# C++20（libc++），macOS arm64。
-# 验证状态：已验证（双编译器 -Wall -Wextra 编译零警告；make test 两引擎
-#   自测全绿、退出码 0）。
-
+# Makefile —— C ABI 插件式信号解码后端 demo（ph19 project）
+# 验证环境：Apple clang，C++20，macOS arm64
 CXX       := clang++
 CXXFLAGS  := -std=c++20 -Wall -Wextra
-BUILD     := build
+BUILD     := /tmp/ph19-proj
 PLUGIN_DIR := $(BUILD)/plugins
-HOST      := $(BUILD)/store_host
-PLUGINS   := $(PLUGIN_DIR)/libmem_store.dylib $(PLUGIN_DIR)/libfile_store.dylib
-FILE_DAT  := /tmp/ph19_file_store_test.dat
+HOST      := $(BUILD)/decoder_host
+PLUGINS   := $(PLUGIN_DIR)/libraw_decoder.dylib $(PLUGIN_DIR)/libdbc_decoder.dylib
 
-.PHONY: all run run-file test clean
+.PHONY: all run run-dbc test clean
 
 all: $(HOST) $(PLUGINS)
 
 $(BUILD) $(PLUGIN_DIR):
 	mkdir -p $(PLUGIN_DIR)
 
-$(HOST): main.cpp storage_api.h | $(BUILD)
-	$(CXX) $(CXXFLAGS) main.cpp -o $@
+$(HOST): main.cpp decoder_api.h | $(BUILD)
+	$(CXX) $(CXXFLAGS) main.cpp -ldl -o $@
 
-$(PLUGIN_DIR)/libmem_store.dylib: mem_store.cpp storage_api.h | $(PLUGIN_DIR)
-	$(CXX) $(CXXFLAGS) -dynamiclib mem_store.cpp -o $@
+$(PLUGIN_DIR)/libraw_decoder.dylib: raw_decoder.cpp decoder_api.h | $(PLUGIN_DIR)
+	$(CXX) $(CXXFLAGS) -dynamiclib raw_decoder.cpp -o $@
 
-$(PLUGIN_DIR)/libfile_store.dylib: file_store.cpp storage_api.h | $(PLUGIN_DIR)
-	$(CXX) $(CXXFLAGS) -dynamiclib file_store.cpp -o $@
+$(PLUGIN_DIR)/libdbc_decoder.dylib: dbc_decoder.cpp decoder_api.h | $(PLUGIN_DIR)
+	$(CXX) $(CXXFLAGS) -dynamiclib dbc_decoder.cpp -o $@
 
 run: all
-	./$(HOST) ./$(PLUGIN_DIR)/libmem_store.dylib
+	$(HOST) $(PLUGIN_DIR)/libraw_decoder.dylib
 
-run-file: all
-	rm -f $(FILE_DAT)
-	./$(HOST) ./$(PLUGIN_DIR)/libfile_store.dylib $(FILE_DAT)
+run-dbc: all
+	$(HOST) $(PLUGIN_DIR)/libdbc_decoder.dylib
 
 test: all
-	rm -f $(FILE_DAT)
-	@echo "===== 测试引擎 1: mem_store ====="
-	./$(HOST) ./$(PLUGIN_DIR)/libmem_store.dylib
-	@echo "===== 测试引擎 2: file_store ====="
-	./$(HOST) ./$(PLUGIN_DIR)/libfile_store.dylib $(FILE_DAT)
-	@rm -f $(FILE_DAT)
+	@echo "===== 测试插件 1: raw_decoder ====="
+	$(HOST) $(PLUGIN_DIR)/libraw_decoder.dylib
+	@echo "===== 测试插件 2: dbc_decoder ====="
+	$(HOST) $(PLUGIN_DIR)/libdbc_decoder.dylib
 
 clean:
 	rm -rf $(BUILD)
-	rm -f $(FILE_DAT)

@@ -1,7 +1,7 @@
 // 来源：exercises/README.md 练习 5 —— 用 variant 表示多种状态
 // 参考实现（题解分离：题目见 README.md）
 // 对应 roadmap 练习"用 variant 表示多种状态"
-// 验证环境：Apple clang 17（g++ 兼容），C++17
+// 验证环境：Apple clang（g++ 兼容），C++17
 // 编译：g++ -Wall -Wextra -std=c++17 sol-05-variant-message.cpp -o sol-05
 // 运行：./sol-05
 // 验证状态：已验证

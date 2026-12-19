@@ -1,7 +1,7 @@
 // sol-01-rule-quiz.cpp —— 练习 1 参考实现：判断类是否需要自定义特殊成员函数
 // 练习 1 要求：对 4 个类做出 Rule of 0/3/5 抉择，并用 static_assert 验证判断。
 //
-// 本机实测输出（已验证，Apple clang 21.0.0 与 Homebrew clang 21.1.8 一致）：
+// 本机实测输出（已验证，Apple clang 与 Homebrew clang 一致）：
 //   [A] 纯值成员 struct       → Rule of 0：五个都不用写
 //     is_copy_constructible: 1  is_move_constructible: 1
 //   [B] 持有裸 FILE*          → 必须自定义：move-only（或 Rule of 5）
@@ -11,7 +11,7 @@
 //   [D] 多态基类               → 必须写 virtual 析构；派生类 Rule of 0
 //     基类虚析构: 已声明  派生类无需任何手写特殊成员
 //
-// 验证环境：Apple clang 21.0.0（c++）与 Homebrew clang 21.1.8（clang++），C++20
+// 验证环境：Apple clang（c++）与 Homebrew clang（clang++），C++20
 // 编译：    c++ -std=c++20 -Wall -Wextra sol-01-rule-quiz.cpp -o /tmp/ph13-sol-01
 // 运行：    /tmp/ph13-sol-01
 // 验证状态：已验证（两种编译器均零警告，输出一致）
