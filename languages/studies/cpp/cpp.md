@@ -1,6 +1,6 @@
 # C++ 语言学习 Roadmap
 
-> 面向现代 C++、高性能系统、数据库内核、存储引擎、向量检索和 AI 推理引擎方向，重点从对象生命周期、RAII、STL、并发、内存布局和工程化能力建立 C++ 系统工程思维。
+> 面向现代 C++、高性能系统、嵌入式、车载、端侧 AI、向量检索与 AI 推理引擎方向，重点从对象生命周期、RAII、STL、并发、内存布局和工程化能力建立 C++ 系统工程思维。
 
 ## 1. C++ 基础语法阶段
 
@@ -877,8 +877,8 @@ public:
 
 - 用策略模式封装协议解析
 - 用观察者实现状态变化通知
-- 为存储引擎抽象 IStorage 接口
-- 为查询执行器抽象 IExecutor 接口
+- 为存储接口抽象 IStorage 接口（可平移到 IModelRuntime）
+- 为执行器抽象 IExecutor 接口（可平移到 ISignalDecoder）
 
 ### 阶段验收
 
@@ -888,7 +888,7 @@ public:
 
 ### 推荐项目
 
-- 存储引擎模块分层 demo
+- 存储/执行器接口模块分层 demo（可替换为端侧推理/信号解码接口）
 - 查询执行器接口设计 demo
 
 ## 18. 性能优化与 Profiling 阶段
@@ -987,8 +987,8 @@ extern "C" void DestroyPlugin(Plugin* plugin);
 
 ### 推荐项目
 
-- C ABI 插件式存储引擎 demo
-- 查询执行算子插件 demo
+- C ABI 插件式推理后端 demo
+- CAN 信号解码插件 demo
 - TensorRT plugin 接口阅读 demo
 
 ## 20. C++ 与 C / Python / Rust 互操作阶段
@@ -1037,9 +1037,9 @@ extern "C" int add(int a, int b) {
 ### 推荐项目
 
 - Python 调用 C++ 向量检索库
-- C++ 存储引擎暴露 C ABI
+- C++ 端侧推理内核暴露 C ABI
 - Rust 调用 C++ 距离计算模块
-- pybind11 包装 C++ 查询执行组件
+- pybind11 包装 C++ 信号解码组件
 
 ## 21. 数据结构与算法阶段
 
@@ -1088,95 +1088,88 @@ tasks.push(3);
 
 - LRU 缓存库
 - Bloom Filter
-- SkipList MemTable
+- SkipList 有序内存 KV 结构（手写有序索引）
 - HNSW toy implementation
 
-## 22. 存储引擎与数据库内核专项阶段
+## 22. 嵌入式、车载与端侧 AI 工程阶段
 
-> 📖 详细展开版见 [ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md](./ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)
+> 📖 详细展开版见 [ph22-embedded-automotive-ai/22-embedded-automotive-ai.md](./ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)
 
 ### 目标
 
-理解 C++ 在数据库内核、KV 存储和高性能存储引擎中的使用方式，能实现 Mini KV / Mini LSM 的核心模块。
+面向嵌入式、车载与端侧 AI 场景，用 C++ 的资源受限与零成本抽象能力组织车端程序：完成寄存器与固定容量容器、无锁 SPSC 队列、CAN/DBC 编解码、OTA 客户端状态机与回滚、INT8 端侧推理与车云遥测批缓存。
 
 ### 学习内容
 
-- WAL 日志、MemTable、SSTable
-- Bloom Filter、Compaction
-- B+Tree、Buffer Pool、LRU / Clock Cache
-- Snapshot、MVCC 基础
-- Iterator 抽象
-- RocksDB / LevelDB 源码阅读
+- 嵌入式 C++ 约束：固定容量容器、`std::array`/`std::span`、无堆/静态分配、`constexpr` 配置表
+- `volatile` 寄存器块、位操作与位掩码、RAII 恢复现场、`static_assert` 布局断言
+- 实时并发：`std::atomic` acquire/release 的无锁 SPSC 环形队列、缓存行对齐
+- 滑窗统计特征：均值、最小值、最大值、标准差
+- 车载 CAN 帧结构、DBC 信号位序（Motorola 大端 / Intel 小端）、factor/offset、按 `(bus,id)` 查表
+- 正向编码与往返验证、越界/无效值用 `std::optional` 表达
+- OTA 客户端：下载→校验和→验签→兼容性→激活→失败回滚、当前/上一可用版本与版本账本
+- 端侧 AI：INT8 对称量化、int32 累加、反量化、FP32 误差对比、推理延迟测量
+- 车云遥测：`UplinkBatch` 语义（`batch_id`/`device_seq`/`clock_quality`/`samples`）、断网缓存、按序补传
+- 交叉编译与资源预算（ARM Linux、CMake toolchain、`-fno-exceptions`/`-fno-rtti` 约束）
 
 ### 必会概念
 
-- WAL 用于崩溃恢复
-- SSTable 是不可变有序文件
-- LSM 通过顺序写提升写入吞吐
-- Compaction 是 LSM 的核心成本来源
-- Bloom Filter 可以减少无效磁盘查询
-- Buffer Pool 需要处理缓存命中、脏页、pin/unpin 和淘汰策略
-- Iterator 是数据库内部连接 MemTable、SSTable、索引和执行器的重要抽象
+- 嵌入式 C++ 用固定容量与显式所有权替代热路径动态分配
+- `std::atomic` 的 release 发布与 acquire 读取建立 happens-before，是 SPSC 无锁队列的正确性基础
+- `std::span` 是不拥有数据的连续视图，适合帧缓冲与寄存器窗口；`std::optional` 表达可能不存在的结果
+- DBC 的 `@0` Motorola 大端是锯齿位号，`@1` Intel 小端是位号递增；同一 ID 在不同总线含义可能不同
+- OTA 激活失败必须回退到上一可用版本，校验/签名/兼容性失败不能改动当前运行版本
+- INT8 量化误差来自 scale、舍入与饱和；推理延迟与精度要用同一测试集对比
+- 遥测断网缓存要持久化 `device_seq` 与待发队列，重连后按序补传并记录丢弃计数
 
 ### 示例
 
 ```cpp
-struct WalRecord {
-    uint64_t sequence;
-    uint8_t type;
-    std::string key;
-    std::string value;
-    uint32_t checksum;
+// 字段读写与寄存器块（完整示例见 ph22 examples/ex01）
+struct Field {
+    uint32_t shift;
+    uint32_t width;
+    constexpr uint32_t mask() const { return (1u << width) - 1u; }
+    constexpr uint32_t get(uint32_t r) const { return (r >> shift) & mask(); }
+    constexpr uint32_t set(uint32_t r, uint32_t v) const {
+        return (r & ~(mask() << shift)) | ((v & mask()) << shift);
+    }
 };
 
-class WalWriter {
-public:
-    explicit WalWriter(const std::string& path);
-    bool Append(const WalRecord& record);
-    void Sync();
+// SPSC 无锁队列（完整示例见 ph22 examples/ex02）
+head_.store(head + 1, std::memory_order_release);
+auto h = head_.load(std::memory_order_acquire);
 
-private:
-    int fd_{-1};
-};
-
-class Iterator {
-public:
-    virtual ~Iterator() = default;
-    virtual bool Valid() const = 0;
-    virtual void Next() = 0;
-    virtual std::string_view Key() const = 0;
-    virtual std::string_view Value() const = 0;
-};
+// DBC 帧视图（完整示例见 ph22 examples/ex03）
+using FrameView = std::span<const uint8_t, 8>;
+std::optional<double> decode_speed(uint8_t bus, uint32_t id, FrameView f);
 ```
 
 ### 练习
 
-- 实现 append-only WAL 写入与 replay
-- 设计 SSTable block header 并实现 Mini SSTable writer / reader
-- 为 SSTable 增加 Bloom Filter
-- 实现 LRU Cache
-- 用 Iterator 抽象 MemTable 和 SSTable 的 range scan
+- 实现固定容量容器与 `constexpr` 寄存器字段（含 `static_assert`）
+- 实现 `std::atomic` 无锁 SPSC 环形缓冲 + 滑窗统计
+- 用 `std::span` / `std::optional` 实现 CAN/DBC 大小端编解码与越界拒绝
+- 实现 OTA 状态机：校验/验签/兼容性/激活/回滚与版本账本
+- 实现 INT8 量化线性层并对比 FP32 误差
 
 ### 阶段验收
 
-- 能解释 WAL、MemTable、SSTable、Compaction 的关系
-- 能通过 WAL 恢复 put / delete 操作
-- 能按 key 查询 SSTable
-- 能完成基础 range scan
-- 能解释 LSM 的读放大、写放大和空间放大
-- 能说明 B+Tree 和 LSM 的适用场景差异
-- 能读懂 LevelDB / RocksDB 中至少一个核心模块的调用链
+- 能设计资源有界的嵌入式 C++ 组件（固定容器、无堆热路径）
+- 能实现无锁 SPSC 队列并解释 acquire/release 内存序
+- 能按 DBC 规则编码/解码 CAN 帧并拒绝错总线/越界
+- 能实现 OTA 状态机并覆盖激活失败回滚与三种拒绝路径
+- 能对比 INT8 与 FP32 的精度并测量推理延迟
+- 能实现遥测批缓存、断网续传与丢弃计数
 
 ### 推荐项目
 
-- Mini WAL
-- Mini SSTable
-- Mini LSM KV
-- 简化 B+Tree
-- Buffer Pool toy
-- LevelDB 源码分析
+- 车端运行平台原型（CAN 解码 → 滑窗特征 → 端侧推理 → 遥测）
+- OTA 客户端状态机
+- 简化 ONNX Runtime 推理封装
+- 遥测批缓存与断网续传
 
-## 23. 向量检索与 AI 推理引擎方向 C++ 阶段
+## 23. 向量检索与 AI 推理引擎阶段
 
 > 📖 详细展开版见 [ph23-vector-search-ai-inference/23-vector-search-ai-inference.md](./ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)
 
@@ -1302,12 +1295,12 @@ public:
 
 - 能完成类和 STL 项目（初级）
 - 能完成多模块 CMake 项目（中级）
-- 能完成并发、网络、存储引擎、查询执行或向量检索方向项目（高级）
+- 能完成并发、网络、嵌入式/车载、端侧 AI 或向量检索方向项目（高级）
 
 ### 推荐项目
 
 - C++ 工程模板
-- Mini KV 工程模板
+- 车端运行平台工程模板
 - 向量检索库工程模板
 
 ## 推荐学习顺序
@@ -1328,8 +1321,8 @@ C++ 基础语法
 → 性能优化 / Profiling / cache locality
 → ABI / 动态库 / 插件机制
 → C / Python / Rust 互操作
-→ 存储引擎 / WAL / B+Tree / LSM
-→ 查询执行 / 列式存储 / 向量化执行
+→ 嵌入式 / 车载 C++（固定容器、SPSC、CAN/DBC、OTA、遥测）
+→ 端侧 AI（INT8 量化、推理封装、延迟测量）
 → 向量检索 / Faiss / HNSW
 → CUDA C++ / TensorRT / 推理引擎
 ```
@@ -1371,17 +1364,18 @@ C++ 基础语法
 - 内存池
 - 事件驱动框架
 - 插件系统
-- Mini WAL
-- Mini LSM KV
-- Mini SQL Engine
-- Mini Column Store
+- 车载 CAN 解码与行程检测器
+- 车端运行平台原型
+- 端侧 INT8 推理封装
+- OTA 客户端状态机
+- 遥测批缓存与断网续传
 - HNSW toy implementation
 - Faiss benchmark
 - TensorRT plugin demo
 
 ## 对你最推荐的路线
 
-如果目标是数据库内核、KV 库、向量库、AI 推理训练引擎和 Agent 高性能扩展，建议路线是：
+如果目标是嵌入式、车载、端侧 AI、向量检索与 AI 推理引擎以及高性能扩展，建议路线是：
 
 ```text
 C++ 基础
@@ -1396,13 +1390,11 @@ C++ 基础
 → CMake / Modules
 → GDB / ASan / TSan
 → 并发 / atomic / jthread / 协程
-→ allocator / 内存池
-→ Linux IO / mmap
-→ WAL / B+Tree / LSM
-→ 查询执行 / 列式存储
+→ 嵌入式 / 车载 C++（固定容器、SPSC、CAN/DBC、OTA、遥测）
+→ 端侧 AI（INT8 量化、推理封装、延迟测量）
 → 向量检索 / Faiss / HNSW
 → CUDA C++ / TensorRT
 → pybind11 / C ABI / Rust 互操作
 ```
 
-重点掌握：class、RAII、const、引用、vector、string、array、span、string_view、unique_ptr、move、template、concept、format、jthread、atomic、协程、CMake、Modules、GDB、ASan、TSan、perf、mmap、WAL、B+Tree、LSM、列式存储、向量化执行、HNSW、Faiss、CUDA C++、TensorRT、pybind11。
+重点掌握：class、RAII、const、引用、vector、string、array、span、string_view、unique_ptr、move、template、concept、format、jthread、atomic、协程、CMake、Modules、GDB、ASan、TSan、perf、固定容量容器、SPSC、CAN/DBC、OTA 状态机、遥测批缓存、INT8 量化、推理延迟、HNSW、Faiss、CUDA C++、TensorRT、pybind11。

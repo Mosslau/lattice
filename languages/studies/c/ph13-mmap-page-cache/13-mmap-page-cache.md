@@ -1,10 +1,10 @@
 # C 语言 mmap、Page Cache 与可靠文件 IO 阶段
 
-> 面向系统底层、数据库与 KV 存储方向，本阶段把"会读写文件"升级为"理解文件 IO 的完整链路"——从 open/read/write 的文件 offset、短读短写与错误返回出发，掌握 Page Cache 与 fsync 的刷盘语义、mmap 内存映射、append-only 落盘与崩溃恢复，为 WAL、SSTable 和存储引擎打好 IO 底座。
+> 面向嵌入式/车载与系统底层方向，本阶段把"会读写文件"升级为"理解文件 IO 的完整链路"——从 open/read/write 的文件 offset、短读短写与错误返回出发，掌握 Page Cache 与 fsync 的刷盘语义、mmap 内存映射、append-only 落盘与崩溃恢复，为日志文件、采集数据落盘与端侧持久化打好 IO 底座。
 
 ## 1. 概述
 
-mmap、Page Cache 与可靠文件 IO 阶段是 C 学习路线中"从语法到系统"的落地关卡。目标（roadmap §13）：**理解数据库和 KV 存储依赖的文件 IO、Page Cache、mmap 和刷盘语义**。ph06 已讲过 stdio 与基础文件 IO，ph08 讲过文件描述符与进程视图，ph12 讲过二进制 record 的字节序与 CRC——本阶段回答它们共同缺的那一环：**字节流到底怎么可靠地落到磁盘，又怎么被高效地读回来**。
+mmap、Page Cache 与可靠文件 IO 阶段是 C 学习路线中"从语法到系统"的落地关卡。目标（roadmap §13）：**理解日志文件、嵌入式采集数据和可靠落盘依赖的文件 IO、Page Cache、mmap 和刷盘语义**。ph06 已讲过 stdio 与基础文件 IO，ph08 讲过文件描述符与进程视图，ph12 讲过二进制 record 的字节序与 CRC——本阶段回答它们共同缺的那一环：**字节流到底怎么可靠地落到磁盘，又怎么被高效地读回来**。
 
 | 核心维度 | 覆盖内容 |
 |----------|---------|
@@ -15,11 +15,11 @@ mmap、Page Cache 与可靠文件 IO 阶段是 C 学习路线中"从语法到系
 | 内存映射 | mmap/munmap/msync、MAP_SHARED/MAP_PRIVATE、只读索引、缺页机制 |
 | 可靠写入模式 | append-only 日志（O_APPEND）、半写入识别、崩溃恢复（回放 + ftruncate） |
 
-这个阶段只涉及 POSIX 文件 IO 与存储语义——open/read/write/pread/pwrite、fsync/fdatasync、Page Cache、mmap/munmap/msync 与 append-only 落盘和崩溃恢复，**不涉及网络 socket IO（ph08）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、高级 C 与代码质量（ph15，roadmap 第 15 节）和存储引擎的完整实现（[ph16 数据库存储引擎基础阶段](../ph16-storage-engine/16-storage-engine.md)，roadmap 第 16 节）** — 那些是 ph08 Linux 系统编程阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph15 高级 C 与代码质量阶段和 ph16 数据库存储引擎基础阶段的内容；多线程共享 fd 的并发访问只讲 pread 的原子性收益，锁与内存序深入属 ph08 的并发专题；mmap 的移植性细节（32 位地址空间限制、页大小差异）本阶段不展开。
+这个阶段只涉及 POSIX 文件 IO 与存储语义——open/read/write/pread/pwrite、fsync/fdatasync、Page Cache、mmap/munmap/msync 与 append-only 落盘和崩溃恢复，**不涉及网络 socket IO（ph08）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、高级 C 与代码质量（ph15，roadmap 第 15 节）和完整存储引擎实现（不在本 C 路线范围）** — 那些是 ph08 Linux 系统编程阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph15 高级 C 与代码质量阶段的内容（ph16 嵌入式、车载与端侧 AI 基础阶段另开 CAN/DBC 与量化内核）；多线程共享 fd 的并发访问只讲 pread 的原子性收益，锁与内存序深入属 ph08 的并发专题；mmap 的移植性细节（32 位地址空间限制、页大小差异）本阶段不展开。
 
 ## 2. 来源与演变
 
-**文件 IO 的语法在 1970 年代就定型了，之后几十年的演进都发生在"数据从 write 到磁盘之间那几层"**。UNIX 第一版（1971）就把文件抽象成字节流 + offset，open/read/write/close 四个系统调用成为一切 IO 的基石；V6/V7 时代内核引入 buffer cache（缓冲区缓存），让读写先经过内存、减少磁盘访问——这就是 Page Cache 的祖先。1980 年代 Sun 的虚拟内存学派把"文件映射进地址空间"做成 mmap（SunOS 4.0，1986），与"read 拷贝进用户缓冲区"的流派分庭抗礼，两个流派在今天的 Linux 上以 Page Cache 为共同底座并存。**可靠性的核心命题——write 返回后数据到底在哪——则要等到"缓冲 + 延迟回写"成为事实标准后才凸显**：既然 write 只进缓存，就必须有显式的"刷盘"动词（fsync），于是"持久化边界"成为存储引擎设计的头等问题。
+**文件 IO 的语法在 1970 年代就定型了，之后几十年的演进都发生在"数据从 write 到磁盘之间那几层"**。UNIX 第一版（1971）就把文件抽象成字节流 + offset，open/read/write/close 四个系统调用成为一切 IO 的基石；V6/V7 时代内核引入 buffer cache（缓冲区缓存），让读写先经过内存、减少磁盘访问——这就是 Page Cache 的祖先。1980 年代 Sun 的虚拟内存学派把"文件映射进地址空间"做成 mmap（SunOS 4.0，1986），与"read 拷贝进用户缓冲区"的流派分庭抗礼，两个流派在今天的 Linux 上以 Page Cache 为共同底座并存。**可靠性的核心命题——write 返回后数据到底在哪——则要等到"缓冲 + 延迟回写"成为事实标准后才凸显**：既然 write 只进缓存，就必须有显式的"刷盘"动词（fsync），于是"持久化边界"成为日志与持久化设计的头等问题。
 
 | 版本/里程碑 | 年份 | 主要变化 |
 |------|------|---------|
@@ -119,9 +119,9 @@ if (pwrite(fd, "HELLO", 5, 0) != 5)   /* 向偏移 0 覆盖写，同样不动 of
 | fdatasync(fd) | 只刷数据，元数据（除非影响读取）不刷 | 语义够用时比 fsync 便宜（ex03 实测同量级，场景不同） |
 | F_FULLFSYNC（macOS 专用） | 连设备自身的写缓存一起刷到介质 | macOS 的 fsync 只到设备缓存，Linux 的 fsync 即真落盘 |
 
-**刷盘成本是"次数"的函数**，ex03 实测（本机一次）：写 20000 条 × 128 字节 record——只结尾 fsync 1 次总 25.5 ms（约 78 万条/秒）；每 200 条 fsync 总 36.4 ms；**每条都 fsync 总 439.7 ms（约 4.5 万条/秒，慢 17 倍）**。结论：**刷盘次数与耗时近似成正比**——存储引擎"攒批 + 批量 fsync"（group commit）不是因为懒，是数量级的性能差。
+**刷盘成本是"次数"的函数**，ex03 实测（本机一次）：写 20000 条 × 128 字节 record——只结尾 fsync 1 次总 25.5 ms（约 78 万条/秒）；每 200 条 fsync 总 36.4 ms；**每条都 fsync 总 439.7 ms（约 4.5 万条/秒，慢 17 倍）**。结论：**刷盘次数与耗时近似成正比**——日志系统"攒批 + 批量 fsync"（group commit）不是因为懒，是数量级的性能差。
 
-> 属于 ph16 数据库存储引擎基础阶段（roadmap 第 16 节）的内容：WAL 中"哪些记录必须 fsync、哪些可以延迟"的完整策略与 group commit 设计，这里只建立"fsync 是持久化边界、次数是成本"的心智模型。
+> 属于后续深入方向（不在本 C 路线阶段内）：WAL 中"哪些记录必须 fsync、哪些可以延迟"的完整策略与 group commit 设计，这里只建立"fsync 是持久化边界、次数是成本"的心智模型。
 
 ### 3.5 Page Cache：write 之后的"中间态"
 
@@ -199,7 +199,7 @@ if (crc32(payload, len) != crc)
     goto torn;                   /* 半写入/位翻转 = 损坏 */
 ```
 
-**刷盘边界**的完整表述（roadmap 必会概念"存储引擎必须明确哪些数据需要 fsync"）：`kvl_append` 返回只代表数据进了 Page Cache，`kvl_sync`（fsync）返回后才算"这条记录在断电后仍然存在"——**承诺持久化的最小单位是"一次 fsync 前的全部记录"**。process crash 不丢 Page Cache 数据、power loss 丢——这个区分是本阶段最重要的心智模型。
+**刷盘边界**的完整表述（roadmap 必会概念"可靠写入必须明确哪些数据需要 fsync，哪些可以延迟/批量"）：`kvl_append` 返回只代表数据进了 Page Cache，`kvl_sync`（fsync）返回后才算"这条记录在断电后仍然存在"——**承诺持久化的最小单位是"一次 fsync 前的全部记录"**。process crash 不丢 Page Cache 数据、power loss 丢——这个区分是本阶段最重要的心智模型。
 
 ## 4. 底层原理
 
@@ -236,7 +236,7 @@ F_FULLFSYNC ──▶ 数据刷到介质（macOS；Linux 无此区分）
 断电        ──▶ 只有"已到介质"的数据存在
 ```
 
-存储引擎的可靠性设计（ph16）就是围绕这条线：**数据每上升一级（进程内存 → 内核缓存 → 设备 → 介质），代价越大、越抗崩溃**。本阶段要内化的是：进程崩溃不是丢数据的场景（练习 4 用 SIGKILL 实证），断电才是——所以 fsync 的位置决定了一条记录"承诺持久"的边界。
+日志/采集数据的可靠性设计（ph12/ph13）就是围绕这条线：**数据每上升一级（进程内存 → 内核缓存 → 设备 → 介质），代价越大、越抗崩溃**。本阶段要内化的是：进程崩溃不是丢数据的场景（练习 4 用 SIGKILL 实证），断电才是——所以 fsync 的位置决定了一条记录"承诺持久"的边界。
 
 ## 5. 使用场景
 
@@ -251,7 +251,7 @@ F_FULLFSYNC ──▶ 数据刷到介质（macOS；Linux 无此区分）
 
 **不适合**本阶段手段的场景：
 
-- **每条小写都 fsync**：吞吐掉两个数量级（ex03 实测 17 倍），是"正确但极慢"的典型——改用攒批或接受延迟（group commit 属 ph16）
+- **每条小写都 fsync**：吞吐掉两个数量级（ex03 实测 17 倍），是"正确但极慢"的典型——改用攒批或接受延迟（group commit 属后续深入方向）
 - **mmap 做高频随机写**：错误是信号（SIGBUS）不是返回值，截断即崩；写路径用 read/write + fsync 边界更清晰（roadmap 必会概念"mmap 适合随机读和只读索引，但错误处理更复杂"）
 - **网络 IO**：socket 读写同样有短读短写与 EINTR，但事件模型与缓冲语义属 ph08
 - **跨平台二进制格式**：mmap 映射后的布局仍受字节序与对齐影响——先按 ph12 的显式读写把字节流解析好，再谈映射访问
@@ -456,7 +456,7 @@ MAP_SHARED 写 + msync 后, pread 读回: "written via mmap"
 
 ### 示例 6：append-only 日志与崩溃恢复
 
-对应 roadmap 学习内容"append-only 文件写入"、"崩溃恢复中的刷盘边界"与必会概念"存储引擎必须明确哪些数据需要 fsync"。
+对应 roadmap 学习内容"append-only 文件写入"、"崩溃恢复中的刷盘边界"与必会概念"可靠写入必须明确哪些数据需要 fsync，哪些可以延迟/批量"。
 
 > 运行前提：无（正常工程代码，可任意编译运行）。
 
@@ -502,7 +502,7 @@ cc -Wall -Wextra -std=c11 examples/ex06-append-only.c -o /tmp/ph13/ex06
 3. **pread/pwrite 不推进 offset**：随机读不需要 lseek 往返，多线程共享 fd 时比"lseek+read"原子（3.3，练习 1）
 4. **Page Cache 会影响读写性能和基准测试结果**（roadmap 必会概念）：热读/冷读差 2.4 倍（示例 4）；"刚写完就读"测的是缓存速度，不是磁盘速度（3.5）
 5. **mmap 适合随机读和只读索引，但错误处理更复杂**（roadmap 必会概念）：当数组访问、fd 可关、省拷贝；错误是 SIGBUS 信号而非返回值，写场景慎用（3.6，示例 5）
-6. **存储引擎必须明确哪些数据需要 fsync**（roadmap 必会概念）：刷盘次数与耗时近似成正比（示例 3 实测慢 17 倍）；"承诺持久化的最小单位 = 一次 fsync 前的全部记录"（3.8）
+6. **可靠写入必须明确哪些数据需要 fsync**（roadmap 必会概念）：刷盘次数与耗时近似成正比（示例 3 实测慢 17 倍）；"承诺持久化的最小单位 = 一次 fsync 前的全部记录"（3.8）
 7. **进程崩溃不丢 Page Cache 数据，断电才丢**：kill -9 只杀进程、不杀内核缓存（练习 4 实证）；fsync 防的是断电，不是进程崩溃（3.5/3.8）
 8. **append-only + 长度/CRC 让崩溃只留下最后一条残记录**：回放停在残尾偏移，ftruncate 截掉即恢复——WAL 的恢复原理（3.7/3.8，示例 6，project/）
 9. **mmap 前三个检查不能少**：空文件/长度 < 头部不许 mmap、magic 校验、count 与文件实际长度吻合——不信任文件里的长度声明（3.6，练习 3）
@@ -540,11 +540,11 @@ cc -Wall -Wextra -std=c11 examples/ex06-append-only.c -o /tmp/ph13/ex06
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**kvlog——可靠 append-only log**——对应 roadmap 推荐项目「append-only log」（第二个推荐项目「mmap 只读索引文件」由示例 5 与练习 3 覆盖），一个带 magic + 长度 + CRC32 的日志库与命令行工具（`make` 构建 / `make test` 自测 / `make demo` 演示写/读/崩溃/残尾/损坏 / `make san` Sanitizer 复跑），把"write 成功 ≠ 持久化、崩溃最多留下最后一条残记录、长度/CRC 识别后截掉即恢复"三条核心纪律落地成可运行代码——即 WAL 的原型，ph16 数据库存储引擎基础阶段的 WAL replay 将直接复用它。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**kvlog——可靠 append-only log**——对应 roadmap 推荐项目「append-only log」（第二个推荐项目「mmap 只读索引文件」由示例 5 与练习 3 覆盖），一个带 magic + 长度 + CRC32 的日志库与命令行工具（`make` 构建 / `make test` 自测 / `make demo` 演示写/读/崩溃/残尾/损坏 / `make san` Sanitizer 复跑），把"write 成功 ≠ 持久化、崩溃最多留下最后一条残记录、长度/CRC 识别后截掉即恢复"三条核心纪律落地成可运行代码——即 WAL 的原型，ph14 project 的 kvdb 会在其 WAL 语义上扩展 C ABI；ph16 则转向嵌入式、车载与端侧 AI 基础。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make test` 退出码 0、`make demo` 演示链全过、`make clean` 零残留）
 
 ### 下一阶段
 
-[ph14 C 与 C++ / Python / Rust 互操作阶段](../ph14-ffi-interop/14-ffi-interop.md) — 本阶段解决了"怎么可靠地落盘与刷盘"，ph14 将解决"怎么把写好的 C 库暴露给其他语言"：C ABI、动态库导出符号、opaque pointer、create/destroy 生命周期约定——本阶段 project/ 的 kvlog 库（kvl.h/kvl.c）正是 ph14 做「C ABI KV 插件接口」「Rust 调用 C WAL 库」时的现成 C 库载体（ph14 project/ 的 kvdb 即在其 WAL 语义上升级的 C ABI 版本）；再往后 ph15 高级 C 与代码质量阶段（[15-code-quality.md](../ph15-code-quality/15-code-quality.md)）与 [ph16 数据库存储引擎基础阶段](../ph16-storage-engine/16-storage-engine.md)（roadmap 第 16 节）将把 append-only log 升级为完整 WAL + MemTable + SSTable 的存储引擎 IO 底座。
+[ph14 C 与 C++ / Python / Rust 互操作阶段](../ph14-ffi-interop/14-ffi-interop.md) — 本阶段解决了"怎么可靠地落盘与刷盘"，ph14 将解决"怎么把写好的 C 库暴露给其他语言"：C ABI、动态库导出符号、opaque pointer、create/destroy 生命周期约定——本阶段 project/ 的 kvlog 库（kvl.h/kvl.c）正是 ph14 做「C ABI KV 插件接口」「Rust 调用 C WAL 库」时的现成 C 库载体（ph14 project/ 的 kvdb 即在其 WAL 语义上升级的 C ABI 版本）；再往后 ph15 高级 C 与代码质量阶段（[15-code-quality.md](../ph15-code-quality/15-code-quality.md)）与 [ph16 嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)（roadmap 第 16 节）分别把状态机/组件 API 与端侧 CAN/DBC、环形缓冲、量化内核接到本阶段的落盘纪律上。

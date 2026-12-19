@@ -1,6 +1,6 @@
 // memtable_demo.cpp —— ph21 project 驱动：SkipList MemTable 语义 + 与 std::map 随机对拍 + 边界测试
-// 对应 roadmap §21 推荐项目「SkipList MemTable」。为 ph22 存储引擎铺路：put/get/del +
-// 有序扫描（lower_bound + 迭代器）正是 MemTable → SSTable flush 的读取面；随机对拍保证结构正确。
+// 对应 roadmap §21 推荐项目「SkipList 有序内存 KV 结构」。为后续手写结构训练打底：put/get/del +
+// 有序扫描（lower_bound + 迭代器）与随机对拍保证结构正确。
 // 验证环境：Apple clang 21.0.0（默认）+ Homebrew clang 21.1.8（交叉核对），macOS arm64 + libc++
 // 编译/运行：
 //   clang++ -std=c++20 -Wall -Wextra -I. memtable_demo.cpp -o /tmp/ph21-project-memtable && /tmp/ph21-project-memtable
@@ -47,7 +47,7 @@ void demo_memtable_semantics() {
     require(seen == std::vector<std::string>({"user:1=alice", "user:2=BOB", "user:7=carol"}),
             "ordered scan ascending by key");
 
-    // lower_bound：range scan 的下界（flush 到 SSTable 前按区间读走数据）
+    // lower_bound：有序区间读取的下界
     auto lb = memtable.lower_bound("user:3");
     require(lb.valid() && lb.key() == "user:7", "lower_bound('user:3') -> user:7");
     require(memtable.lower_bound("user:9") == memtable.end(), "lower_bound beyond end == end()");
@@ -116,7 +116,7 @@ void demo_random_replay_against_std_map() {
 }
 
 void demo_memtable_flush_shape() {
-    // 模拟「MemTable 内容按序读出 = 下一层 SSTable 的有序输入」（ph22 的 flush 读面）
+    // 模拟「有序内容按序读出 = 下游消费的有序输入」
     ph21::skip_list_map<std::string, std::string> memtable(/*seed=*/7u);
     memtable.put("k:banana", "v1");
     memtable.put("k:apple", "v2");
@@ -125,7 +125,7 @@ void demo_memtable_flush_shape() {
 
     std::size_t flush_count = 0;
     for (auto it = memtable.begin(); it != memtable.end(); ++it) {
-        // 真实 flush：把 (key, value) 顺序写入 SSTable block；此处只统计并打印
+        // 真实快照：把 (key, value) 顺序写入不可变文件；此处只统计并打印
         ++flush_count;
         std::cout << "    flush candidate: " << it.key() << " -> " << it.value() << '\n';
     }
@@ -140,7 +140,7 @@ int main() {
     demo_memtable_semantics();
     std::cout << "[2] random replay vs std::map\n";
     demo_random_replay_against_std_map();
-    std::cout << "[3] flush-read shape (ph22 prelude)\n";
+    std::cout << "[3] ordered-read shape\n";
     demo_memtable_flush_shape();
     std::cout << "ph21-project-memtable OK\n";
     return 0;

@@ -1,20 +1,18 @@
-// ex06-index-persistence.cpp —— 向量索引持久化：不可变快照文件的写入/载入/校验（SSTable 心智平移）
-// 对应 ph23 主文档 3.7 与 roadmap §23「向量索引持久化」；兑现 ph22 预告——
-//   把 ph22 的 SSTable/Buffer Pool 磁盘形态平移到向量库：这里的"数据集快照"就是
-//   向量库的 SSTable：一次 flush 写成的不可变文件，崩溃/重启后原样读回。
+// ex06-index-persistence.cpp —— 向量索引持久化：不可变快照文件的写入/载入/校验
+// 对应 ph23 主文档 3.7 与 roadmap §23「向量索引持久化」。
+//   向量库的"数据集快照"是一次 flush 写成的不可变文件，崩溃/重启后原样读回。
 // 教学点：
-//   ① 文件布局借鉴 ph22 3.3 的 SSTable 骨架：[定长 header] [id 表] [原始 float 矩阵] [尾校验]。
+//   ① 文件布局（通用不可变快照骨架）：[定长 header] [id 表] [原始 float 矩阵] [尾校验]。
 //      header 定长 → 打开先读头就知道"去哪找数据"；id 表让"向量行号"能映射回业务 id；
 //      float 矩阵按行主序连续存放 = 距离计算时缓存友好的布局（呼应 3.3 SIMD）；
 //   ② 不可变 + 整文件校验：写快照时对全文件算一个校验尾随写；读时先校验再暴露——
-//      "不可变文件要么完整可见、要么拒绝服务"，与 ph22 ex02/sol-02 的 block 校验同纪律；
+//      "不可变文件要么完整可见、要么拒绝服务"（损坏即拒绝，不尝试修复）；
 //   ③ 崩溃语义：写快照 = 先写临时文件 + fsync + rename 原子替换（旧文件不可变，
 //      新文件写坏大不了删掉重来——不可变文件不需要就地修复）；
-//   ④ 与 Buffer Pool 的关系（ph22 3.7 预告兑现点）：本示例"整文件读入内存"是教学简化；
-//      换成"页粒度 + LRU 帧缓存 + 只把热页留在内存"即生产形态——文件本身仍不可变，
-//      所以缓存里只有干净页、无需写回（SSTable 的三个好处原样继承）；
-//   ⑤ 生产向量库的持久化 = 本示例快照文件 × N 代（写路径 WAL/增量段 + 后台合并成新快照，
-//      即 ph22 WAL + Compaction 的翻版），见主文档 3.7 的"快照 + 增量日志"两段式。
+//   ④ 与页缓存的关系：本示例"整文件读入内存"是教学简化；换成"页粒度 + LRU 帧缓存 +
+//      只把热页留在内存"即生产形态——文件本身仍不可变，所以缓存里只有干净页、无需写回；
+//   ⑤ 生产向量库的持久化 = 本示例快照文件 × N 代（写路径增量日志 + 后台合并成新快照），
+//      见主文档 3.7 的"快照 + 增量日志"两段式。
 // 资源管理：RAII（std::ofstream/ifstream 析构关闭，R.1）；读入内存后全用 std::vector（R.11）。
 // 验证环境：Apple clang 21.0.0（macOS arm64 + libc++）；命令：
 //   clang++ -std=c++20 -O2 -Wall -Wextra ex06-index-persistence.cpp -o /tmp/ph23-ex06 && /tmp/ph23-ex06
@@ -64,7 +62,7 @@ private:
 
 
 // —— 快照文件格式（定长 header + 定长元素表 + 行主序 float 矩阵 + 校验尾）——
-// 写端与读端共用同一套常量：改布局必须两头同步（ph22 3.1 的"校验范围两头一致"纪律）。
+// 写端与读端共用同一套常量：改布局必须两头同步（校验范围两头一致的纪律）。
 constexpr char k_magic[4] = {'V', 'S', 'R', '1'};
 constexpr std::size_t k_header_size = 24;  // magic4 + version4 + dim4 + count8 + reserve4
 constexpr std::uint32_t k_version = 1;
@@ -85,7 +83,7 @@ std::uint32_t fnv1a(const std::uint8_t* p, std::size_t n) {
 }
 
 void put_u32(std::uint8_t* p, std::uint32_t v) {  // 本机小端直写（arm64/x86 一致）；
-    std::memcpy(p, &v, sizeof v);                  // 跨平台换显式字节序，见 ph22 大端纪律
+    std::memcpy(p, &v, sizeof v);                  // 跨平台需改成显式字节序（见 ph12/ph18 二进制布局纪律）
 }
 void put_u64(std::uint8_t* p, std::uint64_t v) { std::memcpy(p, &v, sizeof v); }
 std::uint32_t get_u32(const std::uint8_t* p) { std::uint32_t v; std::memcpy(&v, p, sizeof v); return v; }
@@ -237,7 +235,7 @@ int main() {
     for (std::size_t i = 0; i < n * dim; ++i)
         if (s.data[i] != db[i]) throw std::runtime_error("vector bytes differ after reload");
 
-    // [3] 篡改一字节 → 校验必须拦截（SSTable 的"损坏即拒绝服务"纪律）
+    // [3] 篡改一字节 → 校验必须拦截（不可变快照"损坏即拒绝服务"纪律）
     bool caught = false;
     try {
         std::fstream in(path, std::ios::binary | std::ios::in | std::ios::out);

@@ -1,6 +1,6 @@
 # ph11 阶段项目：带测试的 append-only buffer 库
 
-对应 roadmap ph11「推荐项目」第三个「带测试的 WAL / buffer 库」：实现一个 append-only 字节 buffer（只追加、自动扩容、全部接口带边界检查与错误路径），配自测套件与 Makefile（普通构建 / 一键测试 / Sanitizer 构建 / 覆盖率），把本阶段"工具固化进构建"的流程完整落地。append-only 语义为 ph12 length-prefix frame 与 ph16 WAL 的"顺序写"预演（编码细节属 ph12，本库只做字节存储原语）。
+对应 roadmap ph11「推荐项目」第三个「带测试的环形缓冲 / buffer 库」：实现一个 append-only 字节 buffer（只追加、自动扩容、全部接口带边界检查与错误路径），配自测套件与 Makefile（普通构建 / 一键测试 / Sanitizer 构建 / 覆盖率），把本阶段"工具固化进构建"的流程完整落地。append-only 语义为 ph12 length-prefix frame 与 ph16 环形缓冲/滑窗的"顺序写"预演（编码细节属 ph12，本库只做字节存储原语）。
 
 ## 需求
 

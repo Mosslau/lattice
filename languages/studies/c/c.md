@@ -1,6 +1,6 @@
 # C 语言学习 Roadmap
 
-> 面向系统底层、数据库存储引擎、KV 库、跨语言 ABI 与高性能运行时基础，从语法基础逐步走到可维护的系统级 C 代码。
+> 面向嵌入式、车载、端侧 AI、向量检索与推理引擎以及跨语言 ABI 基础，从语法基础逐步走到可维护的系统级 C 代码。
 
 ## 1. 基础语法阶段
 
@@ -562,7 +562,7 @@ gcc -fsanitize=address,undefined -g main.c -o app
 
 - 带测试的数据结构库
 - 带 Sanitizer 构建选项的 CMake 模板
-- 带测试的 WAL / buffer 库
+- 带测试的环形缓冲 / buffer 库
 
 ## 12. 字节序、内存对齐与二进制格式解析阶段
 
@@ -570,7 +570,7 @@ gcc -fsanitize=address,undefined -g main.c -o app
 
 ### 目标
 
-能处理数据库文件、WAL 日志、SSTable block、网络 frame 和跨平台二进制数据布局。
+能处理 CAN 帧、网络 frame、二进制 record 和跨平台二进制数据布局。
 
 ### 学习内容
 
@@ -579,7 +579,7 @@ gcc -fsanitize=address,undefined -g main.c -o app
 - sizeof 与字段偏移
 - 位运算、掩码、移位
 - 网络字节序
-- 二进制 record 解析
+- 二进制 record / CAN 帧解析
 - length-prefix frame
 - checksum / CRC
 - varint 编码基础
@@ -617,7 +617,7 @@ typedef struct {
 - 实现大端、小端转换函数
 - 实现 length-prefix frame 解析器
 - 实现 varint 编码和解码
-- 为 WAL record 设计 header 和 checksum
+- 为二进制 record（WAL/日志记录）设计 header 和 checksum
 
 ### 阶段验收
 
@@ -630,9 +630,9 @@ typedef struct {
 ### 推荐项目
 
 - WAL record 解析器
+- CAN 帧 / 二进制 record 解析器
 - length-prefix frame parser
 - 二进制数据文件解析库
-- SSTable block header parser
 
 ## 13. mmap、Page Cache 与可靠文件 IO 阶段
 
@@ -640,7 +640,7 @@ typedef struct {
 
 ### 目标
 
-理解数据库和 KV 存储依赖的文件 IO、Page Cache、mmap 和刷盘语义。
+理解日志文件、嵌入式采集数据和可靠落盘依赖的文件 IO、Page Cache、mmap 和刷盘语义。
 
 ### 学习内容
 
@@ -657,7 +657,7 @@ typedef struct {
 - write 成功不代表数据已经持久化
 - Page Cache 会影响读写性能和基准测试结果
 - mmap 适合随机读和只读索引，但错误处理更复杂
-- 存储引擎必须明确哪些数据需要 fsync
+- 可靠写入必须明确哪些数据需要 fsync，哪些可以延迟/批量
 
 ### 示例
 
@@ -793,62 +793,81 @@ typedef void (*event_handler_t)(int event, void *ctx);
 - 状态机框架
 - 系统级日志库
 
-## 16. 数据库存储引擎基础阶段
+## 16. 嵌入式、车载与端侧 AI 基础阶段
 
-> 📖 详细展开版见 [ph16-storage-engine/16-storage-engine.md](./ph16-storage-engine/16-storage-engine.md)
+> 📖 详细展开版见 [ph16-embedded-automotive-ai/16-embedded-automotive-ai.md](./ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)
 
 ### 目标
 
-面向 KV 库、数据库内核和时序存储原型，理解 WAL、MemTable、SSTable、B+Tree、LSM 和 Buffer Pool 的基础实现。
+面向嵌入式、车载与端侧 AI 场景，掌握 C 语言的硬件位操作、固定宽度与无堆内存约束、CAN/DBC 信号编解码、环形缓冲实时特征、INT8 量化推理与向量距离内核。
 
 ### 学习内容
 
-- WAL record 设计
-- append-only log 与 replay
-- MemTable
-- SSTable 文件格式
-- Bloom Filter
-- B+Tree 基础
-- LSM Tree 基础
-- Buffer Pool / LRU Cache
-- range scan 与 iterator
+- 嵌入式 C 约束：`volatile`、MMIO 寄存器读写、位操作与位掩码
+- 固定宽度整数、`_Static_assert`、无堆静态分配、内存/栈预算
+- 硬件抽象：寄存器块、中断标志、主循环/状态机
+- 环形缓冲区（SPSC 形态）与滑窗统计特征
+- 车载 CAN 帧结构、按 `(bus, id)` 查表、DBC 信号位序（Motorola 大端锯齿位号 / Intel 小端）
+- factor/offset 换算、有符号扩展、越界判无效、正向编码与往返验证
+- 行程状态机：点火/熄火切片、梯形积分里程、急加速计数、DTC 归属
+- 端侧 AI：对称 INT8 量化、int32 累加、反量化、饱和边界、量化误差度量
+- 向量距离内核：L2 / 内积 / Cosine、固定容量 top-K、行主序连续布局
+- 交叉编译与交叉调试概念、资源预算
 
 ### 必会概念
 
-- WAL 用于崩溃恢复
-- SSTable 是不可变有序文件
-- Bloom Filter 用于减少无效查询
-- LSM 通过顺序写提升写入吞吐，但会引入 compaction 成本
-- Buffer Pool 需要处理缓存命中、脏页和淘汰策略
+- `volatile` 约束编译器每次真实读写，但不保证原子/时序；MMIO 寄存器用位掩码读写且不误伤相邻位
+- DBC 的 `@0` Motorola 大端是锯齿位号（起始位为 MSB，字节内 7→0 后跳下一字节 7），`@1` Intel 小端是位号递增
+- 物理值 = 原始值 × factor + offset；越界值判无效而不是硬解
+- 同一 CAN ID 在不同总线含义可能不同，必须按 `(bus, id)` 查表
+- 固定容量环形缓冲用 2 的幂掩码与单调 head/tail 计数；满队列策略必须显式
+- INT8 量化误差来自 scale、舍入与饱和；int8×int8 必须用 int32 累加
+- 向量检索先保证连续内存布局，再谈 SIMD；K 小时栈上插入 top-K 优于堆/全排序
+- 行程与 DTC 归属是确定性状态机规则：熄火态 DTC 不归属任何行程
 
 ### 示例
 
 ```c
-// 可以给一个 WAL record layout
-// | magic | type | key_len | value_len | payload | checksum |
+/* 寄存器字段读取（完整示例见 ph16 examples/ex01） */
+static inline uint32_t reg_read_field(volatile uint32_t *reg, uint32_t mask,
+                                      unsigned shift) {
+    return (*reg >> shift) & mask;
+}
+
+/* DBC Motorola 大端取位（完整示例见 ph16 examples/ex02） */
+unsigned p = start_bit;
+for (unsigned i = 0; i < length; ++i) {
+    raw = (raw << 1) | ((frame[p / 8] >> (p % 8)) & 1u);
+    p = (p % 8 == 0u) ? p + 15u : p - 1u;
+}
+
+/* INT8 量化点积（完整示例见 ph16 examples/ex04） */
+int32_t acc = 0;
+for (size_t i = 0; i < n; ++i) acc += (int32_t)q_w[i] * (int32_t)q_x[i];
+double y = (double)acc * w_scale * x_scale;
 ```
 
 ### 练习
 
-- 实现 WAL append / replay
-- 实现 Mini SSTable writer / reader
-- 实现 Bloom Filter
-- 实现 LRU Cache
-- 实现简化 B+Tree 或 LSM 文件层
+- 实现 MMIO 寄存器字段读写与位操作工具函数
+- 用固定容量环形缓冲区实现滑窗均值/最大值统计
+- 按 `(bus, id)` 与 DBC 位序实现 CAN 信号编解码与越界校验
+- 实现 INT8 量化线性层并与浮点结果对比误差
+- 实现 L2 / Cosine 向量距离与固定容量 top-K 检索内核
 
 ### 阶段验收
 
-- 能通过 WAL 恢复 put/delete 操作
-- 能按 key 查询 SSTable
-- 能解释 B+Tree 与 LSM 的差异
-- 能说明读放大、写放大、空间放大
+- 能解释 `volatile` 的边界并写出不误伤相邻位的寄存器字段函数
+- 能实现无堆环形缓冲、滑窗统计与满队列策略
+- 能按 DBC 规则正确编码/解码 CAN 信号并拒绝越界/错总线
+- 能实现 INT8 量化点积/线性层并报告相对误差
+- 能实现 L2 / 内积 / Cosine 距离与 top-K 检索
 
 ### 推荐项目
 
-- Mini WAL
-- Mini SSTable
-- 简化 LSM KV 文件层
-- Buffer Pool toy
+- 车载 CAN 帧解码与行程检测器
+- 端侧 AI 滑窗特征 + INT8 推理 CLI
+- 向量检索 top-K 内核
 
 ## 附录：阶段性项目验收标准
 
@@ -889,7 +908,7 @@ typedef void (*event_handler_t)(int event, void *ctx);
 
 - 能完成单文件工具并处理错误输入（初级）
 - 能完成多文件项目、Makefile、测试（中级）
-- 能完成网络 / 存储 / 二进制格式类项目并通过工具检查（高级）
+- 能完成网络 / 嵌入式 / 车载 / 端侧 AI / 二进制格式类项目并通过工具检查（高级）
 
 ### 推荐项目
 
@@ -911,7 +930,8 @@ typedef void (*event_handler_t)(int event, void *ctx);
 → 字节序 / 二进制格式解析
 → mmap / Page Cache / fsync
 → C ABI / FFI
-→ WAL / SSTable / B+Tree / LSM
+→ 嵌入式 / 车载 C（volatile、寄存器、CAN/DBC、环形缓冲）
+→ 端侧 AI（INT8 量化、向量距离与 top-K）
 → SIMD / CUDA C 基础（超出本 C 路线 16 节范围的自学方向，roadmap 未规划对应阶段）
 ```
 
@@ -929,43 +949,41 @@ typedef void (*event_handler_t)(int event, void *ctx);
 
 - 动态数组库
 - 链表库
-- HashMap KV 表
+- 小哈希表 / 信号字典
 - 日志系统
 - CSV / 二进制 record 解析器
+- CAN 帧与 DBC 信号解码器
 - 简单 shell
-- append-only log
 
 ### 高级项目
 
 - HTTP server
 - 多线程任务队列
 - 内存池
-- ring buffer
-- Mini WAL
-- Mini SSTable
-- Bloom Filter
-- LRU Cache
-- 简化 B+Tree
-- 简化 LSM 文件层
+- ring buffer（SPSC）
+- INT8 量化推理内核
+- 向量距离与 top-K 检索内核
+- 车载 CAN 解码与行程检测器
 - C ABI 插件接口
 
 ## 对你最有用的路线
 
-如果目标是数据库内核、KV 库、向量库、AI 推理训练引擎和跨语言高性能组件，优先路线是：
+如果目标是嵌入式、车载、端侧 AI、向量检索与 AI 推理引擎以及跨语言高性能组件，优先路线是：
 
 ```text
 C 基础
 → 指针
 → 结构体
 → 位运算
-→ 内存管理
-→ Linux 文件 IO
-→ mmap / Page Cache
-→ 二进制格式解析
-→ WAL
-→ SSTable / B+Tree / LSM
+→ 内存管理（静态分配/内存预算）
+→ 嵌入式 C（volatile、MMIO 寄存器、状态机）
+→ 环形缓冲与滑窗特征
+→ CAN/DBC 信号编解码
+→ 二进制格式与校验
 → C ABI / FFI
+→ INT8 量化与推理内核
+→ 向量距离与 top-K 检索
 → SIMD / CUDA C 基础（超出本 C 路线 16 节范围的自学方向，roadmap 未规划对应阶段）
 ```
 
-重点掌握：指针、结构体、位运算、内存布局、对齐、allocator、mmap、fsync、WAL、SSTable、B+Tree、LSM、Bloom Filter、LRU Cache、C ABI、动态库、GDB、Makefile/CMake、ASan/UBSan、perf。
+重点掌握：指针、结构体、位运算、内存布局、对齐、`volatile`、MMIO 寄存器、环形缓冲区、CAN/DBC 解码、行程状态机、INT8 量化、int32 累加、向量距离、top-K、C ABI、动态库、GDB、Makefile/CMake、ASan/UBSan、perf。

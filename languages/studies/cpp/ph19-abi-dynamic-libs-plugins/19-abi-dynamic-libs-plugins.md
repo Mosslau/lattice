@@ -18,7 +18,7 @@
 | 插件生命周期 | opaque 句柄、谁创建谁销毁、跨库 new/delete 红线、destroy 先于 dlclose、异常与静态对象不跨边界 |
 | 心智模型 | C ABI 稳定、C++ ABI 不稳；插件边界用 C ABI；所有权约定比所有权推断可靠；符号兼容是动态库的命 |
 
-这个阶段只涉及**进程内动态库与插件的二进制边界**：ABI 概念、mangling 与 extern "C"、动态库的构建/加载/符号控制、版本兼容策略、插件生命周期与所有权纪律，**不涉及把 C++ 能力暴露给其他语言（pybind11、C 包装层、Rust FFI 的完整设计——roadmap 第 20 节 C++ 与 C / Python / Rust 互操作阶段）、真实存储引擎内核中把存储层做成可插拔的商业级 C ABI（WAL/SSTable/Compaction 与 C ABI 的工程结合——roadmap 第 22 节存储引擎与数据库内核专项阶段），以及 AI 推理的插件生态（TensorRT/ONNX Runtime 的 plugin 接口体系——roadmap 第 23 节向量检索与 AI 推理引擎方向 C++ 阶段）** — 那些是其他阶段的内容。本阶段是它们的公共地基：跨语言绑定、存储引擎的可插拔后端、推理框架的算子插件，底层都是「一份稳定的 C ABI + 安全的对象生命周期」。
+这个阶段只涉及**进程内动态库与插件的二进制边界**：ABI 概念、mangling 与 extern "C"、动态库的构建/加载/符号控制、版本兼容策略、插件生命周期与所有权纪律，**不涉及把 C++ 能力暴露给其他语言（pybind11、C 包装层、Rust FFI 的完整设计——roadmap 第 20 节 C++ 与 C / Python / Rust 互操作阶段）、车载/端侧系统把信号解码器或推理后端做成可插拔 C ABI（roadmap 第 22 节嵌入式、车载与端侧 AI 工程阶段），以及 AI 推理的插件生态（TensorRT/ONNX Runtime 的 plugin 接口体系——roadmap 第 23 节向量检索与 AI 推理引擎方向 C++ 阶段）** — 那些是其他阶段的内容。本阶段是它们的公共地基：跨语言绑定、存储引擎的可插拔后端、推理框架的算子插件，底层都是「一份稳定的 C ABI + 安全的对象生命周期」。
 
 ## 2. 来源与演变
 
@@ -518,13 +518,13 @@ clang++ -std=c++20 -Wall -Wextra ex06-abi-evolution.cpp -o /tmp/ph19cpp-ex06 && 
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**C ABI 插件式存储引擎 demo**——宿主 dlopen 加载存储后端插件，通过一份 `engine_api` 功能表（版本号 + 函数指针 + opaque 句柄）做 KV 操作；`mem_store`（内存 map，支持 del）与 `file_store`（append-only 日志，del 返回 UNSUPPORTED）两个后端能力不同，宿主按错误码探测能力而非按插件名特判（`make clean && make test` 双引擎自测全绿）。roadmap 另两个推荐项目——「查询执行算子插件 demo」与本项目共享全部插件边界手法、换一套算子接口（open/next/close）即可落地；「TensorRT plugin 接口阅读 demo」是阅读类任务——README 的扩展方向都给出了继续路径。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**C ABI 插件式后端 demo（内存 KV / append-only 文件）**——宿主 dlopen 加载存储后端插件，通过一份 `engine_api` 功能表（版本号 + 函数指针 + opaque 句柄）做 KV 操作；`mem_store`（内存 map，支持 del）与 `file_store`（append-only 日志，del 返回 UNSUPPORTED）两个后端能力不同，宿主按错误码探测能力而非按插件名特判（`make clean && make test` 双引擎自测全绿）。roadmap 另两个推荐项目——「查询执行算子插件 demo」与本项目共享全部插件边界手法、换一套算子接口（open/next/close）即可落地；「TensorRT plugin 接口阅读 demo」是阅读类任务——README 的扩展方向都给出了继续路径。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make clean && make test` 退出码 0、双编译器零警告、destroy 先于 dlclose 的输出顺序可见）
 
 ### 下一阶段
 
-下一阶段是 [**ph20 C++ 与 C / Python / Rust 互操作阶段**](../ph20-ffi-python-rust/20-ffi-python-rust.md)：本阶段学会的「C ABI + opaque + 版本检查 + 生命周期纪律」正是跨语言绑定的全部地基——把 C++ 能力暴露给 C/Python（pybind11）与 Rust（cxx/FFI）调用时，异常到错误码的转换、字符串与容器的所有权交接、跨语言构建与错误路径测试，都是把本阶段的边界纪律换一个接收方重讲一遍；届时 roadmap 的推荐项目「C++ 存储引擎暴露 C ABI」「Python 调用 C++ 向量检索库」会直接复用本阶段 project 的接口形状。
+下一阶段是 [**ph20 C++ 与 C / Python / Rust 互操作阶段**](../ph20-ffi-python-rust/20-ffi-python-rust.md)：本阶段学会的「C ABI + opaque + 版本检查 + 生命周期纪律」正是跨语言绑定的全部地基——把 C++ 能力暴露给 C/Python（pybind11）与 Rust（cxx/FFI）调用时，异常到错误码的转换、字符串与容器的所有权交接、跨语言构建与错误路径测试，都是把本阶段的边界纪律换一个接收方重讲一遍；届时 roadmap 的推荐项目「C++ 端侧推理内核暴露 C ABI」「Python 调用 C++ 向量检索库」会直接复用本阶段 project 的接口形状。
 
 

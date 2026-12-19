@@ -23,7 +23,7 @@
 ## 扩展方向（可选）
 
 - 用异常替代 `operator bool` 表达打开失败 —— 属于 ph07 异常阶段
-- 加 `sync()`（`fsync`）保证落盘，对应数据库 WAL 崩溃恢复 —— 属于 ph22 存储引擎阶段
+- 加 `sync()`（`fsync`）保证落盘 —— 落盘边界属 ph09 文件 IO 阶段，崩溃恢复序列设计属后续深入方向
 - 用 `std::unique_ptr<FILE, decltype(&fclose)>` 实现 Rule of 0 版本 —— 属于 ph13 RAII 进阶阶段
 
 ## 验证环境

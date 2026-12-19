@@ -172,7 +172,7 @@ void run_selftest() {
                         std::ifstream in(path, std::ios::binary | std::ios::ate);
                         return in.tellg();
                     }()));
-        // 篡改数据区一字节 → load 必须抛错（SSTable 纪律：损坏即拒绝服务）
+        // 篡改数据区一字节 → load 必须抛错（不可变快照纪律：损坏即拒绝服务）
         {
             std::fstream fs(path, std::ios::binary | std::ios::in | std::ios::out);
             fs.seekp(30);

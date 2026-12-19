@@ -8,9 +8,9 @@
 
 | 示例 | 对应主文档 | 一句话说明 | 验证状态 |
 |------|-----------|-----------|---------|
-| `ex01-wal-replay` | 3.1 | WAL append/sync/replay + torn tail 截断修复 + 位翻转拦截（磁盘格式与 C/ph16、cpp/ph22 对齐） | **已验证**（8 测试全绿） |
+| `ex01-wal-replay` | 3.1 | WAL append/sync/replay + torn tail 截断修复 + 位翻转拦截（磁盘格式与 rs/ph19 对齐） | **已验证**（8 测试全绿） |
 | `ex02-sstable-bloom` | 3.2/3.3 | SSTable writer/reader（稀疏索引 + 块内升序）+ Bloom 假阳性实测 + range scan | **已验证**（6 测试全绿） |
-| `ex03-compaction-sim` | 3.4/4.1 | 归并语义（覆盖丢弃/tombstone 到底才真删）+ 读写放大与归并节奏取舍实测（参照 cpp/ph22 ex06 模型） | **已验证**（6 测试全绿） |
+| `ex03-compaction-sim` | 3.4/4.1 | 归并语义（覆盖丢弃/tombstone 到底才真删）+ 读写放大与归并节奏取舍实测（确定性归并模型） | **已验证**（6 测试全绿） |
 | `ex04-mini-raft-state-machine` | 3.5 | 单节点 Raft：term/index 日志、commit→apply、崩溃恢复重放；选举概念退化形态 | **已验证**（5 测试全绿） |
 | `ex05-hnsw-toy` | 3.6 | HNSW 多层图 toy：recall@10 / QPS / P95 / 内存四件套实测 + 暴力对照 | **已验证**（5 测试全绿） |
 | `ex06-axum-kv-service` | 3.7 | Axum KV/range-scan HTTP 服务：State 共享、统一 JSON 错误、curl 冒烟 | **已验证**（3 测试 + HTTP 冒烟） |
@@ -58,7 +58,7 @@ CARGO_TARGET_DIR=/tmp/ph25-ex02-target cargo run --release
 #   [tombstone] bravo 读出的是删除标记 / alpha 读出的是值 / 不存在 key → None
 ```
 
-### ex03：Compaction 归并模拟（纯 std；模型参照 cpp/ph22 ex06）
+### ex03：Compaction 归并模拟（纯 std；确定性归并模型）
 
 ```bash
 cd examples/ex03-compaction-sim
@@ -151,7 +151,7 @@ curl -s http://127.0.0.1:8091/audit       # 审计 JSON 行（只记 key 不记 
 
 ## 每个示例的看点
 
-- **ex01**：append 返回 ≠ 持久化（fsync 才可承诺）；魔数先行 → 长度上限 → CRC 的四道校验顺序；残尾用「文件尾 > 已解析位置」判定并 `ftruncate` 修复——engine 层 WAL 与 ph19 解析器的关系是「字段同源、校验范围升级」（本格式 CRC 覆盖整段，连 op/长度字段一起验，这是与 C/ph16、cpp/ph22 对齐的取舍）。
+- **ex01**：append 返回 ≠ 持久化（fsync 才可承诺）；魔数先行 → 长度上限 → CRC 的四道校验顺序；残尾用「文件尾 > 已解析位置」判定并 `ftruncate` 修复——engine 层 WAL 与 ph19 解析器的关系是「字段同源、校验范围升级」（本格式 CRC 覆盖整段，连 op/长度字段一起验，这是本阶段内自洽的取舍）。
 - **ex02**：SSTable 不可变有序文件 + 稀疏索引二分定位块 + Bloom 无假阴性拦截；`get` 只读 1 块而 `scan` 读全区间块——读盘面的差异在这里是可见的结构属性，不是猜的。
 - **ex03**：归并是「用 seq 保序去重 + tombstone 到底才真删」；非底层归并丢 tombstone 会让旧值复活；攒批降写放大但推迟读放大——「何时 compaction」是 LSM 的运维杠杆。
 - **ex04**：Raft 在单节点也成立的部分 = 先日志后状态机 + commit→apply 顺序 + 崩溃重放幂等；多节点部分（quorum/RPC/心跳）只做概念说明。

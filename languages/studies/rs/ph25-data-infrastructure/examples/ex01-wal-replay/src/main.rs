@@ -3,7 +3,7 @@
 //! 这是 roadmap §25「WAL append / replay」的最小引擎层落地：把 ph19 的
 //! 解析纪律（魔数先行、长度上限、CRC 校验、损坏即停）从「解析器」升级成
 //! 「写路径 append + fsync → 读路径 replay + torn tail 修复」的完整循环。
-//! 磁盘格式与 C/ph16、cpp/ph22 对齐（大端、CRC 覆盖 magic 之后的整段），
+//! 磁盘格式与 rs/ph19 对齐（大端、CRC 覆盖 magic 之后的整段），
 //! 便于跨语言逐字节对照；与 ph19 目录内 parser crate 的差异（那边是
 //! 小端 + 仅 payload 的 CRC，教学简化）在本文件头注释与主文档 3.1 说明。
 //!
@@ -19,7 +19,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-/// 魔数 `b"WAL1"` = 0x57414C31（与 C/ph16、cpp/ph22 的磁盘格式一致，大端落盘）。
+/// 魔数 `b"WAL1"` = 0x57414C31（与 rs/ph19 的磁盘格式一致，大端落盘）。
 pub const MAGIC: u32 = 0x5741_4C31;
 /// 固定头部（不含 key/value 与 CRC）：magic4 + type1 + klen4 + vlen4 = 13。
 pub const HEADER_LEN: usize = 13;
@@ -62,7 +62,7 @@ pub struct Record {
 
 impl Record {
     /// 编码：`[magic u32][type u8][klen u32][vlen u32][key][value][crc32 u32]`，多字节大端。
-    /// CRC 覆盖 `type..value` 整段（magic 自身不参与——与 C/ph16、cpp/ph22 同款校验范围）。
+    /// CRC 覆盖 `type..value` 整段（magic 自身不参与——与 rs/ph19 同款校验范围）。
     fn encode(&self, out: &mut Vec<u8>) {
         out.extend_from_slice(&MAGIC.to_be_bytes());
         out.push(self.op.as_u8());
@@ -294,7 +294,7 @@ fn replay_from_reader(
             });
         }
         let record_end = pos + HEADER_LEN + klen + vlen;
-        // 磁盘格式不含独立 seq 字段（与 C/ph16、cpp/ph22 对齐）；重放的
+        // 磁盘格式不含独立 seq 字段（与 rs/ph19 对齐）；重放的
         // seq 由「日志内位置序」编号（引擎会话内单调），等价于消息序号。
         let expected_crc = read_u32_be(&buf[record_end..record_end + 4]);
         let actual_crc = crc32(&buf[pos + 4..record_end]);

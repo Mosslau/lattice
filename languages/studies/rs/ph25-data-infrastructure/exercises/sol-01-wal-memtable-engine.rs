@@ -1,6 +1,6 @@
 // exercises/sol-01-wal-memtable-engine.rs —— 练习 1 参考实现：WAL + MemTable 一体迷你引擎
 // 对应 roadmap §25 练习「实现 WAL append / replay 与 MemTable」与主文档 3.1。
-// record 磁盘布局（大端，与 C/ph16、cpp/ph22 对齐）：
+// record 磁盘布局（大端，与 rs/ph19 对齐）：
 //   [magic u32 = 0x57414C31 "WAL1"][type u8:1=put 2=del][klen u32][vlen u32][key][value][crc32 u32]
 //   CRC 覆盖 [type..value]（magic 不参与）——连操作码与长度字段一起校验。
 // 本文件是「从零实现」：不用 examples/ex01 的库代码，把同一套纪律再写一遍。

@@ -8,7 +8,7 @@
 
 - **建库**：`add(id, vec)` 任意条；行主序连续存储；三种度量 l2 / inner product / cosine（cosine 与 l2 预存 ||v||²，查询时用恒等式省一次向量扫描）
 - **检索**：`search(query, k)` 单查询 O(N·D)；**SIMD 加速距离内核**（arm64 NEON，`make bench_scalar` 可产出同一源码的标量版对照）
-- **持久化**：`save(path)` / `load(path)`——快照文件布局与 examples/ex06 同源（ph22 SSTable 心智平移：**定长 header + id 表 + 行主序矩阵 + 整文件 FNV-1a 校验尾**；写盘 = temp + fsync + rename 原子替换；读盘先校验后暴露，损坏即拒绝服务不修复），用源码注释注明该出处
+- **持久化**：`save(path)` / `load(path)`——快照文件布局与 examples/ex06 同源（不可变快照：**定长 header + id 表 + 行主序矩阵 + 整文件 FNV-1a 校验尾**；写盘 = temp + fsync + rename 原子替换；读盘先校验后暴露，损坏即拒绝服务不修复），用源码注释注明该出处
 - **测量**：bench 模式输出 recall（对照独立 double ground-truth）、QPS、P50/P95/P99 延迟、内存占用（索引账本 + 进程峰值 RSS）
 
 ## 功能清单
@@ -61,15 +61,15 @@ make clean                      # 6. 清理 /tmp 产物与数据
 
 ## 教学简化与取舍（源码注释已注明）
 
-- 单线程、纯内存 flat 索引（无磁盘分页/Buffer Pool——需要时把 examples/ex04 帧缓存接上即生产形态）
+- 单线程、纯内存 flat 索引（无磁盘分页/页缓存——需要时可按页读入快照并加 LRU 缓存）
 - top-k 用"有序数组截断"（k 小、k 比较可忽略），换透明度；k 大时应换容量堆（见 examples/ex02）
-- 快照是**整库一次性快照**（flush 语义）；增量写入要 WAL/段合并（ph22 的 WAL+Compaction 心智，见主文档 3.7）
-- 校验用 FNV-1a（教学级，非 CRC32）；文件字节为宿主机小端（跨平台需显式字节序，ph22 大端纪律）
+- 快照是**整库一次性快照**（flush 语义）；增量写入要增量日志/段合并（见主文档 3.7 的多代快照形态）
+- 校验用 FNV-1a（教学级，非 CRC32）；文件字节为宿主机小端（跨平台需显式字节序）
 
 ## 扩展方向（与路线的关系）
 
 - **ANN 化**：把 `search` 内核换成 HNSW 图搜索（examples/ex04 已备好）或接 Faiss（examples/ex07/练习 5）——flat 精确检索的上限在 QPS，ANN 用召回率换 QPS
-- **Buffer Pool + 页缓存**：快照文件按页读入、LRU/Clock 淘汰（examples/ex04），不整文件读内存
-- **WAL 增量 + 后台合并**：add 先写日志、定时 flush 成新快照、合并旧快照——ph22 project Mini LSM KV 的"向量版"
+- **页缓存 + LRU 淘汰**：快照文件按页读入、LRU/Clock 淘汰，不整文件读内存
+- **增量日志 + 后台合并**：add 先写日志、定时 flush 成新快照、合并旧快照
 - **pybind11 包装**：ph20 路线已铺（C++ 检索库给 Python AI 生态当高性能扩展层，呼应 roadmap §23 必会概念）
 - **TensorRT/CUDA 后端**：本库的检索循环在 GPU 上即"一个归约 kernel"；CUDA 与 TensorRT 属主文档 3.10/3.11（无 GPU 环境，未在本环境验证）

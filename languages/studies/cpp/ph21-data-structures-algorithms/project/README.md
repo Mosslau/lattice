@@ -1,6 +1,6 @@
-# ph21 阶段项目：SkipList MemTable（有序内存 KV 结构）
+# ph21 阶段项目：SkipList 有序内存 KV 结构
 
-对应 roadmap §21「推荐项目」之一，**落地选择「SkipList MemTable」**：roadmap §21 推荐了四个项目——LRU 缓存库（已由 examples/ex03 + 练习 1 覆盖）、Bloom Filter（结构认知见主文档 3.2/5 节，生产落地属 [ph22 存储引擎与数据库内核专项](../../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)的 SSTable 过滤）、HNSW toy implementation（属 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)）、SkipList MemTable（本 project）。**边界声明：本项目交付的是「内存有序 KV 结构」——把 Skip List 写成 RAII 的生产级组件并证明它正确；不涉及把 MemTable 接 WAL/SSTable/Compaction（那是 ph22 存储引擎与数据库内核专项，roadmap 第 22 节）**——但结构的接口（put/get/erase + 有序扫描）就是按「ph22 的 MemTable 读面」设计的，flush 方向已在 demo 第 3 节演示。
+对应 roadmap §21「推荐项目」之一，**落地选择 SkipList 有序内存 KV 结构**：roadmap §21 推荐了四个项目——LRU 缓存库（已由 examples/ex03 + 练习 1 覆盖）、Bloom Filter（结构认知见主文档 3.2/5 节，后续检索/过滤场景练手）、HNSW toy implementation（属 [ph23 向量检索与 AI 推理引擎阶段](../../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)）、SkipList 有序索引（本 project）。**边界声明：本项目交付的是「内存有序结构」——把 Skip List 写成 RAII 的组件并证明它正确；不涉及持久化、归并与日志（那属后续数据基础设施方向，不在本 C++ 路线阶段内）**——结构的接口（put/get/erase + 有序扫描）为后续固定容器/环形缓冲与检索结构训练提供范式。
 
 ## 需求
 
@@ -19,17 +19,17 @@
 - [ ] `make clean && make test` 退出码 0，输出含 `[1] memtable basic semantics passed`、`[2] random replay vs std::map: 4000 ops, all checkpoints passed`、`[3] flush-read shape`、末行 `ph21-project-memtable OK`（已验证）
 - [ ] Apple clang 21.0.0 与 Homebrew clang 21.1.8 双编译器 `-std=c++20 -Wall -Wextra` 零警告、断言全绿（`make cross`，已验证）
 - [ ] 能口头说清：Skip List 为什么是「概率平衡」、p=1/2 时期望高度 2、`find_value` 返回的指针为什么在 erase 前有效（节点不搬家）、`unique_ptr` 链如何让析构/删除自动回收、为什么拷贝要禁用
-- [ ] 能画出项目与 ph22 的接缝：本项目的 `put/get/erase` = MemTable 写读路径，`begin()/end() + lower_bound` 有序迭代 = 向 SSTable flush 的读面——接 WAL 的 replay 与 Compaction 是 [ph22 存储引擎与数据库内核专项](../../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)的事
+- [ ] 能画出项目与 ph22 的接缝：本项目的固定容量/有序迭代/边界测试思想会迁移到固定容器、SPSC 环形缓冲与滑窗特征（[ph22 嵌入式、车载与端侧 AI 工程阶段](../../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)）
 
 ## 扩展方向（与 ph22/ph23 的关系）
 
-- **接 WAL**（ph22 起点）：MemTable 的每次 put/erase 前先写 append-only WAL（记录 + checksum），崩溃后重放重建 MemTable——需要给结构加「重放构造」接口，本项目的有序语义让重放天然按序
-- **SSTable flush**：把有序扫描的结果按固定 block 写入不可变有序文件，并维护 index——本项目 `begin()/end()` 迭代器就是 flush 循环的骨架
-- **Bloom Filter**：给 SSTable 的点查加「可能不存在」过滤（roadmap 第 22 节学习内容）——用位数组 + 两个哈希，避免无效磁盘读
-- **并发改造**：单节点锁 vs 无锁 skip-list（Pugh 1992 的并发算法是 RocksDB memtable 无锁化的基础）——本项目把单线程正确性做扎实后，ph22/并发专题再加锁才有对照基准
-- **arena/内存池化**：练习 4 的固定块池 + `std::pmr`（或自定义分配器）把节点分配摊平成 slab——ph22 Buffer Pool / 写入路径的标配
+- **持久化扩展**：给结构加 append-only 日志与重放（崩溃恢复）——属后续数据基础设施方向，不在本 C++ 路线阶段内
+- **不可变快照**：把有序扫描结果按固定 block 写入不可变文件——本项目 `begin()/end()` 迭代器就是写入循环的骨架
+- **Bloom Filter**：给点查加「可能不存在」过滤——用位数组 + 两个哈希
+- **并发改造**：单节点锁 vs 无锁 skip-list——本项目把单线程正确性做扎实后再加锁，ph22 的 SPSC 队列可作对照
+- **arena/内存池化**：练习 4 的固定块池 + `std::pmr`（或自定义分配器）把节点分配摊平成 slab——端侧固定内存预算的常用手法
 - **对比 std::map 的实测**：用 `std::chrono` 对相同操作集计时（Per.6：先测再说），体验「红黑树 vs skip-list 常数因子」——属于 ph18 性能优化思路在本结构的应用
-- 若选做另三个 roadmap §21 推荐项目：LRU 缓存库 = examples/ex03 + 练习 1 的收口形态；Bloom Filter 见 ph22；HNSW toy implementation 正式归 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)
+- 若选做另三个 roadmap §21 推荐项目：LRU 缓存库 = examples/ex03 + 练习 1 的收口形态；Bloom Filter 作为过滤结构练习；HNSW toy implementation 正式归 [ph23 向量检索与 AI 推理引擎阶段](../../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)
 
 ## 验证环境与状态
 

@@ -1,6 +1,6 @@
 # C++ Rule of 0/3/5 与 RAII 进阶阶段
 
-> 面向高性能系统、存储引擎方向，本阶段把"资源类怎么设计"讲透：五个特殊成员函数何时该手写、何时全交编译器（Rule of 0/3/5），如何用 RAII 把 FILE*、fd、malloc 内存等 C 资源封装成"构造即获取、析构即释放、异常也不漏"的现代 C++ 类型，以及自定义 deleter 与 `unique_ptr` 管理 C 资源的完整写法。
+> 面向高性能系统、嵌入式/车载与端侧 AI 方向，本阶段把"资源类怎么设计"讲透：五个特殊成员函数何时该手写、何时全交编译器（Rule of 0/3/5），如何用 RAII 把 FILE*、fd、malloc 内存等 C 资源封装成"构造即获取、析构即释放、异常也不漏"的现代 C++ 类型，以及自定义 deleter 与 `unique_ptr` 管理 C 资源的完整写法。
 
 ## 1. 概述
 
@@ -304,7 +304,7 @@ class WithThrowingMove {
 
 **真实工程中的用途**：
 
-- **存储引擎 / 数据库内核**：Buffer Pool 的页句柄、WAL 的 fd、SSTable 的文件句柄全部用 RAII 管理——任何一次异常或 early return 都不允许漏掉 `close`/`fsync`（`ex03`/`project` 的直接应用）；LevelDB/RocksDB 的 `RandomAccessFile`/`WritableFile` 接口就是"RAII 文件句柄 + 显式 `Sync()`/`Close()`"的工程形态
+- **车载/端侧系统**：设备句柄、文件 fd、模型包与配置资源全部用 RAII 管理——任何一次异常或 early return 都不允许漏掉 `close`/`fsync`（`ex03`/`project` 的直接应用）；"RAII 句柄 + 显式 `sync()`/`close()`"是车端资源封装的标准形态
 - **连接与句柄类**：socket 连接、数据库连接、互斥锁（`std::lock_guard` 就是 RAII 锁，CP.20）——"获取即初始化、析构即释放"是并发/网络代码防泄漏的骨架（承接 ph08 并发、ph09 网络）
 - **C 库互操作边界**：封装 C 库返回的 `FILE*`、`sqlite3*`、`zlib` 流等，用自定义 deleter 或手写 RAII 类把"谁释放"从调用方责任变成类型内置（`ex05`/`project`）
 - **旧代码改造**：把"malloc + 多处 early return 手动 free"改造成 `unique_ptr` 托管——错误路径不再需要逐条配对 free（`sol-04` 实测三条路径差值全为 0）
@@ -325,7 +325,7 @@ class WithThrowingMove {
 | 拷贝语义 | 值类型深拷贝 + move（Rule 0/3/5 抉择） | move 语义 + 借用检查（编译期强制） | 值拷贝/引用，无所有权概念 | 引用语义，无所有权概念 | 引用计数 + GC，无所有权概念 |
 | 手写释放的代价 | 漏写即泄漏/double-free（ASan 抓） | 编译器拒绝（所有权规则） | defer 顺序错误即 bug | 忘写 close 即泄漏 | 忘写 __exit__ 即泄漏 |
 
-一句话：**C++ 的 RAII 是"编译器保证 + 开发者抉择"——释放必然发生（析构），但拷贝/移动语义要开发者按 Rule 0/3/5 抉择；Rust 把同一套思想做成编译期强制（drop + 所有权检查）；Go/Java/Python 用显式 `defer`/`try-with-resources`/`with` 把"释放时机"交给开发者手动声明**——C++ 处于"确定性 + 需自律"的位置，这正是它适合数据库内核、存储引擎的原因（本阶段训练"资源类设计"能力，是后面 [ph22 存储引擎与数据库内核专项阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md) Buffer Pool/WAL 资源管理的直接前置）。
+一句话：**C++ 的 RAII 是"编译器保证 + 开发者抉择"——释放必然发生（析构），但拷贝/移动语义要开发者按 Rule 0/3/5 抉择；Rust 把同一套思想做成编译期强制（drop + 所有权检查）；Go/Java/Python 用显式 `defer`/`try-with-resources`/`with` 把"释放时机"交给开发者手动声明**——C++ 处于"确定性 + 需自律"的位置，这正是它适合嵌入式、车载与推理引擎的原因（本阶段训练"资源类设计"能力，是后面 [ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md) 中寄存器/文件句柄、OTA 版本账本资源管理的直接前置）。
 
 ## 6. 代码示例
 
@@ -516,7 +516,7 @@ c++ -std=c++20 -Wall -Wextra ex06-exception-safety.cpp -o /tmp/ph13-ex06 && /tmp
 | 异常路径 | 栈展开自动析构（E.6） | unwind 时 drop | defer 照常执行 | finally 执行 | `__exit__` 执行 |
 | 漏写释放的后果 | 泄漏/double-free（ASan 抓） | 编译器拒绝 | 顺序错即 bug | 泄漏 | 泄漏 |
 
-一句话：**C++ 用"编译器保证析构必然执行 + 开发者抉择拷贝/移动语义"换来确定性的资源释放时机**——这是它适合数据库内核、存储引擎的核心原因；Rust 把抉择也交给编译器（所有权强制），GC 语言放弃精确时机换省心。本阶段训练的"资源类设计"能力直接服务于 [ph22 存储引擎阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)的 Buffer Pool/WAL/SSTable 资源管理。
+一句话：**C++ 用"编译器保证析构必然执行 + 开发者抉择拷贝/移动语义"换来确定性的资源释放时机**——这是它适合嵌入式、车载与推理引擎的核心原因；Rust 把抉择也交给编译器（所有权强制），GC 语言放弃精确时机换省心。本阶段训练的"资源类设计"能力直接服务于 [ph22 嵌入式、车载与端侧 AI 工程阶段](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)的寄存器块、SPSC 队列、OTA 版本账本与遥测队列资源管理。
 
 ### 动手练习
 

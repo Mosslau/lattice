@@ -1,10 +1,10 @@
-# C++ 向量检索与 AI 推理引擎方向阶段
+# C++ 向量检索与 AI 推理引擎阶段
 
-> 面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 与推理服务方向：把 ph22 备好的「磁盘页与缓存、不可变文件、版本可见性」心智平移到「向量检索 + AI 推理引擎」——用 L2/Cosine/IP 距离、SIMD 内核、HNSW/IVF/PQ 图索引与量化、metadata filter、向量索引持久化、Faiss 阅读，以及 KV Cache/batching/serving runtime 概念，走完 C++ 学习路线的最后一个编号阶段。
+> 面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 与推理服务方向：承接 ph22 的车端/端侧推理封装与 INT8 量化纪律，进入「向量检索 + AI 推理引擎」——用 L2/Cosine/IP 距离、SIMD 内核、HNSW/IVF/PQ 图索引与量化、metadata filter、向量索引持久化、Faiss 阅读，以及 KV Cache/batching/serving runtime 概念，走完 C++ 学习路线的最后一个编号阶段。
 
 ## 1. 概述
 
-本阶段是学习路线的第 23 步，也是 **C++ 路线（ph01~ph23）的收官阶段**（roadmap §23 即最后一节，其后再无编号阶段，只有「附录：阶段性项目验收标准」）。roadmap §23 的目标一句话：面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。ph22 结束时你手里是「一台会写 WAL、会 flush 不可变 SSTable、会拿 Buffer Pool 管页缓存、会用版本号判断可见性」的 mini LSM；本阶段问的是同一批心智的新战场：**如果"数据"不是 key-value 而是高维向量，"查询"不是按 key 点查而是"找最近邻"，ph22 的一切需要改什么、又能原样搬走什么**。搬走的是磁盘形态（不可变文件、快照 + 校验、缓存淘汰、增量日志），新学的是向量侧结构（距离内核、图索引、量化、SIMD）。这就是 ph22「下一阶段」预告兑现：**把磁盘页与缓存管理、不可变文件、版本可见性心智，平移到向量库与推理服务的存储/缓存问题上**。
+本阶段是学习路线的第 23 步，也是 **C++ 路线（ph01~ph23）的收官阶段**（roadmap §23 即最后一节，其后再无编号阶段，只有「附录：阶段性项目验收标准」）。roadmap §23 的目标一句话：面向向量数据库、RAG 检索、Faiss、CUDA/TensorRT 和推理服务，掌握 C++ 在 AI Infra 底层的使用方式。ph22 结束时你手里是一套经过车端约束检验的端侧 C++ 能力：固定容量容器、无锁 SPSC 队列、CAN/DBC 编解码、INT8 量化推理与延迟测量。本阶段把同一批纪律搬进向量检索与推理引擎：**当"数据"变成高维向量、"查询"变成"找最近邻"、"推理"从单车小模型变成批量服务时，C++ 的连续内存布局、量化、SIMD、缓存与延迟测量如何放大成工业级能力**。可复用的是文件 IO 纪律、连续内存与性能方法论、数据结构与资源管理；新学的是向量侧结构（距离内核、图索引、量化、SIMD）与 serving 运行时（KV Cache、batching）。
 
 | 核心维度 | 覆盖内容 |
 |---------|---------|
@@ -14,14 +14,14 @@
 | HNSW | 分层图结构、随机层高插入、贪心下潜 + ef 搜索、参数 M/efConstruction/efSearch（ex04） |
 | IVF 与 PQ | 聚类倒排缩小范围、乘积量化压缩内存；伪码 + 权衡表（本阶段概念为主） |
 | metadata filter | 向量 + 标量联合过滤的两种工程形态与"复查铁律"（ex05） |
-| 向量索引持久化 | 快照文件布局、temp+fsync+rename、整文件校验；复用 ph22 SSTable 磁盘形态（ex06） |
+| 向量索引持久化 | 快照文件布局、temp+fsync+rename、整文件校验；承接 ph09 文件 IO 纪律（ex06） |
 | Faiss 使用与源码阅读 | index_factory 三索引 API、recall-QPS 对照、核心模块解剖引导（ex07） |
 | 推理服务基础 | KV Cache 字节账本、prefill/decode、batching 与 continuous batching、内存布局（ex08） |
 | CUDA C++ / TensorRT | 线程块模型、显存拷贝、plugin 接口形态——概念 + 伪码（本机无 GPU，未在本环境验证） |
 
-**边界声明（本阶段是路线终点的边界）**：这个阶段只涉及**单机、CPU 可验证的向量检索工程（距离/SIMD/HNSW/IVF-PQ 概念/metadata filter/索引持久化/Faiss 阅读）+ 推理引擎的运行时概念（KV Cache/batching/显存账本/CUDA 线程模型/TensorRT plugin 接口）**，**不涉及 GPU 内核级优化与 CUDA 工程化（本机无 GPU，只讲线程块模型与显存心智，内核调优属后续可深入方向而非编号阶段）、不涉及 TensorRT 生产化 plugin 开发与推理框架源码（属后续方向）、不涉及工业级向量库工程（Faiss/Milvus 的分布式、刷盘调度、复制迁移属后续方向）、不涉及 LLM 训练/微调（推理与训练分家）**。与 ph18 性能优化阶段的分工：ph18 讲的是通用方法论（profile、缓存局部性、拷贝消除），本阶段只把其中「SIMD、连续布局、带宽受限」这几条拿到向量场景讲透，不重复其通用框架；ph22 的「存储内核组件怎么写」不重复，只复用其结果（SSTable 布局、WAL 心智）——引用的代码形态均注明来源。关于推理引擎的定位再强调一次：**本阶段教的是"serving runtime 为什么关心 KV Cache、batch、显存布局"的概念与账本，不是教你写一个能上生产的推理框架**。
+**边界声明（本阶段是路线终点的边界）**：这个阶段只涉及**单机、CPU 可验证的向量检索工程（距离/SIMD/HNSW/IVF-PQ 概念/metadata filter/索引持久化/Faiss 阅读）+ 推理引擎的运行时概念（KV Cache/batching/显存账本/CUDA 线程模型/TensorRT plugin 接口）**，**不涉及 GPU 内核级优化与 CUDA 工程化（本机无 GPU，只讲线程块模型与显存心智，内核调优属后续可深入方向而非编号阶段）、不涉及 TensorRT 生产化 plugin 开发与推理框架源码（属后续方向）、不涉及工业级向量库工程（Faiss/Milvus 的分布式、刷盘调度、复制迁移属后续方向）、不涉及 LLM 训练/微调（推理与训练分家）**。与 ph18 性能优化阶段的分工：ph18 讲的是通用方法论（profile、缓存局部性、拷贝消除），本阶段只把其中「SIMD、连续布局、带宽受限」这几条拿到向量场景讲透，不重复其通用框架；ph22 的端侧推理封装与 INT8 量化不重复，只复用其接口形态与量化/延迟测量方法——引用的代码形态均注明来源。关于推理引擎的定位再强调一次：**本阶段教的是"serving runtime 为什么关心 KV Cache、batch、显存布局"的概念与账本，不是教你写一个能上生产的推理框架**。
 
-本阶段是 C++ 路线收官：ph01~ph22 教的每一层（语法/对象生命周期/STL/模板/并发/文件网络/构建调试/性能/ABI/互操作/数据结构/存储引擎）到这一步汇成「向量检索 + AI Infra」的落点。两个伏笔在此汇合：roadmap §21 把「HNSW toy implementation」列在数据结构阶段的推荐项目里（HNSW 是图结构 + 层高的组合，没有 STL 现成容器可用，必须自己构造），ph22 主文档第 7 章的「下一阶段」预告过「向量索引持久化直接复用 SSTable/Buffer Pool 的磁盘形态」——前者在本阶段 3.4/ex04 兑现，后者在 3.7/ex06/project 兑现。
+本阶段是 C++ 路线收官：ph01~ph22 教的每一层（语法/对象生命周期/STL/模板/并发/文件网络/构建调试/性能/ABI/互操作/数据结构/嵌入式与端侧 AI）到这一步汇成「向量检索 + AI Infra」的落点。两个伏笔在此汇合：roadmap §21 把「HNSW toy implementation」列在数据结构阶段的推荐项目里（HNSW 是图结构 + 层高的组合，没有 STL 现成容器可用，必须自己构造），ph22 主文档第 7 章预告过「向量索引持久化与推理运行时在 ph23 展开」——前者在本阶段 3.4/ex04 兑现，后者在 3.7/ex06/project 兑现。
 
 C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 
@@ -30,7 +30,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 异常/工程规范/并发/网络/构建        ph07~ph10  ← 会工程化、会并发、会 IO
 标准演进/ABI/生命周期/RAII/UB      ph11~ph15  ← 会读标准、会守内存纪律
 测试质量/设计模式/性能/插件/互操作   ph16~ph20  ← 会验证、会架构、会跨界
-数据结构与算法 ──▶ 存储引擎/AI 地基  ph21~ph22  ← 结构资产 + 磁盘页心智
+数据结构与算法 ──▶ 嵌入式/车载/端侧 AI  ph21~ph22  ← 结构资产 + 车端工程与推理心智
                   │
                   ▼
 向量检索 + AI 推理引擎（本阶段）   ph23 ← 距离/SIMD/图索引/量化/Faiss/KV Cache
@@ -40,7 +40,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
                 → 工业级向量库（Faiss/Milvus）→ 推理服务工程化 → Python 高性能扩展
 ```
 
-这张图也是给分析/路线的定位图：C++ 路线的能力弧线是"从写得出程序 → 到让数据跨崩溃活下来（ph22）→ 到让数据被更快找到、并被 AI 服务消费（ph23）"，终点落在 AI Infra 底层而非应用层——这是与 Go/Python/Java 路线在能力形态上的关键差异（第 5 节展开）。
+这张图也是给分析/路线的定位图：C++ 路线的能力弧线是"从写得出程序 → 到在车端资源受限下把推理与协议跑对（ph22）→ 到让数据被更快找到、并被 AI 服务消费（ph23）"，终点落在 AI Infra 底层而非应用层——这是与 Go/Python/Java 路线在能力形态上的关键差异（第 5 节展开）。
 
 ## 2. 来源与演变
 
@@ -48,7 +48,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 
 算法线从「把空间切碎」开始：1970 年代的 metric space 索引（k-d tree、M-tree）是"树切空间"，但高维下树会退化（维度灾难：几乎所有点都离查询等距地远，剪枝失效）；1998 年 Indyk & Motwani 提出 **LSH（Locality-Sensitive Hashing）**，第一次给出 ANN 的随机化理论框架——按"相近的点大概率撞同一桶"来哈希，用桶过滤掉大多数点；2011 年 Jégou 等人的 **PQ（Product Quantization）** 把"压缩"引进 ANN——把向量切成子空间分别量化，用码本替换原始 float，把内存缩小一两个数量级；Malkov 等人在 2011~2016 年把方向从"切空间"换成"连图"——**NSW（Navigable Small World）** 用图上的贪心游走找近邻，2016 年 arXiv 的 **HNSW（Hierarchical NSW）** 在 NSW 上叠了"跳表式分层"：高层边稀疏、负责把游走"导航"到对的邻域，底层边密集、负责精确收尾——这正是 ph21 学的 SkipList 的图版（层高几何分布、从高层向下定位）。HNSW 今天仍是"召回/延迟/内存"综合最好的 CPU 图索引之一。工程线从「谁把这些结构做成可用的库」展开：Meta 的 FAIR 团队 2017 年开源 **Faiss**（论文 "Billion-scale similarity search with GPUs"），把精确扫描（IndexFlat）、倒排（IndexIVF）、量化（IndexPQ/ScalarQuantizer）、图（IndexHNSW）统一进 `index_factory` 的字符串 DSL——"IVF4096,PQ32" 一行创建出工业级索引，成为理解向量检索工程化的**第一 C++ 读本**；2019 年起 DiskANN（微软，SSD 友好的图索引）、ScaNN（谷歌）、Milvus（向量数据库）相继出现，把 ANN 从"库"推向"系统"；2020 年 Lewis 等人的 **RAG 论文** 让"检索增强生成"成为概念，2023 年 LLM 浪潮把 RAG 变成刚需，向量数据库/检索组件随之爆发——这条路线的每个 C++ 结构（SIMD 内核、倒排、图、量化）都在这波里重回聚光灯。
 
-推理引擎是另一条相对年轻的线：Transformer 的自回归解码天然暴露了「算力密集的 prefill 与带宽密集的 decode」分裂。**服务端批处理（batching）** 在传统 DL 推理服务（NVIDIA TensorRT 2017、Triton）里已是常态——把多个请求拼成一个 batch 摊薄权重读取；但 LLM 的 decode 让"整批同步结束再收新请求"浪费严重，2022 年 **Orca** 提出 **continuous batching**（请求粒度调度，做完一个补一个）；**KV Cache** 是自回归的必然产物（每生成一步要把历史 K/V 投影缓存下来，否则每步都重算整个前缀），它的内存占用随模型结构确定增长，2023 年 **vLLM 的 PagedAttention** 把 KV Cache 管成"显存里的页表"解决碎片——ph22 的 Buffer Pool 心智在这里原样复活。CUDA（2007）提供了通用 GPU 编程模型，cuDNN（2014）与 TensorRT 先后把"算子库"与"推理编译引擎"产品化，C++ 始终是这条栈的底层语言。
+推理引擎是另一条相对年轻的线：Transformer 的自回归解码天然暴露了「算力密集的 prefill 与带宽密集的 decode」分裂。**服务端批处理（batching）** 在传统 DL 推理服务（NVIDIA TensorRT 2017、Triton）里已是常态——把多个请求拼成一个 batch 摊薄权重读取；但 LLM 的 decode 让"整批同步结束再收新请求"浪费严重，2022 年 **Orca** 提出 **continuous batching**（请求粒度调度，做完一个补一个）；**KV Cache** 是自回归的必然产物（每生成一步要把历史 K/V 投影缓存下来，否则每步都重算整个前缀），它的内存占用随模型结构确定增长，2023 年 **vLLM 的 PagedAttention** 把 KV Cache 管成"显存里的页表"解决碎片——经典页缓存/资源池的思想在这里以显存页表形态出现。CUDA（2007）提供了通用 GPU 编程模型，cuDNN（2014）与 TensorRT 先后把"算子库"与"推理编译引擎"产品化，C++ 始终是这条栈的底层语言。
 
 **为什么这条史里的主角几乎都是 C++**：向量检索与推理引擎的工作负载（逐条算距离、批量矩阵乘、缓存逐字节管理、延迟敏感的服务路径）恰好落在 C++ 的舒适区——**没有 GC 停顿、内存布局完全可控、SIMD/内核级优化可达、又能暴露 C ABI 给 Python 生态当扩展层**。这不是语言偏好，是负载结构决定的：FAIR 开源 Faiss 用 C++、NVIDIA 的 TensorRT/plugin 接口是 C++、vLLM 用 C++ 写 PagedAttention 的底层、向量库 Milvus 的内核（基于 Knowhere，Faiss/HNSW 封装）是 C++。学完本阶段你应该能对这条链路的"每一层为什么是 C++"给出自己的解释。
 
@@ -63,7 +63,7 @@ C++ 路线 ph01~ph23 的完整形状（本阶段在链尾的落点）：
 | DiskANN / Milvus / ScaNN | 2019 前后 | 图索引下 SSD；向量库产品化 |
 | RAG（Lewis 等） | 2020 | 检索增强生成概念确立 |
 | Orca（continuous batching） | 2022 | 请求粒度调度，decode 不再整批同步 |
-| vLLM PagedAttention | 2023 | KV Cache 页表化管理（Buffer Pool 的显存版） |
+| vLLM PagedAttention | 2023 | KV Cache 页表化管理（资源池的显存版） |
 | LLM × 向量库爆发 | 2023~ | RAG/记忆/Agent 检索成刚需，C++ 作高性能扩展层 |
 | C++20 | 2020 | 本阶段基线：span/string_view/ranges/format 稳定可用 |
 
@@ -221,7 +221,7 @@ while (!candidates.empty()) {
 
 HNSW 走"连图"路线，IVF（Inverted File）+ PQ 走"**先聚类再只查最近的桶**"与"**把向量量化短**"的路线。两者常合体（Faiss 的 `IVF4096,PQ32`）但机制正交，分两半讲。
 
-**IVF——用聚类缩小搜索范围**。建库时对全库跑 k-means（Faiss 里叫 train），得到 nlist 个聚类中心；每条向量归入最近的中心，中心下挂一个倒排桶（存该簇全部向量的原始值）。查询时先算 query 与 nlist 个中心的距离，挑最近的 nprobe 个桶，只在桶内做暴力 top-k。**为什么这样设计**：nlist=100 时桶平均只有全库 1% 的量，nprobe 从 1 到 100 是"精确度预算"的连续旋钮——nprobe 越大越接近全库暴力、召回越高越慢。**倒排（inverted list）这个结构与 ph22 的"稀疏索引"和 metadata filter（3.6）是同一个心智：先花 O(nlist) 定位"该去哪些桶"，再只在相关桶里付 O(桶内) 的昂贵代价**。
+**IVF——用聚类缩小搜索范围**。建库时对全库跑 k-means（Faiss 里叫 train），得到 nlist 个聚类中心；每条向量归入最近的中心，中心下挂一个倒排桶（存该簇全部向量的原始值）。查询时先算 query 与 nlist 个中心的距离，挑最近的 nprobe 个桶，只在桶内做暴力 top-k。**为什么这样设计**：nlist=100 时桶平均只有全库 1% 的量，nprobe 从 1 到 100 是"精确度预算"的连续旋钮——nprobe 越大越接近全库暴力、召回越高越慢。**倒排（inverted list）这个结构与 倒排/稀疏索引思想和 metadata filter（3.6）是同一个心智：先花 O(nlist) 定位"该去哪些桶"，再只在相关桶里付 O(桶内) 的昂贵代价**。
 
 ```text
 IVF 查询路径：query ──▶ 与 nlist 个聚类中心算距离（O(nlist·D)，便宜）
@@ -262,32 +262,32 @@ PQ 编码一条向量（d=128 → m=4 段，k=256 码字/段）：
 - **search-then-filter（先向量后过滤）**：全库算距离 → 逐条检查谓词 → 维护通过者的 top-k。正确性最简单，谓词怎么组合都成立；代价是谓词只命中 1% 时仍付 100% 的距离成本。
 - **filter-then-search（先过滤后向量）**：给高频过滤键建倒排（tag → id 表），先拿谓词把候选缩小到 tag 桶，再只对候选算距离。ex05 实测（n=20000，高选择性谓词）：A=77µs（谓词检查 20000 次）vs B=24µs（5381 次）→ **3.2x**；低选择性谓词时差距消失（flat 场景距离次数相等，B 只省了谓词检查）。
 
-**为什么通常选 filter-then-search**：在 flat 场景它的收益有限（如上），但**一旦检索结构换成 ANN（HNSW/IVF），metadata 前置的价值放大成数量级**——让昂贵的图/量化搜索只发生在小候选集里，而不是"先 ANN 出 top-k 再回头过滤"（后者会把"谓词不通过的真近邻"漏掉：ANN 本来就有召回损失，过滤再砍一刀，召回会双倍恶化）。**工程铁律（ex05 断言覆盖）**：倒排给的是"满足部分条件的候选"，**必须对候选逐条复查全部谓词**（价格、可见性等）——多键谓词的交集索引任何一步近似都可能放进不满足条件的点；校验不能省。数据形态上还有一个 ph22 的伏笔兑现：向量库的 upsert/删除让"这条向量现在算不算数"变成**版本可见性**问题（ph22 3.8 的 tombstone 心智）——Milvus 等生产库的 filter 通常绑定版本号做一致性读，本阶段点到为止。
+**为什么通常选 filter-then-search**：在 flat 场景它的收益有限（如上），但**一旦检索结构换成 ANN（HNSW/IVF），metadata 前置的价值放大成数量级**——让昂贵的图/量化搜索只发生在小候选集里，而不是"先 ANN 出 top-k 再回头过滤"（后者会把"谓词不通过的真近邻"漏掉：ANN 本来就有召回损失，过滤再砍一刀，召回会双倍恶化）。**工程铁律（ex05 断言覆盖）**：倒排给的是"满足部分条件的候选"，**必须对候选逐条复查全部谓词**（价格、可见性等）——多键谓词的交集索引任何一步近似都可能放进不满足条件的点；校验不能省。数据形态上还有一个版本可见性问题：向量库的 upsert/删除让"这条向量现在算不算数"由版本号决定——Milvus 等生产库的 filter 通常绑定版本号做一致性读，本阶段点到为止。
 
-### 3.7 向量索引持久化：把 ph22 的 SSTable/Buffer Pool 心智平移到向量库
+### 3.7 向量索引持久化：不可变快照 + 校验尾
 
-ph22 的「下一阶段」预告兑现点。向量索引要跨进程/崩溃存活，落盘形态与 KV 引擎**几乎同构**：不可变快照文件 + 增量日志 + 定期合并。examples/ex06 把 ph22 project 的 SSTable 文件布局直接搬来当"向量快照"（源码注释注明出处）：
+向量索引要跨进程/崩溃存活，落盘形态是一条经典路线：不可变快照文件 + 增量日志 + 定期合并。examples/ex06 用最小快照文件示范（源码注释注明布局）：
 
 ```text
-向量快照文件（ex06 / project vsearch 同源布局，SSTable 心智）：
+向量快照文件（ex06 / project vsearch 同源布局，不可变快照）：
   [定长 header: magic|version|dim|metric|count]   ← 打开先读头，知道去哪找数据
   [id 表: 每向量一条业务 id]                       ← 行号 ↔ 业务 id 映射
   [float 行主序矩阵]                                ← 距离计算的缓存友好形态
   [整文件 FNV-1a 校验尾]                            ← 不可变文件"损坏即拒绝服务"，不修复
-写盘纪律：temp 写完 → fsync → rename 原子替换      ← ph22 3.3"要么完整可见、要么不存在"
+写盘纪律：temp 写完 → fsync → rename 原子替换      ← "要么完整可见、要么不存在"（ph09 文件 IO 纪律）
 ```
 
-**为什么这些决策原样成立**：向量库与 KV 库共享同一批物理约束——不可变文件免锁读、崩溃安全（写不完整丢弃即可）、缓存放心做（只有干净页不用写回）；ex06 实测 8000×32 维快照 1,056,028 字节（≈1.03× 原始向量，id 表是唯一额外开销），篡改数据区一字节即被校验尾拦截。
+**为什么这些决策成立**：不可变文件免锁读、崩溃安全（写不完整丢弃即可）、缓存放心做（只有干净页不用写回）；ex06 实测 8000×32 维快照 1,056,028 字节（≈1.03× 原始向量，id 表是唯一额外开销），篡改数据区一字节即被校验尾拦截。
 
 ```text
-生产向量库的磁盘形态 = ph22 的 WAL + SSTable + Compaction（ex06/project 是单代快照的教学版）：
- 写入        add 向量 ──▶ 增量日志（WAL：追加"id+向量"，崩了从日志重放）
- 定期 flush ──▶ 新快照 Snapshot#3（不可变文件）──▶ 旧 WAL 作废
+生产向量库的磁盘形态（ex06/project 是单代快照的教学版）：
+ 写入        add 向量 ──▶ 增量日志（追加"id+向量"，崩了从日志重放）
+ 定期 flush ──▶ 新快照 Snapshot#3（不可变文件）──▶ 旧日志作废
  后台合并     Snapshot#1 + #2 + #3 ──▶ 合并成 Snapshot#4（回收被删/被覆盖的向量）
- 查询        读最新一代快照（跨代查询要"版本可见性"决定谁算数——ph22 3.8 的 MVCC 心智）
+ 查询        读最新一代快照（跨代查询用版本号/删除标记决定谁算数）
 ```
 
-**教学简化与生产形态的差距就是 ph22 那套**：ex06 的 reader"整文件读入内存"对应 ph22 ex02 的教学简化，换成页粒度 Buffer Pool + LRU/Clock 淘汰（ph22 3.7/ex04）即生产形态；快照 × N 代 + WAL 增量 + 后台合并 = ph22 的 WAL + Compaction 原样翻版（"新增向量写日志、定期 flush 成新快照、合并旧快照"）。**这一节想让你记住的只有一件事：ph22 学的存储心智 90% 可以整包搬进向量库，向量侧真正新增的知识是 3.1~3.6 的度量/结构/SIMD，不是磁盘管理。**
+**教学简化与生产形态的差距**：ex06 的 reader"整文件读入内存"是教学简化；生产形态是页粒度缓存 + LRU/Clock 淘汰、快照多代 + 增量日志 + 后台合并。**这一节要记住的是：向量库的磁盘层是"不可变快照 + 原子替换 + 校验 + 增量与合并"这套通用持久化纪律，向量侧新增的知识是 3.1~3.6 的度量、结构、SIMD 与量化。**
 
 ### 3.8 Faiss 使用与源码阅读引导：index_factory 三索引 API + 一个模块解剖
 
@@ -329,7 +329,7 @@ KV Cache 在"请求 × 层 × 头"上的形状（每格 = 一块 K 或 V 缓存�
 
 **② prefill 与 decode 是两种负载**：prefill（处理输入前缀）是"长序列并行算一次"，算力密集；decode（逐 token 生成）每步只算一个 token，但要顺序读全量 KV Cache + 权重，**带宽密集**。serving 的全部优化（batch 大小、量化、算子融合）都在为这两者的分裂找平衡。
 
-**③ batching 与 continuous batching**：把多个请求的 decode 步拼成一批（矩阵里多一行 = 多一个请求），摊薄权重读取 → 吞吐↑；代价是延迟（要等批攒够）与显存（每请求的 KV 都要常驻）。continuous batching（Orca 2022）不等整批结束，**做完一个补一个新**，让槽位不空转——ex08 [3] 用 CPU 事件模拟演示槽位占用与完成延迟（教学标定的步进常数，非硬件数字）。**ph22 心智的第二次显形**：KV Cache 就是"显存里的 Buffer Pool"——vLLM 的 PagedAttention 用页表管理 KV 块，做的是 ph22 页帧缓存同一件事（帧 = KV 块、淘汰 = 块换出、pin = 生成中请求占用的块不能换）；而"批的槽位"像极了 ph22 的组提交——攒批摊薄固定开销。
+**③ batching 与 continuous batching**：把多个请求的 decode 步拼成一批（矩阵里多一行 = 多一个请求），摊薄权重读取 → 吞吐↑；代价是延迟（要等批攒够）与显存（每请求的 KV 都要常驻）。continuous batching（Orca 2022）不等整批结束，**做完一个补一个新**，让槽位不空转——ex08 [3] 用 CPU 事件模拟演示槽位占用与完成延迟（教学标定的步进常数，非硬件数字）。**资源池心智的又一次显形**：KV Cache 就是"显存里的内存池"——vLLM 的 PagedAttention 用页表管理 KV 块（块 = 缓存单元、淘汰 = 块换出、pin = 生成中请求占用的块不能换）；而"批的槽位"像极了攒批摊薄固定开销的批处理思想。
 
 > **边界声明**：KV Cache/batching 本阶段只到"概念 + 内存账本 + CPU 调度模拟"（ex08 确定性模型）；真实 GPU 的吞吐/延迟数字需要 NVIDIA 环境实测（本机无 GPU，未在本环境验证）。显存账本公式本身是确定性的——它不依赖硬件，只依赖模型结构与 dtype。
 
@@ -406,7 +406,7 @@ PQ 把 d 维向量切成 m 段、每段独立量化到 k 个码字。它的误�
 | 去重/聚类/相似过滤（找"几乎一样"的） | 精确度要求高 → flat 或小 nprobe/大 efSearch | 误差来源与参数对价（4.1/3.4/3.5） |
 | 亿级向量、内存是硬约束 | IVF + PQ（或标量量化） | 量化把内存降到 ~1B/维（3.5/4.4） |
 | 检索必须带业务条件 | metadata filter：filter-then-search + 复查 | 倒排前置在 ANN 上放大收益；复查不可省（3.6/ex05） |
-| 索引要跨重启存活 | 快照文件（temp+fsync+rename+校验尾）+ 增量 WAL | ph22 SSTable 心智整包平移（3.7/ex06/project） |
+| 索引要跨重启存活 | 快照文件（temp+fsync+rename+校验尾）+ 增量日志 | 3.7/ex06/project |
 | 要给 Python AI 生态当高性能后端 | C++ 检索/推理扩展层（pybind11/C ABI） | ph20 已铺；roadmap §23 必会概念「C++ 常用于 Python AI 系统背后的高性能扩展层」 |
 | LLM 服务的并发与吞吐 | batching / continuous batching / KV Cache 预算 | KV 账本决定并发上限（3.9/ex08）；显存是 serving 的第一约束 |
 | 自定义算子进推理引擎 | TensorRT plugin | 序列化工厂 + enqueue 的 ABI 纪律（3.11，需 NVIDIA） |
@@ -426,7 +426,7 @@ PQ 把 d 维向量切成 m 段、每段独立量化到 k 个码字。它的误�
 | 生态位置 | 向量检索/AI Infra 的"库与内核"层 | 内存安全 + 性能都要时的重写候选 | 云原生编排与在线服务的胶水层 |
 | 谁更适合 | 与 Python 深度互操作的高性能检索库（Faiss 路线） | 想要 C++ 性能又要内存安全的内核重写 | 服务组装、上线快、吞吐用并发撑 |
 
-三条观察：① **SIMD 距离内核是 C++/Rust 的主场**——Go 在这里要么退化到标量要么 cgo 绕道，这是"语言能力决定能写在哪个层"的样本；② 向量检索结构（图/倒排/邻接表）比存储引擎更"引用密集"（节点互指、无 GC 更稳），Rust 的借用/所有权在这里比 C++ 的纪律更省心，而 C++ 用 RAII + 容器纪律达成同样的安全性（本阶段代码示范）；③ 给 Tenet 的启示：若 Tenet 要进 AI Infra，**"SIMD 内建 + 连续内存布局 + 无 GC 可选"是硬需求，Python/C++ 互操作边界（C ABI 或 pybind 等价物）是生态入场券**。
+三条观察：① **SIMD 距离内核是 C++/Rust 的主场**——Go 在这里要么退化到标量要么 cgo 绕道，这是"语言能力决定能写在哪个层"的样本；② 向量检索结构（图/倒排/邻接表）比传统磁盘文件结构更"引用密集"（节点互指、无 GC 更稳），Rust 的借用/所有权在这里比 C++ 的纪律更省心，而 C++ 用 RAII + 容器纪律达成同样的安全性（本阶段代码示范）；③ 给 Tenet 的启示：若 Tenet 要进 AI Infra，**"SIMD 内建 + 连续内存布局 + 无 GC 可选"是硬需求，Python/C++ 互操作边界（C ABI 或 pybind 等价物）是生态入场券**。
 
 ## 6. 代码示例
 
@@ -455,7 +455,7 @@ for (const auto& q : qs) {
 std::printf("recall@10 = %.2f%%（M=8, efC=64, efS=48）\n", recall * 100.0);
 ```
 
-exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force 检索库 + 快照持久化）的验证状态：练习 1~5 已实测——练习 1~4 在 Apple clang 21.0.0 下零警告断言全绿（sol-03 双编译器三形态），练习 5（Faiss，均匀随机数据扫 nprobe/efSearch）经 faiss 1.9.0 /tmp 源码构建实测（命令见其文件头，输出节选：HNSW efSearch 16/64/256 → recall 0.36/0.71/0.95 @ 39/144/723 µs）；project `make test` 自测全绿、`make cross`（Homebrew clang 21.1.8）与 `make sanitize`（ASan/UBSan）零报告，`make bench`/`make bench_scalar` 实测表见 project/README（SIMD 版 QPS 1102 vs 标量 601 ≈ 1.83x，P50 654 vs 1170 µs，P95 1810 vs 3373 µs）。全部代码遵循 cpp-coding-standards：无裸 new/delete（R.11）、`const`/`enum class`/RAII 默认、教学性简化以注释注明（如 ex06 用 FNV-1a 作教学校验、project 用"整文件快照"替代 WAL）。
+exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force 检索库 + 快照持久化）的验证状态：练习 1~5 已实测——练习 1~4 在 Apple clang 21.0.0 下零警告断言全绿（sol-03 双编译器三形态），练习 5（Faiss，均匀随机数据扫 nprobe/efSearch）经 faiss 1.9.0 /tmp 源码构建实测（命令见其文件头，输出节选：HNSW efSearch 16/64/256 → recall 0.36/0.71/0.95 @ 39/144/723 µs）；project `make test` 自测全绿、`make cross`（Homebrew clang 21.1.8）与 `make sanitize`（ASan/UBSan）零报告，`make bench`/`make bench_scalar` 实测表见 project/README（SIMD 版 QPS 1102 vs 标量 601 ≈ 1.83x，P50 654 vs 1170 µs，P95 1810 vs 3373 µs）。全部代码遵循 cpp-coding-standards：无裸 new/delete（R.11）、`const`/`enum class`/RAII 默认、教学性简化以注释注明（如 ex06 用 FNV-1a 作教学校验、project 用"整文件快照"替代增量日志）。
 
 ## 7. 总结
 
@@ -466,29 +466,28 @@ exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force
 3. **SIMD 的本质是"一条指令算多个 float"**：NEON 手写 / `-O3 -ffast-math` 自动向量化两条路都要会；收益上限由"计算受限 vs 带宽受限"决定（3.3/ex03/sol-03/4.3）
 4. **HNSW = 跳表的图版**：高层稀疏导航、层 0 密集收尾；贪心下潜 + ef 搜索把评估次数从 N 压到 O(ef·出度)；M/efC/efS 是三角旋钮（3.4/ex04/sol-04）
 5. **IVF 管"少算"、PQ 管"少存"**：nlist/nprobe 对价召回，m/k 对价内存；`IVF4096,PQ32` 就是两个杠杆串起来（3.5/4.4）
-6. **metadata filter 必须"候选复查"**：倒排前置在 ANN 上收益放大，但复查谓词不可省；向量库的删除/更新是 ph22 版本可见性心智的翻版（3.6/ex05）
-7. **向量索引持久化 = ph22 整包平移**：不可变快照 + temp/fsync/rename + 校验尾；WAL 增量与合并是 ph22 的 WAL/Compaction（3.7/ex06/project）
+6. **metadata filter 必须"候选复查"**：倒排前置在 ANN 上收益放大，但复查谓词不可省；向量库的删除/更新靠版本号判断可见性（3.6/ex05）
+7. **向量索引持久化 = 不可变快照 + 原子替换 + 校验尾**：增量日志与合并是多代快照的扩展（3.7/ex06/project）
 8. **Faiss 是向量检索的 LevelDB**：index_factory 字符串选算法、train/add/search 生命周期显式、统一抽象基类；读它从 IndexFlat + 字符串解析开始（3.8/ex07）
-9. **KV Cache 的字节由模型结构唯一决定**：MHA 512 KiB/token vs GQA 128 KiB/token；KV 账本决定并发上限；PagedAttention 是显存里的 Buffer Pool（3.9/ex08）
+9. **KV Cache 的字节由模型结构唯一决定**：MHA 512 KiB/token vs GQA 128 KiB/token；KV 账本决定并发上限；PagedAttention 是显存里的资源池（3.9/ex08）
 10. **CUDA/TensorRT 对 CPU 版 C++ 是"换执行模型"不是"换语言"**：距离内核的归约在 GPU 上是树形归约、plugin 的 enqueue 是裸指针边界——概念与 ABI 纪律先于硬件（3.10/3.11，未在本环境验证）
 
-### ph22 → ph23 心智平移核对表（收官复盘）
+### 阶段衔接核对表（收官复盘）
 
-本阶段是 ph22「下一阶段」预告的兑现，逐条核对"ph22 的心智搬到向量库/推理服务后长什么样"：
+本阶段是 C++ 路线收官，把此前各阶段的能力接到向量检索与推理引擎上：
 
-| ph22 的心智（来源） | ph23 里平移成 | 兑现位置 |
+| 此前阶段的心智（来源） | ph23 里的落点 | 兑现位置 |
 |--------------------|--------------|---------|
-| SSTable 不可变有序文件 + 稀疏索引（3.3） | 向量快照文件：定长 header + id 表 + 行主序矩阵 + 校验尾 | 3.7/ex06/project `vsearch` save/load |
-| 整文件读入内存是教学简化 → 页缓存（3.3/3.7） | 向量库同样先"整读"再上 Buffer Pool；缓存里只有干净页 | 3.7（ex06 注释）、3.9 KV Cache 对照 |
-| WAL 先写意图再改状态 + 作废重建（3.1/3.2） | 向量增量写日志 + 定期 flush 新快照 | 3.7 ASCII 多代图 |
-| Compaction 收空间/真删 tombstone（3.5） | 旧代快照合并，回收被覆盖/删除向量 | 3.7 |
-| Bloom Filter 挡"肯定不在"（3.4） | 同类"预过滤"思想出现在 metadata filter 倒排前置 | 3.6/ex05 |
-| Buffer Pool 的"帧 = 缓存块 + pin"（3.7） | KV Cache 的"页表 = KV 块 + 生成中请求 pin"（PagedAttention） | 3.9 |
-| 组提交：攒批摊薄 fsync 固定成本（4.3） | batching：攒请求摊薄 decode 的权重读取固定成本 | 3.9/ex08 |
-| tombstone = "删除 = 写新版本"（3.2/3.8） | 向量删除/upsert 的版本可见性（filter 一致性） | 3.6 末尾点到 |
-| Iterator/统一读面（3.9） | Faiss 的统一 Index 基类 + index_factory 字符串选算法 | 3.8 |
+| 文件 IO 与落盘纪律（ph09：fsync、原子替换、校验和） | 向量快照文件：定长 header + id 表 + 行主序矩阵 + 校验尾 | 3.7/ex06/project `vsearch` save/load |
+| 连续内存与性能方法论（ph18：cache locality、SIMD、先测量后优化） | 距离内核的连续布局、SIMD 加速、recall/QPS/P95 测量 | 3.1~3.3/ex01~ex03/project benchmark |
+| 数据结构与算法（ph21：图、堆、复杂度） | HNSW 分层图、top-K 容量堆、IVF 倒排与 PQ 量化 | 3.2/3.4/3.5/ex02/ex04 |
+| 资源管理与 RAII（ph13：对象生命周期、所有权） | 索引对象生命周期、KV Cache 页表与请求 pin（资源池思想） | 3.9/ex08 |
+| 端侧 AI 与 INT8 量化（ph22：量化、延迟测量、固定容量） | 向量量化（PQ/SQ）、推理服务延迟/显存账本、batching | 3.5/3.9/ex08 |
+| 并发与攒批思想（ph08/ph18：摊薄固定开销） | continuous batching 与组提交式攒批 | 3.9/ex08 |
+| 接口隔离与抽象（ph17：接口/依赖注入） | Faiss 的统一 Index 基类 + index_factory 字符串选算法 | 3.8/ex07 |
+| C ABI / Python 互操作（ph19/ph20） | 高性能向量检索与推理内核作为 Python AI 系统的扩展层 | 3.11/ph20 交叉 |
 
-对照完这张表，"向量库是存储引擎 + 一套新结构"这句话就有了具体证据：**磁盘/缓存/日志层几乎原样搬，新增的是度量（3.1）、SIMD（3.3）、图/量化（3.4/3.5）与 serving 的 KV 账本（3.9）**。
+对照完这张表，"向量库 = 不可变快照 + 一组向量结构 + 推理服务的页/批账本"这句话就有了具体证据：**持久化与缓存层是通用系统工程，新增的是度量（3.1）、SIMD（3.3）、图/量化（3.4/3.5）与 serving 的 KV 账本（3.9）**。
 
 ### 阶段验收清单
 
@@ -499,7 +498,7 @@ exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force
 - [ ] 能画/讲清 HNSW 的分层图、插入（贪心下潜 + 逐层连边）与搜索（ef）流程，说出 M/efConstruction/efSearch 的语义（3.4/ex04）
 - [ ] 能说明 IVF/PQ 的基本取舍：倒排省距离次数、量化省内存，召回损失各从哪来（3.5/4.4）
 - [ ] 能解释 metadata filter 的两种形态与"复查铁律"（3.6/ex05）
-- [ ] 能用 ph22 的 SSTable/Buffer Pool 心智解释向量索引持久化与 KV Cache 管理（3.7/3.9）
+- [ ] 能用不可变快照/资源池心智解释向量索引持久化与 KV Cache 管理（3.7/3.9）
 - [ ] 能用 Faiss 跑通一个向量检索 benchmark，并解释 nprobe/efSearch 增大时 recall 与耗时为何同向（ex07/练习 5，本机已实测）
 - [ ] 能说明推理服务中 batching、KV Cache 和显存占用的关系（3.9/ex08）
 
@@ -525,10 +524,10 @@ exercises/ 的 5 题参考实现与 project/（vsearch：SIMD 加速 brute-force
 - **GPU 内核级优化（CUDA）**：把本阶段的距离/top-k/归约内核移植成 CUDA kernel，学线程块组织、共享内存归约、访存合并——本机无 GPU，需 NVIDIA 环境，方向入口见 3.10；
 - **TensorRT 生产化 plugin**：把自定义算子写成可序列化、可部署的 plugin 并过性能验收——需 NVIDIA 环境，接口形态见 3.11；
 - **工业级向量库工程（Faiss/Milvus）**：在 Faiss 源码里补"邻接启发式、量化训练、并发写入"这些 toy 之外的部分，或参与开源——本阶段 3.8 已给阅读引导，roadmap §21 就埋伏的「HNSW toy 从数据结构习题长成工业索引」在这里得到完整答案；
-- **推理服务工程化**：KV Cache 页表化（vLLM PagedAttention 是 ph22 Buffer Pool 的显存版）、continuous batching 调度器、量化推理——从 ex08 的 CPU 账本模型走向真实 serving；
+- **推理服务工程化**：KV Cache 页表化（vLLM PagedAttention 是资源池/页缓存的显存版）、continuous batching 调度器、量化推理——从 ex08 的 CPU 账本模型走向真实 serving；
 - **Python AI 生态的高性能扩展**：ph20 的 pybind11/C ABI 路线 + 本阶段的检索/推理内核，合成"Python 调 C++ 的 RAG 检索服务"——roadmap §23 必会概念 8 的工程兑现。
 
-把最后一句话带出 C++ 路线：**ph22 教你让数据"跨崩溃活下来"，ph23 教你让数据"被更快地找到"——两者共用同一套存储与缓存心智，这正是 C++ 站在 AI Infra 底层的原因**。23 个阶段全部完成：恭喜，去写下一个真实系统的高性能内核吧。
+把最后一句话带出 C++ 路线：**ph22 教你让端侧推理与协议在资源约束下跑对，ph23 教你让向量被更快找到、被推理服务高效消费——两者共用同一套系统语言纪律，这正是 C++ 站在 AI Infra 底层的原因**。23 个阶段全部完成：恭喜，去写下一个真实系统的高性能内核吧。
 
 
 

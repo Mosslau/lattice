@@ -1,6 +1,6 @@
 # C 语言 Sanitizer / 静态分析 / 单元测试阶段
 
-> 面向系统底层、存储引擎方向，本阶段把"会写 C"升级为"能证明 C 代码质量"——用动态检测、静态分析与单元测试组成质量工具链，把运行时事故挡在发布之前。
+> 面向嵌入式/车载与系统底层方向，本阶段把"会写 C"升级为"能证明 C 代码质量"——用动态检测、静态分析与单元测试组成质量工具链，把运行时事故挡在发布之前。
 
 ## 1. 概述
 
@@ -293,7 +293,7 @@ roadmap 必会概念"**动态检测和静态分析互补**"：动态检测只在
 |------|-----------|
 | CI 质量门禁 | ASan/UBSan 构建、make test 一键运行、覆盖率阈值、cppcheck 检查（3.9） |
 | 动态数组/buffer 库开发 | 边界输入单测、扩容失败路径、ASan 验证（示例 5/6，project/ 全流程） |
-| 存储引擎与 WAL/buffer | record 编解码单测、截断/长度非法等错误路径、泄漏检测（示例 4，project/） |
+| 二进制 buffer / WAL 风格记录 | record 编解码单测、截断/长度非法等错误路径、泄漏检测（示例 4，project/） |
 | 遗留代码接手 | Valgrind 免重编译查泄漏、cppcheck 摸底、clang-tidy 补规则（3.4/3.6） |
 | 数据结构与算法练习 | 自测模式单测 + gcov 覆盖率，用报告找未测分支（示例 6，练习 4/5） |
 | 多线程模块 | TSan 检测数据竞争（衔接 ph08 线程；检测→修复→复跑闭环，示例 3） |
@@ -631,7 +631,7 @@ cc -Wall -Wextra -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-reco
 | 覆盖率 | gcov/lcov | gcov/lcov | JaCoCo | coverage.py、pytest-cov | tarpaulin、llvm-cov |
 | 内存安全兜底 | 无，全靠工具链 | 部分（RAII/智能指针） | GC | GC/引用计数 | 编译期保证（unsafe 除外） |
 
-C 是所有对比项里最"裸露"的：**没有语言机制兜底**，内存安全只能外包给工具链与流程——Java/Python 靠 GC 免去 UAF 与泄漏，Rust 在编译期排除，而 C 必须把 ASan+单测+覆盖率变成 CI 的固定环节。存储引擎需要零成本控制，本阶段就是为这份控制权补上的"质量保险"。
+C 是所有对比项里最"裸露"的：**没有语言机制兜底**，内存安全只能外包给工具链与流程——Java/Python 靠 GC 免去 UAF 与泄漏，Rust 在编译期排除，而 C 必须把 ASan+单测+覆盖率变成 CI 的固定环节。嵌入式与系统级软件需要零成本控制，本阶段就是为这份控制权补上的"质量保险"。
 
 ### 阶段验收清单
 
@@ -657,11 +657,11 @@ C 是所有对比项里最"裸露"的：**没有语言机制兜底**，内存安
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**带测试的 append-only buffer 库**——对应 roadmap 推荐项目「带测试的 WAL / buffer 库」，一个 append-only 字节 buffer（全部接口带边界检查与错误路径）+ 自测套件（30 个断言）+ Makefile（`make test` / `make asan` / `make coverage` / `make check`），把"测试证明行为正确、Sanitizer 证明内存无错、覆盖率暴露盲区"三件事固化成三条命令。roadmap 的另两个推荐项目：「带测试的数据结构库」由示例 5/6 与练习 4 覆盖，「带 Sanitizer 构建选项的 CMake 模板」由 3.9 的 CMake 片段给出骨架。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**带测试的 append-only buffer 库**——对应 roadmap 推荐项目「带测试的环形缓冲 / buffer 库」，一个 append-only 字节 buffer（全部接口带边界检查与错误路径）+ 自测套件（30 个断言）+ Makefile（`make test` / `make asan` / `make coverage` / `make check`），把"测试证明行为正确、Sanitizer 证明内存无错、覆盖率暴露盲区"三件事固化成三条命令。roadmap 的另两个推荐项目：「带测试的数据结构库」由示例 5/6 与练习 4 覆盖，「带 Sanitizer 构建选项的 CMake 模板」由 3.9 的 CMake 片段给出骨架。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make check` 退出码 0、`make coverage` 报告可读、`make clean` 零残留）
 
 ### 下一阶段
 
-[字节序、内存对齐与二进制格式解析阶段](../ph12-endian-binary/12-endian-binary.md) — 本阶段工具链将直接用于 record 解析器：长度先校验再读字段的边界逻辑用单元测试钉死（练习 4 的 check_len 思路 / project/ buffer 库的边界检查 get），解析越界与未对齐访问靠 ASan/UBSan 兜底，覆盖率报告会告诉你哪些损坏路径还没测。再往后是 [mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md)（roadmap 第 13 节）的 fsync/刷盘边界与 ph16 数据库存储引擎基础阶段的 WAL/MemTable——本阶段 buffer 库的 append-only 语义正是为它们做的铺垫。
+[字节序、内存对齐与二进制格式解析阶段](../ph12-endian-binary/12-endian-binary.md) — 本阶段工具链将直接用于 record 解析器：长度先校验再读字段的边界逻辑用单元测试钉死（练习 4 的 check_len 思路 / project/ buffer 库的边界检查 get），解析越界与未对齐访问靠 ASan/UBSan 兜底，覆盖率报告会告诉你哪些损坏路径还没测。再往后是 [mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md)（roadmap 第 13 节）的 fsync/刷盘边界，以及 [ph16 嵌入式、车载与端侧 AI 基础阶段](../ph16-embedded-automotive-ai/16-embedded-automotive-ai.md)的环形缓冲、CAN 解码与量化内核——本阶段 buffer 库的边界检查与自测方法正是为它们做的铺垫。

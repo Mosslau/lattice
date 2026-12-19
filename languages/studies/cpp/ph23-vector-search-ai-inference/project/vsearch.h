@@ -3,10 +3,10 @@
 //   + 向量索引持久化 demo 三合一。其余推荐项目去向见 project/README。
 // 设计要点：
 //   - 纯接口头文件；实现（距离内核/快照格式/NEON 路径）全部在 vsearch.cpp，调用方不感知；
-//   - 快照格式与 examples/ex06 同源（ph22 SSTable 心智：定长 header + id 表 + 行主序矩阵
+//   - 快照格式与 examples/ex06 同源（不可变快照：定长 header + id 表 + 行主序矩阵
 //     + 整文件校验尾；写 = temp + fsync + rename），本头只暴露 save/load；
 //   - 资源管理：pimpl 用 std::unique_ptr（R.20），数据全 std::vector（R.11）；
-//   - 线程安全：单线程使用（与 ph22 project 同教学口径，README 注明）。
+//   - 线程安全：单线程使用（教学口径，README 注明）。
 // 时间语义：search 单次查询 O(N·D)（精确检索，召回恒为 1），瓶颈=距离内核 → SIMD 目标。
 #pragma once
 

@@ -1,6 +1,6 @@
 # C++ 数据结构与算法阶段
 
-> 面向「面试 / 工程建模 / 性能优化」三大方向：从 roadmap ph20 的跨语言边界回到「单个进程内用什么结构组织数据」的本源问题——本阶段不裸刷题，而是把每个结构都过一遍同一套工程三问：**STL 有没有现成实现？有则用哪一个？没有则手写时要注意什么**——为 ph22 存储引擎（SkipList MemTable / LRU / Bloom Filter 没有 STL 等价物）与 ph23 向量检索（HNSW 无 STL 等价物）备好结构地基。
+> 面向「面试 / 工程建模 / 性能优化」三大方向：从 roadmap ph20 的跨语言边界回到「单个进程内用什么结构组织数据」的本源问题——本阶段不裸刷题，而是把每个结构都过一遍同一套工程三问：**STL 有没有现成实现？有则用哪一个？没有则手写时要注意什么**——为 ph22 嵌入式/车载（固定容量容器、SPSC 环形缓冲、滑窗特征）与 ph23 向量检索（HNSW 无 STL 等价物）备好结构地基。
 
 ## 1. 概述
 
@@ -23,19 +23,19 @@
 
 | 结构 | STL 现成？ | 工程推荐 | 何时必须手写（注意什么） |
 |------|-----------|---------|------------------------|
-| 动态数组 | ✅ `std::vector` | 默认容器，几乎永远先想它 | 几乎不手写（除非要定制分配器/内存池，ph22 Buffer Pool 会用到 arena 思想） |
+| 动态数组 | ✅ `std::vector` | 默认容器，几乎永远先想它 | 几乎不手写（除非要定制分配器/内存池） |
 | 链表 | ✅ `std::list` / `forward_list` | 少用；只有 O(1) 中间删除 + 迭代器稳定是硬需求才选 | LRU 用 `list`+`unordered_map` 组合；要自旋锁并发链表才手写 |
 | 栈/队列 | ✅ `std::stack` / `queue` / `deque` | 容器适配器直接上 | 手写单调栈/单调队列是对算法的练习，不是对容器的替代 |
-| 哈希表 | ✅ `std::unordered_map` | 默认「快速按键查找」答案 | 高性能/内存敏感时社区用开放寻址（`dense_hash_map`）；Bloom Filter（ph22 用）借「k 个位哈希」思想 |
-| 平衡树 | ✅ `std::map`/`set`（红黑树） | 需要有序遍历/范围查询时选 | 几乎不手写；ph22 的 SkipList MemTable 是「要并发友好才弃红黑树」的正面案例 |
+| 哈希表 | ✅ `std::unordered_map` | 默认「快速按键查找」答案 | 高性能/内存敏感时社区用开放寻址（`dense_hash_map`）；Bloom Filter 借「k 个位哈希」思想 |
+| 平衡树 | ✅ `std::map`/`set`（红黑树） | 需要有序遍历/范围查询时选 | 几乎不手写；SkipList 是「要并发友好才弃红黑树」的正面案例 |
 | 堆 | ✅ `std::priority_queue` + heap 算法 | 调度、top-k、Dijkstra | 需要 decrease-key 时自己实现（或用懒删除技巧，见 3.12） |
 | 并查集 | ❌ 无 | — | 手写：路径压缩 + 按秩合并，代码极短（见 3.6） |
 | Trie | ❌ 无 | — | 手写：注意节点所有权用 `unique_ptr`，字符集决定子节点容器（见 3.7） |
 | LRU Cache | ❌ 无（需 `list`+`unordered_map` 组合） | 组合即标准答案 | 手写时防迭代器失效、cap=0 边界（见 3.8/ex03/练习 1） |
-| SkipList / Bloom Filter | ❌ 无 | — | ph22 存储引擎要用的生产结构：ph21 project 落地 SkipList MemTable 原型，Bloom Filter 见 [ph22 存储引擎与数据库内核专项专项](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md) |
+| SkipList / Bloom Filter | ❌ 无 | — | 无 STL 等价物的手写结构：ph21 project 落地 SkipList 有序 KV 原型，Bloom Filter 可在后续检索/过滤场景练手 |
 | HNSW | ❌ 无 | — | 属于 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)，本阶段只提不展开 |
 
-这个阶段只涉及**在内存中组织和操作数据：线性/哈希/树/堆/图结构、并查集/Trie/LRU 的手写、排序二分与算法模式，以及全部结构的复杂度分析与 STL 工程选型**，**不涉及把结构接进持久化与存储内核（把 SkipList MemTable 接 WAL/SSTable/Compaction、给 SSTable 加 Bloom Filter、Buffer Pool 用 LRU/Clock 管脏页 pin/unpin 是 [ph22 存储引擎与数据库内核专项](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)的内容——本阶段所有结构都「脱离磁盘」演示）、不涉及向量检索与 AI 推理引擎方向（HNSW 的工业级实现、图库接入、IVF/PQ、SIMD 距离与 Faiss 体系是 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)的内容——roadmap §21 推荐项目里的「HNSW toy implementation」本阶段不做，它会被 ph23 作为入门级 demo 吸收；roadmap §21 推荐项目里的「Bloom Filter」「LRU 缓存库」同理，前者本阶段给出结构认知、落地留给 ph22，后者以 examples/ex03 + 练习 1 形式落在本阶段）、不涉及 STL 容器 API 的逐个教学（那是 ph04 的内容，本阶段引用结论不再展开）**。同时本阶段不重复 ph20 的 C ABI 层：所有结构与示例都是纯 C++ 进程内形态；若未来想把这些结构暴露给 Python/Rust 生态，走的正是 ph20 学的 C 包装层路线。
+这个阶段只涉及**在内存中组织和操作数据：线性/哈希/树/堆/图结构、并查集/Trie/LRU 的手写、排序二分与算法模式，以及全部结构的复杂度分析与 STL 工程选型**，**不涉及把结构接进持久化与存储内核（把有序结构接上日志/归并/页缓存等属后续数据基础设施方向，不在本 C++ 路线阶段内——本阶段所有结构都「脱离磁盘」演示）、不涉及向量检索与 AI 推理引擎方向（HNSW 的工业级实现、图库接入、IVF/PQ、SIMD 距离与 Faiss 体系是 [ph23 向量检索与 AI 推理引擎方向 C++ 阶段](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md)的内容——roadmap §21 推荐项目里的「HNSW toy implementation」本阶段不做，它会被 ph23 作为入门级 demo 吸收；roadmap §21 推荐项目里的「Bloom Filter」「LRU 缓存库」同理，前者本阶段给出结构认知、落地作为后续检索/过滤练习，后者以 examples/ex03 + 练习 1 形式落在本阶段）、不涉及 STL 容器 API 的逐个教学（那是 ph04 的内容，本阶段引用结论不再展开）**。同时本阶段不重复 ph20 的 C ABI 层：所有结构与示例都是纯 C++ 进程内形态；若未来想把这些结构暴露给 Python/Rust 生态，走的正是 ph20 学的 C 包装层路线。
 
 ## 2. 来源与演变
 
@@ -100,7 +100,7 @@ q.push(10); q.push(20);          // BFS 的标准队列（3.12）
 
 **工程判断的真相是「操作频率 × 复杂度」**：中间插入 O(n) 的 vector 在 n 很小时依旧比 list 快（cache + 单次分配 vs 每节点分配），所以「插入多就用 list」是刷题结论，工程上要先问 n 的量级。queue/stack 作为适配器不自己分配内存，BFS 用 `queue`、表达式求值/DFS 非递归用 `stack`，直接使用即可——它们的正确用法就是本阶段的边界条件教学（空队列 front 是 UB，先判 empty）。
 
-> 本阶段只用 C++20 的标准容器；**自定义分配器（arena/内存池）与对容器做内存布局定制属于 [ph22 存储引擎与数据库内核专项阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)**，练习 4（内存池）只是提前用结构视角碰一次 free-list，不展开 allocator 模板参数。
+> 本阶段只用 C++20 的标准容器；**自定义分配器（arena/内存池）与对容器做内存布局定制属于后续性能/allocator 专题（衔接 ph18）**，练习 4（内存池）只是提前用结构视角碰一次 free-list，不展开 allocator 模板参数。
 
 ### 3.2 哈希表：std::unordered_map 的工程真相
 
@@ -138,7 +138,7 @@ std::unordered_map<std::pair<int, int>, int, pair_hash> grid;
 | 自定义 key | 需要 `std::hash<T>` 特化或自定义 hash 仿函数 | STL 只内置整数/string/指针等；`pair`/`tuple`/自定义 struct 都得自己写（或手动合并字段） |
 | 开放寻址 vs 链地址 | 标准库是链地址；开放寻址（元素连续放一个槽数组）在社区库（`dense_hash_map`） | 开放寻址 cache 更好、省节点开销，但删除要 tombstone、rehash 更贵——工程里追求极致性能时换它 |
 
-哈希表是 ph22/ph23 的隐性地基：ph22 的 Bloom Filter 本质是「多个位哈希」、ph23 的向量量化要算哈希桶，但**真正的哈希表用法到此为止**——数据库的点查走的是有序结构（SkipList/B+Tree）+ Bloom 过滤，不是哈希表本身。**何时手写哈希表？几乎从不**——标准库链式实现覆盖 99% 场景，剩下的性能敏感场景换社区开放寻址实现，而不是自己造轮子。
+哈希表是后续检索/索引的隐性地基：Bloom Filter 本质是「多个位哈希」、ph23 的向量量化要算哈希桶，但**真正的哈希表用法到此为止**。**何时手写哈希表？几乎从不**——标准库链式实现覆盖 99% 场景，剩下的性能敏感场景换社区开放寻址实现，而不是自己造轮子。
 
 ### 3.3 树：二叉树 / 平衡树 / std::map 红黑树
 
@@ -154,7 +154,7 @@ struct tree_node {                   // 教学用的裸指针 + 递归（RAII �
 // std::map 是红黑树：有序迭代、O(log n) 查找/插入/删除
 std::map<int, std::string> m{{1, "one"}, {3, "three"}, {5, "five"}};
 auto it = m.lower_bound(2);          // 第一个 key >= 2 → key 3（范围查询入口）
-// lower_bound/upper_bound 的区间语义在数据库 range scan 里是骨架（ph22 的 Iterator）
+// lower_bound/upper_bound 的区间语义是有序区间/范围查询的骨架
 for (auto it2 = m.lower_bound(2); it2 != m.end(); ++it2) {
     // 打印 3:three 5:five —— 有序范围扫描
 }
@@ -172,7 +172,7 @@ for (auto it2 = m.lower_bound(2); it2 != m.end(); ++it2) {
 
 `std::multimap`/`multiset` 允许重复键（`equal_range` 取区间）；`std::map` 的节点地址永不移动是它区别于 vector 的稳定性保证——工程里「结构活在整个进程生命周期、外部还持有指向元素的引用」时，`std::map` 比 vector 安全。红黑树本身的五条不变量与旋转细节本阶段不展开：**它是 ph12/ph04 已声明的「用 API 不需要懂实现细节」的教学点**，本阶段只需知道「有序 + O(log n) + 节点稳定」三条结论并会测它。
 
-> 二叉树的遍历与递归模板（pre/in/post 序、层序）是练习 3「查询计划树 demo」与 3.11 递归思想的直接素材；**B+Tree（磁盘友好、扇出高）属于 [ph22 存储引擎与数据库内核专项阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)**——内存里红黑树、磁盘上 B+Tree 的分工正是 LSM 与 B+Tree 之争的背景。
+> 二叉树的遍历与递归模板（pre/in/post 序、层序）是练习 3「查询计划树 demo」与 3.11 递归思想的直接素材；**B+Tree（磁盘友好、扇出高）属后续存储/数据库方向，不在本 C++ 路线阶段内**——本阶段聚焦内存中的红黑树、哈希、图与堆。
 
 ### 3.4 堆与 priority_queue
 
@@ -199,7 +199,7 @@ std::priority_queue<int, std::vector<int>, std::greater<>> min_heap;  // 最小�
 
 **priority_queue 缺一个接口：decrease-key**（Dijkstra 里「发现更短路径后要把节点的键调小」）。工程上有两条路：① 手写二叉堆并在元素上记 index——能拿到真 O(log n) decrease-key，但要维护元素位置；② **懒删除**：直接再 push 一个 (新距离, 节点)，取出时若距离与节点当前记录不符则丢弃。② 是工程默认——代码简单且摊还仍是 O(log n)，只是堆里可能有冗余条目（内存略增）。手写结构本身属于「性能关键路径且需要真 decrease-key」时的最后手段。
 
-堆在后续阶段是隐形的：ph22 的 Buffer Pool 淘汰、ph22 之后的 KV 合并（k-way merge，多路归并）都靠堆选「当前最小」，**ph21 把堆的三种打开方式（priority_queue/partial_sort/懒删除）练熟，多路归并只是「堆顶是哪个文件的最小值」**。
+堆在后续阶段是隐形的：多路归并、top-K 检索、任务调度都靠堆选「当前最小/最大」，**ph21 把堆的三种打开方式（priority_queue/partial_sort/懒删除）练熟，多路归并只是「堆顶是哪个文件的最小值」**。
 
 ### 3.5 图与邻接表
 
@@ -368,10 +368,10 @@ private:
 | 迭代器失效 | map 的 value 存 list 迭代器；list 的 splice/增删不失效其他迭代器（list 稳定性），这是组合成立的根 |
 | **cap = 0 边界** | 任何 put 都超容：要么禁止构造、要么 put 即丢——必须在实现里显式处理，不能靠循环兜底（练习 1 的坑） |
 | 顺序语义 | 「访问即最近」：get 命中也要提前——漏掉这一点就是「LRU 退化成 FIFO」的经典 bug |
-| 多线程 | 本阶段单线程；ph22 的 Buffer Pool LRU 要加 mutex + pin/unpin 引用计数（区别于纯淘汰的 LRU） |
+| 多线程 | 本阶段单线程；并发 LRU 要加互斥与引用计数（区别于纯淘汰的 LRU） |
 | 自定义类型 | K 需要 `operator==` + `std::hash`；生产里键多半是 int64/slice |
 
-工程里 LRU 的「兄弟」值得知道但不展开：LFU（按频率，淘汰访问最少的）与 Clock（近似 LRU，避免每次访问都改链表，ph22 会作为 LRU 的廉价替代出现）。**LRU 的完整手写（不用 std::list、自建双向链表 + 哈希指向节点）属于练习 1 的加难度分支**——教学上先写组合版建立正确语义，再手写链表版体会「链表节点被哈希索引」的内存模型。
+工程里 LRU 的「兄弟」值得知道但不展开：LFU（按频率，淘汰访问最少的）与 Clock（近似 LRU，避免每次访问都改链表）。**LRU 的完整手写（不用 std::list、自建双向链表 + 哈希指向节点）属于练习 1 的加难度分支**——教学上先写组合版建立正确语义，再手写链表版体会「链表节点被哈希索引」的内存模型。
 
 ### 3.9 排序与二分：std::sort 内省排序 / stable_sort / lower_bound
 
@@ -606,7 +606,7 @@ introsort(n)：
 | 优先队列 | `std::priority_queue` | `BinaryHeap`（默认最大堆） | `container/heap`（接口式，自己实现 Less） |
 | 堆/树/图手写 | 无 STL，用 vector/unique_ptr 手写 | `BinaryHeap` 之外同样手写 | 全部手写或用第三方 |
 
-三条跨语言观察：① **Rust 没有 std::map，用 BTreeMap**——它选择「有序用 B 树、无序用 SipHash 哈希」，是把 ph21 的「树 vs 哈希选型表」直接编码进标准库；② **Go 只有一个内建 map + slice**，连泛型容器都是 1.18 后才讨论的事——用 Go 写图/堆时 container 包要自己补接口，这反衬 C++ STL 的「容器即语言资产」；③ 三个语言对「手写结构」的态度一致：**链表/红黑树都被判低频，哈希与有序映射是高频抽象**——数据结构课教的是原理，生产库里活下来的永远是那几个高频结构的高质量实现（这正解释了 ph22 为什么敢把 SkipList/HNSW 押在「无 STL 等价物」的手写结构上）。
+三条跨语言观察：① **Rust 没有 std::map，用 BTreeMap**——它选择「有序用 B 树、无序用 SipHash 哈希」，是把 ph21 的「树 vs 哈希选型表」直接编码进标准库；② **Go 只有一个内建 map + slice**，连泛型容器都是 1.18 后才讨论的事——用 Go 写图/堆时 container 包要自己补接口，这反衬 C++ STL 的「容器即语言资产」；③ 三个语言对「手写结构」的态度一致：**链表/红黑树都被判低频，哈希与有序映射是高频抽象**——数据结构课教的是原理，生产库里活下来的永远是那几个高频结构的高质量实现（这正解释了 ph21/ph23 为什么把 SkipList/HNSW 押在「无 STL 等价物」的手写结构上）。
 
 ## 6. 代码示例
 
@@ -634,13 +634,13 @@ clang++ -std=c++20 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph21-exNN && /tmp/ph21-e
 1. **每个结构先过「三问」**：STL 有没有现成 → 有则用哪个 → 无则手写注意什么；默认容器是 `std::vector`，默认哈希是 `std::unordered_map`，默认有序映射是 `std::map`，默认堆是 `std::priority_queue`（3.1~3.4）
 2. **选型的第一性原理是访问模式 × 操作频率 × 复杂度量级**，工程还要加 cache 与生命周期两维——刷题答案是复杂度下界，工程答案要过现实检验（5 节口诀）
 3. **哈希表工程真相三条**：rehash 使迭代器失效但引用有效、`reserve` 免反复 rehash、迭代顺序无保证；要顺序就换 map（3.2）
-4. **手写结构的完整清单与理由**：并查集（代码极短）、Trie（前缀查询）、LRU（list+map 组合即标准答案）、SkipList/Bloom（STL 无等价物，ph22 用）；红黑树与堆几乎永不手写（3.6~3.8）
+4. **手写结构的完整清单与理由**：并查集（代码极短）、Trie（前缀查询）、LRU（list+map 组合即标准答案）、SkipList/Bloom（STL 无等价物）；红黑树与堆几乎永不手写（3.6~3.8）
 5. **LRU 的四个工程考量点**：get 命中也要提前、map 存 list 迭代器（list 稳定性是组合的根）、cap=0 显式处理、淘汰时先删索引再删节点（3.8）
 6. **排序分场景**：默认 `sort`（内省、不稳定）、要稳定用 `stable_sort`、前 k 用 `partial_sort`、第 k 位用 `nth_element`；二分只对随机访问容器真 O(log n)，map 用成员版（3.9）
 7. **图算法是 STL 组合的综合训练**：BFS 入队时标记 visited、Dijkstra 最小堆 + 懒删除 + 距离用 long long、负权不属于本阶段（3.12）
 8. **边界条件清单是结构的一部分**：空容器 front 是 UB、滑动窗口 left>right 别解引用、递归深度的栈溢出风险、vector 迭代器失效规则表（4.1）
 9. **复杂度的三种「实现视角」**：vector 翻倍扩容的摊还 O(1)、哈希表 load factor 的均摊、introsort 深度哨兵的最坏 O(n log n)——把「平均」做成「保证」是实现的活（4.1~4.3）
-10. **本阶段是为 ph22/ph23 备结构**：SkipList MemTable / Bloom Filter / LRU（Buffer Pool）/ HNSW 全部没有 STL 等价物，ph21 的手写范式（RAII + 复杂度注释 + 边界测试）会原样搬进存储引擎与向量库
+10. **本阶段是为 ph22/ph23 备结构**：固定容量容器、环形缓冲、Bloom Filter、LRU 与 HNSW 全部没有 STL 等价物（或需要显式内存布局），ph21 的手写范式（RAII + 复杂度注释 + 边界测试）会原样搬进嵌入式/车载与向量库
 
 ### 阶段验收清单
 
@@ -656,7 +656,7 @@ clang++ -std=c++20 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph21-exNN && /tmp/ph21-e
 
 ### 跨语言对比
 
-见第 5 节末对照表。给 analysis/ 与 Tenet 合成的启示：**Rust 把「树 vs 哈希」的选型直接编进标准库（有序 = BTreeMap，无序 = HashMap + SipHash），Go 则只有内建 map/slice、把结构自由留给第三方**——两种设计哲学夹着 C++ 的「全都要但全手工选」。若 Tenet 语言想要「容器即语言资产」又不重复 C++ 的选择负担，可以尝试：默认容器显式声明访问模式（`map` 直接区分 ordered/unordered/vec 三种实现）、对「无 STL 等价物」的结构（LRU/SkipList/Bloom）提供标准组件而不仅是算法题——这正是 ph22 存储引擎需要的结构，语言层给不给决定了引擎写得动写不动。
+见第 5 节末对照表。给 analysis/ 与 Tenet 合成的启示：**Rust 把「树 vs 哈希」的选型直接编进标准库（有序 = BTreeMap，无序 = HashMap + SipHash），Go 则只有内建 map/slice、把结构自由留给第三方**——两种设计哲学夹着 C++ 的「全都要但全手工选」。若 Tenet 语言想要「容器即语言资产」又不重复 C++ 的选择负担，可以尝试：默认容器显式声明访问模式（`map` 直接区分 ordered/unordered/vec 三种实现）、对「无 STL 等价物」的结构（LRU/SkipList/Bloom）提供标准组件而不仅是算法题——这正是 ph22 嵌入式/车载与 ph23 向量检索需要的结构，语言层给不给决定了系统写得动写不动。
 
 ### 动手练习
 
@@ -664,12 +664,12 @@ clang++ -std=c++20 -Wall -Wextra exNN-<名>.cpp -o /tmp/ph21-exNN && /tmp/ph21-e
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**SkipList MemTable**——手写概率平衡的有序键值结构（STL 无等价物），自带 put/get/delete/有序扫描与边界测试，直接为 ph22 存储引擎铺路（roadmap §21 推荐项目取「SkipList MemTable」，另三个推荐项目的去向见 project/README「扩展方向」与 1 节边界声明）。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**SkipList 有序内存 KV 结构**——手写概率平衡的有序键值结构（STL 无等价物），自带 put/get/delete/有序扫描与边界测试，为后续车载/向量检索中的手写结构训练打底（另三个推荐项目：LRU 缓存库、Bloom Filter、HNSW toy implementation 的去向见 project/README「扩展方向」与 1 节边界声明）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make clean && make test` 退出码 0、结构断言 + 边界断言全绿）
 
 ### 下一阶段
 
-[**ph22 存储引擎与数据库内核专项**](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)（roadmap 第 22 节，现已建成） — 本阶段预告的兑现点：把 SkipList MemTable 接上 WAL 的写入与 replay、把有序扫描喂给 SSTable 的 flush、给 SSTable 点查加 Bloom Filter、让 Buffer Pool 用 LRU/Clock 管淘汰——结构已在 ph21 备好（练习 1 的 LRU = Buffer Pool 的心、project 的 SkipList MemTable = 存储引擎的写路径、3.2 的哈希 = Bloom 位哈希的思想原型），ph22 把它们从「内存结构」变成「磁盘上的引擎模块」，并回答 ph21 刻意回避的问题：结构要活成「跨崩溃、跨并发、管脏页、管淘汰」的样子需要补什么。
+[**ph22 嵌入式、车载与端侧 AI 工程阶段**](../ph22-embedded-automotive-ai/22-embedded-automotive-ai.md)（roadmap 第 22 节，现已建成） — 本阶段练好的手写结构、复杂度与边界测试会继续用于固定容量容器、无锁 SPSC 环形缓冲、滑窗特征与 INT8 推理内核；再下一阶段 [**ph23 向量检索与 AI 推理引擎阶段**](../ph23-vector-search-ai-inference/23-vector-search-ai-inference.md) 会用到 HNSW 等图结构。
 

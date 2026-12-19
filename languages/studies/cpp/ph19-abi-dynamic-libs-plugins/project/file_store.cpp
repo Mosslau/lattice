@@ -5,7 +5,7 @@
 // compaction，超出本 demo 范围。宿主通过错误码感知能力，而不是靠猜插件名。
 //
 // 说明：这是教学 demo，每次 get 读全文件 O(n)；真实引擎需要索引/MemTable
-// 分层——那是 roadmap 第 22 节存储引擎与数据库内核专项阶段（目录待建）。
+// 分层——完整持久化组件属后续扩展方向，不在本 demo 范围。
 //
 // 验证环境：macOS arm64，Apple clang 21.0.0 / Homebrew clang 21.1.8，libc++
 // 编译（由 Makefile 统一执行）：

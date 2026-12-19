@@ -21,7 +21,7 @@ rustc --edition 2021 -D warnings --test sol-01-wal-memtable-engine.rs -o /tmp/ph
 1. `MiniEngine::open(dir) -> Result<MiniEngine>`：若目录已有 WAL 则重放到内存表（重建 put/delete 后的状态），并处理**残尾**（最后一条写了一半：截断到最后一个完整 record，不 panic）；
 2. `put(key, value)` / `delete(key)`：先把 record **append 进 WAL 文件**，再改内存表（删除 = 写一条 Delete record + 从内存表移除——日志只增不改）；
 3. `get(key)`、`flush()`（fsync 语义要说清楚：append 返回 ≠ 持久化）；
-4. record 格式自己定（建议沿用主文档 3.1 与 C/ph16、cpp/ph22 对齐的大端布局：magic/type/klen/vlen/payload/crc，CRC 覆盖 type..payload），字段上限与 CRC 缺一不可。
+4. record 格式自己定（建议沿用主文档 3.1 与 rs/ph19 对齐的大端布局：magic/type/klen/vlen/payload/crc，CRC 覆盖 type..payload），字段上限与 CRC 缺一不可。
 
 **验收**：演示代码里至少覆盖——① 20 次交错 put/delete 后 `flush` + 关闭，`open` 重开状态完全一致；② 向日志尾部手工追加 5 字节垃圾后 `open` 自动截断修复且能继续写；③ 翻转某条 payload 一字节后 `open` 停在损坏点之前且不崩溃。写清「append 与 fsync 的差别」一句话。
 

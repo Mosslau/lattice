@@ -72,7 +72,7 @@ roadmap 的「必会概念」逐条对应到正文位置（学完应能自指）
 
 数据基础设施的主线是「**把随机写变成顺序写、把不可变文件变成可归并的层**」，这条线在 Rust 生态里 2015 年后与系统语言复兴同频。先补一段生态史：**sled**（2016 起，Spacejam 早期项目）是 Rust 社区第一个有影响力的嵌入式 KV——它尝试锁免费的结构（当年叫「lock-free」的 B+Tree 变体，后转向 LSM 风格），把「用 Rust 写存储引擎」变成大众话题；**redb**（2020 起）用 B+Tree 路线证明纯 Rust 嵌入式库可以小而稳；**RocksDB 的 Rust 绑定**（rust-rocksdb）与 **tikv**（2016 起，PingCAP 的分布式事务 KV，Rust 写）把「LSM + Raft」的完整组合带进 Rust——TiKV 至今仍是 Rust 数据基础设施最大的生产样本：**它用一个纯 Rust 的 Raft 实现（etcd-rs / raft-rs）指挥 RocksDB 的列族**，这个分工正好是本章 3.5 与 3.7 的「compaction 归并 + 日志复制状态机」在工业界的缩影。检索侧：**arrow / datafusion**（2018 起，Apache 基金会的 Rust 列式内存与查询引擎）与 **vector**（2019 起，Datadog 用 Rust 写的可观测数据管道）证明 Rust 在「数据在内存里如何排布、如何在管道里搬运」上也站得住。**设计哲学一句话加粗：存储组件的每个结构都在「读成本」与「写成本」之间选边——WAL 与 LSM 把随机写摊成顺序写，SSTable 与 Bloom 把磁盘读摊成可过滤的块读，Raft 把「状态机一致性」摊成一条可重放的日志，HNSW 把「最近邻」摊成一张可导航的图；Rust 的所有权与类型系统让这些摊法第一次可以在编译期证明安全。**
 
-机制史本身可以呼应 C++ 版 ph22 的 LSM 纪事（WAL 回溯到 1970 年代 System R 以来的崩溃恢复研究、1992 年 ARIES 把 redo/undo 系统化、Bloom Filter 是 Burton Bloom 1970 年的论文、LSM 是 O'Neil 等 1996 年、Bigtable 2006 年把 MemTable/SSTable 带进工程词汇、LevelDB 2011 / RocksDB 2013 成为参考实现），本表不重复那段，只列 **Rust 生态侧**的里程碑：
+机制史本身是存储领域的共识（WAL 回溯到 1970 年代 System R 以来的崩溃恢复研究、1992 年 ARIES 把 redo/undo 系统化、Bloom Filter 是 Burton Bloom 1970 年的论文、LSM 是 O'Neil 等 1996 年、Bigtable 2006 年把 MemTable/SSTable 带进工程词汇、LevelDB 2011 / RocksDB 2013 成为参考实现），本表只列 **Rust 生态侧**的里程碑：
 
 | 版本/里程碑 | 年份 | 主要变化 |
 |------|------|---------|
@@ -124,7 +124,7 @@ WAL（Write-Ahead Log）的第一性原理：**任何状态变更，先把「我
 
 | record 字段 | 作用 | 没有它会怎样 |
 |------|------|-------------|
-| magic u32 | 识别「这是我们的记录」（本仓库与 C/ph16、cpp/ph22 对齐：`0x57414C31` = "WAL1"，大端） | 垃圾 / 错位数据被当成合法记录解析 |
+| magic u32 | 识别「这是我们的记录」（`0x57414C31` = "WAL1"，大端） | 垃圾 / 错位数据被当成合法记录解析 |
 | type u8 | 区分 PUT / DEL（删除 = tombstone 记录，不是擦除） | 删除无法表达，日志只能增不能删 |
 | klen / vlen u32 | 长度前缀 → replay 能逐条跳读 | 解析器必须理解 payload 才能找下一条 |
 | key / value | payload | — |
@@ -184,7 +184,7 @@ pub fn apply_to_memtable(mem: &mut BTreeMap<Vec<u8>, Vec<u8>>, rec: Record) {
 | 候选 | 有序 | 覆盖写 | 范围遍历 | 无锁并发友好 | 备注 |
 |------|:---:|:---:|:---:|:---:|------|
 | `BTreeMap`（本阶段） | ✓ | ✓ | ✓ | ✗（需 `Mutex` 包） | std 自带，内存安全编译期保证 |
-| Skip List（C++/cpp/ph22） | ✓ | ✓ | ✓ | ✓（对锁免费改造友好） | LevelDB/RocksDB 的 MemTable 形态；C++ 侧自己管节点生命周期 |
+| Skip List（C++ 手写） | ✓ | ✓ | ✓ | ✓（对锁免费改造友好） | LevelDB/RocksDB 的 MemTable 形态；C++ 侧自己管节点生命周期 |
 | `HashMap` | ✗ | ✓ | ✗ | ✓ | 点查快但 flush/scan 前要排序，把成本推迟到写满那一刻 |
 
 Rust 版用 `BTreeMap` 的取舍是**教学与工程共同决定的**：单线程引擎里「有序」才是刚需（flush 成 SSTable 与 range scan 都靠它），Skip List 的并发优势在这里用不上；把内存安全交给标准库、把精力留给「WAL 先落盘」这一条语义——这正是 Rust 侧与 C++ 侧分工视角的注脚。
@@ -238,7 +238,7 @@ Compaction 是 LSM 的「后台整理」：把多个有序 run 归并成更少�
 
 **Leveled 思想**：RocksDB 式 leveled compaction 把数据分成若干层，每层容量是上一层的固定倍数（size ratio T），compaction 触发时从上层取文件与下层有 key 区间重叠的文件归并。它换来的收益是「读放大有上界」：点查最多查 L0 的文件数 + 每层各 1 个文件（Bloom 把每个文件再压成 O(1) 判定）；代价是「写放大」——每个 entry 在向下走的每一层大约被重写 T 次。tiered（universal）思路则反过来攒批：等若干个 run 攒满再整体归并，写放大低、但两次归并之间读要跨更多 run。
 
-ex03 在一个确定性模型上把这段拍成了可复现数字（模型参照 cpp/ph22 ex06，见文件头注明）：同一批 12 次 flush，**每次 flush 都全量归并**写出 13 767 B（平均读放大恒 1.00）；**攒 4 次归并一次**只写出 3 809 B，但平均读放大升到 2.00、在两次归并之间累积——「何时触发 compaction」本身就是 LSM 的核心运维杠杆。Rust 在归并里的体现是所有权交接：`merge_runs` 消费一组 `Run`（不可变借用逐个读），把每个 key 的最新版本用 `BTreeMap` 收集后整体搬进新 `Run`，`MergeStats` 返回「丢弃多少覆盖、多少 tombstone」——统计与数据同构，不需要额外的全局计数器。
+ex03 在一个确定性模型上把这段拍成了可复现数字（本阶段确定性归并模拟，见文件头说明）：同一批 12 次 flush，**每次 flush 都全量归并**写出 13 767 B（平均读放大恒 1.00）；**攒 4 次归并一次**只写出 3 809 B，但平均读放大升到 2.00、在两次归并之间累积——「何时触发 compaction」本身就是 LSM 的核心运维杠杆。Rust 在归并里的体现是所有权交接：`merge_runs` 消费一组 `Run`（不可变借用逐个读），把每个 key 的最新版本用 `BTreeMap` 收集后整体搬进新 `Run`，`MergeStats` 返回「丢弃多少覆盖、多少 tombstone」——统计与数据同构，不需要额外的全局计数器。
 
 **leveled vs tiered 的取舍表**（把「三放大」落到具体策略上）：
 
@@ -445,14 +445,13 @@ Raft 保证一致性的核心机制是**日志匹配属性**：如果两个节�
 
 **与其他语言 / 生态的对照**（为 analysis/ 与 Tenet 合成积累素材）：
 
-- **与 C++ 版 ph22 的分工视角**：cpp/ph22-storage-engine-db-kernel 与本章同主题（同款 WAL/SSTable/Bloom/compaction 磁盘格式语义），但 C++ 版聚焦「磁盘组件的实现细节」（RAII、容器、手写 SkipList、页管理），本阶段聚焦「所有权/安全抽象 × 数据基础设施的组合纪律」（BTreeMap 管内存、Result 管坏文件、trait 管工具边界）并把重点延伸到「服务面 + 工具面 + Python 出口」——examples/ex03 的 compaction 模型在文件头注明参照 cpp/ph22 ex06，可逐字节对照；
-- **与 C 版 ph16 存储引擎**：C 路线以「字节纪律 + 全手工内存」收尾；Rust 把同样的字节纪律做成编译期检查——记录格式两路对齐（大端 + CRC 覆盖整段），跨语言可对照；
+- **与 C/C++ 路线的分工视角**：C 路线 ph16 与 C++ 路线 ph22 聚焦嵌入式、车载与端侧 AI 基础/工程，C++ 路线 ph23 聚焦向量检索与 AI 推理引擎；数据基础设施的 WAL/SSTable/compaction 由本阶段（rs/ph25）独立承担，字节格式纪律与 rs/ph19 对齐（大端 + CRC 覆盖整段）；
 - **与 Go 生态**：Go 的 KV 组件同样常见（badger、etcd 的 boltdb/bbolt），但内存与并发模型不同——Rust 用所有权表达「谁拥有数据」，Go 用 GC + 值语义，工程后果是「Rust 库可以把内存布局做成公共 API（零拷贝），Go 更依赖接口边界」；
 - **与 Python 生态**：Python 侧数据基础设施以「胶水 + 生态」取胜（pandas、sqlalchemy），Rust 组件是它的加速器——pyo3 出口让「热路径 Rust、分析路径 Python」成为 RAG/数据平台的标准分工（呼应全库 py/ph18 的收官分工）。
 
 **什么时候不用这套组件**（把「选它」说清楚之后，边界更清楚）：单机内存就够、无需跨崩溃存活时，WAL/文件层是纯负担——直接用内存 `BTreeMap`；数据量到不了「暴力不可接受」，别为图索引付建图与内存的代价（4.5 的复杂度门槛）；只有单写者、无跨进程消费者时，`Arc<Mutex>` + HTTP 已经越界——先想清楚有没有第二个进程需要这份数据，再决定要不要起服务。
 
-**给分析 / Tenet 合成留一句**：跨语言读下来，数据基础设施的「语言分工」几乎是生态决定的——Rust/C++ 站内核与热路径、Go 站高并发服务的默认态、Python 站分析与胶水；而「WAL→LSM→Bloom→compaction→raft→ANN」这套骨架五十年不变，语言只决定「内存与并发安全谁替你看着」与「库生态长在哪一层」。本阶段所有磁盘格式（大端 + CRC 覆盖整段 + tombstone 语义）与 C/ph16、cpp/ph22 对齐，未来 Tenet 若做数据基础设施方向，可以直接引用这三门语言的同一份字节规范做设计解剖。
+**给分析 / Tenet 合成留一句**：跨语言读下来，数据基础设施的「语言分工」几乎是生态决定的——Rust/C++ 站内核与热路径、Go 站高并发服务的默认态、Python 站分析与胶水；而「WAL→LSM→Bloom→compaction→raft→ANN」这套骨架五十年不变，语言只决定「内存与并发安全谁替你看着」与「库生态长在哪一层」。本阶段所有磁盘格式（大端 + CRC 覆盖整段 + tombstone 语义）在本阶段内自洽并与 rs/ph19 对齐，未来 Tenet 若做数据基础设施方向，可以直接引用这份字节规范做设计解剖。
 
 ## 6. 代码示例
 
@@ -462,7 +461,7 @@ Raft 保证一致性的核心机制是**日志匹配属性**：如果两个节�
 |------|-----------|-----------|---------|
 | `ex01-wal-replay` | 3.1 | WAL append/sync/replay + torn tail 截断修复 + 位翻转拦截 | 已验证（8 测试；场景 2 残尾 offset=39、场景 3 位翻转 CRC 拦截） |
 | `ex02-sstable-bloom` | 3.3/3.4 | SSTable writer/reader（稀疏索引）+ Bloom 假阳性实测 + range scan | 已验证（6 测试；2000 键 / 667 块 / 点查读 1 块 / scan 读 8 块） |
-| `ex03-compaction-sim` | 3.5/4.1 | 归并语义 + 读写放大与归并节奏取舍（模型注明参照 cpp/ph22 ex06） | 已验证（6 测试；攒批写 3 809 B vs 全量 13 767 B） |
+| `ex03-compaction-sim` | 3.5/4.1 | 归并语义 + 读写放大与归并节奏取舍（确定性归并模型） | 已验证（6 测试；攒批写 3 809 B vs 全量 13 767 B） |
 | `ex04-mini-raft-state-machine` | 3.7 | 单节点 Raft：term/index 日志、commit→apply、崩溃重放；选举概念 | 已验证（5 测试；重放 5 条恢复到 `{"alpha":"10"}`） |
 | `ex05-hnsw-toy` | 3.8 | HNSW toy：recall/QPS/P95/内存四件套 + 暴力对照 | 已验证（5 测试；recall@10=0.831、QPS≈1.6 万） |
 | `ex06-axum-kv-service` | 3.9 | Axum KV/range-scan HTTP：State、统一错误、curl 冒烟 | 已验证（3 测试 + HTTP 冒烟） |
@@ -531,7 +530,7 @@ rustc --edition 2021 -D warnings --test sol-0X-*.rs -o /tmp/ph25-sol0X-t && /tmp
 
 ### 跨语言对比
 
-- Rust 数据基础设施的差异化卖点是「**内存布局 + 并发安全可以被类型系统约束**」：C++ 用 RAII 与容器约定、Go 用 GC、Python 靠胶水，Rust 把「谁拥有这块内存、能不能共享、坏文件只能报错不能 panic」压进编译期；而「字节格式、WAL 纪律、归并语义」这类五十年不变的存储内核与 C/ph16、cpp/ph22 完全同源——跨语言可逐字节对照（为 analysis/ 与 Tenet 合成积累素材，详见 5 节）
+- Rust 数据基础设施的差异化卖点是「**内存布局 + 并发安全可以被类型系统约束**」：C++ 用 RAII 与容器约定、Go 用 GC、Python 靠胶水，Rust 把「谁拥有这块内存、能不能共享、坏文件只能报错不能 panic」压进编译期；而「字节格式、WAL 纪律、归并语义」这类五十年不变的存储内核在本阶段自洽并与 rs/ph19 同源（为 analysis/ 与 Tenet 合成积累素材，详见 5 节）
 
 ### 动手练习
 

@@ -1,6 +1,6 @@
 # ph13 阶段项目：kvlog —— 可靠 append-only log
 
-> 对应 roadmap ph13「推荐项目」第一个「append-only log」（第二个「mmap 只读索引文件」由 examples/ex05 与练习 3 覆盖）。一个带 magic + 长度 + CRC32 的 append-only 日志库与命令行工具，把本阶段「write 成功 ≠ 持久化（fsync 才是刷盘边界）、崩溃最多留下最后一条残记录、残记录被长度/CRC 识别后截掉即恢复」三条核心纪律落地成可运行代码——即 WAL（Write-Ahead Log）的原型，ph16 数据库存储引擎基础阶段的 WAL replay 直接复用它。
+> 对应 roadmap ph13「推荐项目」第一个「append-only log」（第二个「mmap 只读索引文件」由 examples/ex05 与练习 3 覆盖）。一个带 magic + 长度 + CRC32 的 append-only 日志库与命令行工具，把本阶段「write 成功 ≠ 持久化（fsync 才是刷盘边界）、崩溃最多留下最后一条残记录、残记录被长度/CRC 识别后截掉即恢复」三条核心纪律落地成可运行代码——即 WAL（Write-Ahead Log）的原型，ph14 project 的 kvdb 在其 WAL 语义上扩展 C ABI。
 
 ## 需求
 
@@ -50,6 +50,6 @@ make clean      # 5. 清理
 ## 扩展方向
 
 - 加 `msync`/mmap 只读索引（把 key → 文件内 offset 的索引 mmap 进来随机读）——衔接练习 3 与 examples/ex05；mmap 只读索引是 roadmap 推荐的第二个项目
-- 加 record 序号（seqno）支持回放去重与"读到损坏记录后按最新完好状态恢复"的完整 WAL 恢复流程——ph16 数据库存储引擎基础阶段的 WAL replay 预演（见 [ph16-storage-engine/16-storage-engine.md](../../ph16-storage-engine/16-storage-engine.md)）
+- 加 record 序号（seqno）支持回放去重与"读到损坏记录后按最新完好状态恢复"的完整 WAL 恢复流程（可衔接 ph14 的 C ABI 封装或作为后续持久化练习）
 - 把 payload 的"key=value"文本改成真正的 key/value 双字段 + varint 长度编码（varint 见 ph12 examples/ex06）
 - 加 group commit：多条记录攒批后一次 fsync（examples/ex03 已展示"每条都 fsync"比"每 200 条"慢约 17 倍——量化收益后再决定批次大小）

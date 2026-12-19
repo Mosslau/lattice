@@ -1,6 +1,6 @@
 # C++ 文件、网络与系统编程阶段
 
-> 面向高性能系统、存储引擎方向，本阶段能用 C++ 写真实系统程序——从 fstream 文件读写、配置文件解析，到 socket 网络编程、Linux 系统调用与动态库插件机制，让代码真正"落地到操作系统"。
+> 面向高性能系统、嵌入式/车载与端侧 AI 方向，本阶段能用 C++ 写真实系统程序——从 fstream 文件读写、配置文件解析，到 socket 网络编程、Linux 系统调用与动态库插件机制，让代码真正"落地到操作系统"。
 
 ## 1. 概述
 
@@ -17,7 +17,7 @@
 | 进程与线程 | fork/exec/waitpid、与 std::thread 的取舍 |
 | 动态库与插件 | dlopen/dlsym、extern "C"、稳定接口与 ABI |
 
-**范围边界**：本阶段承接 ph08 并发阶段——多线程程序要把日志刷盘、socket 收发放进独立线程；这个阶段只涉及文件 IO、文件系统、配置解析、阻塞 socket 网络编程、进程与动态库插件机制，**不涉及构建调试工具链（ph10）、C++ 标准/编译器可移植性（ph11）、对象生命周期、值类别与所有权深入（ph12 对象生命周期、值类别与所有权深入阶段）、ABI 与插件机制深入（[ph19 ABI、动态库与插件机制阶段](../ph19-abi-dynamic-libs-plugins/19-abi-dynamic-libs-plugins.md)）和性能优化（ph18）** — 那些是后续阶段的内容；epoll/io_uring 异步 IO 与高性能网络框架也不展开——本阶段用阻塞 socket + 超时把协议写对，是异步化的前提，异步化留给 ph18 性能优化阶段与 [ph22 存储引擎阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)的 IO 密集场景。
+**范围边界**：本阶段承接 ph08 并发阶段——多线程程序要把日志刷盘、socket 收发放进独立线程；这个阶段只涉及文件 IO、文件系统、配置解析、阻塞 socket 网络编程、进程与动态库插件机制，**不涉及构建调试工具链（ph10）、C++ 标准/编译器可移植性（ph11）、对象生命周期、值类别与所有权深入（ph12 对象生命周期、值类别与所有权深入阶段）、ABI 与插件机制深入（[ph19 ABI、动态库与插件机制阶段](../ph19-abi-dynamic-libs-plugins/19-abi-dynamic-libs-plugins.md)）和性能优化（ph18）** — 那些是后续阶段的内容；epoll/io_uring 异步 IO 与高性能网络框架也不展开——本阶段用阻塞 socket + 超时把协议写对，是异步化的前提，异步化留给 ph18 性能优化阶段。
 
 ## 2. 来源与演变
 
@@ -449,13 +449,13 @@ iostream 的读写不直接碰系统调用，而是走**内存缓冲（streambuf
 |------|------|---------|------|
 | 阻塞 + SO_RCVTIMEO | `setsockopt(SOL_SOCKET, SO_RCVTIMEO, timeval)` | 超时返回 -1，errno=EAGAIN/EWOULDBLOCK | 本阶段首选：简单直观 |
 | 非阻塞 + poll | `fcntl(O_NONBLOCK)` + `poll(fds, n, timeout_ms)` | poll 返回就绪事件，再 recv 不阻塞 | 单线程多连接的基础 |
-| 非阻塞 + epoll | epoll 事件驱动 | 内核通知就绪 | 高并发服务器（ph18 性能优化阶段与 ph22 存储引擎阶段触及） |
+| 非阻塞 + epoll | epoll 事件驱动 | 内核通知就绪 | 高并发服务器（ph18 性能优化阶段触及） |
 
 设置超时：`struct timeval tv{5, 0}; setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));`（`SO_SNDTIMEO` 同理管发送）；超时后 `recv` 返回 -1 且 `errno == EAGAIN || errno == EWOULDBLOCK`。
 
 要点：
 
-- **超时不是"可选优化"而是"必须"**——存储引擎里任何一次网络等待都要有上限，否则单点故障拖垮整个服务
+- **超时不是"可选优化"而是"必须"**——任何一次网络等待都要有上限，否则单点故障拖垮整个服务
 - **坑：`EAGAIN` 与 `EWOULDBLOCK` 是同一个值（Linux）**——两个都要查；其他 errno 才是真错误
 - 阻塞 + 多线程（thread-per-connection）代码最直白，几十上百连接没问题；非阻塞 + poll 是事件驱动的基础；`send` 超时用 `SO_SNDTIMEO`
 
@@ -512,7 +512,7 @@ length-prefix 的收包状态机：**读满 4 字节头 → 解析长度 L → �
 - **构建、调试与工具链**（ph10 构建、调试与工具链阶段）：CMake 深入、vcpkg/conan 依赖管理、Sanitizer、性能分析工具——本阶段示例全部单文件 `c++` 编译即可
 - **C++ 标准、编译器与可移植性**（ph11 C++ 标准、编译器与可移植性阶段）：平台宏、条件编译、标准库实现差异——本阶段只用 POSIX，不展开跨平台
 - **ABI 与插件机制深入**（[ph19 ABI、动态库与插件机制阶段](../ph19-abi-dynamic-libs-plugins/19-abi-dynamic-libs-plugins.md)）：符号版本控制、visibility 精细管理、跨语言异常边界——本阶段掌握"接口要稳定 + 版本号"的纪律
-- **异步 IO 与高性能网络**（ph18 性能优化与 Profiling 阶段、[ph22 存储引擎与数据库内核专项阶段](../ph22-storage-engine-db-kernel/22-storage-engine-db-kernel.md)）：epoll 事件驱动、io_uring、Boost.Asio 异步模型——本阶段用阻塞 socket + 超时把协议写对，是异步化的前提
+- **异步 IO 与高性能网络**（ph18 性能优化与 Profiling 阶段）：epoll 事件驱动、io_uring、Boost.Asio 异步模型——本阶段用阻塞 socket + 超时把协议写对，是异步化的前提
 
 ## 6. 代码示例
 
@@ -663,7 +663,7 @@ static TreeStats scan_tree(const fs::path& root) {
 7. **动态库接口要稳定**：extern "C" 关名字修饰、固定签名与结构体布局、导出版本号、跨 .so 边界只传 C 类型
 8. **系统调用要封装并处理 EINTR**：open/read/write 走 RAII 类，被信号打断要重试，errno 转可读消息
 9. **进程与线程按场景取舍**：隔离/外部程序用 fork/exec，共享数据高频协作用 std::thread；waitpid 防僵尸
-10. **阻塞模型先写对再谈性能**：本阶段用阻塞 socket + 超时把协议写对，epoll/io_uring 是 ph18 性能优化与 Profiling 阶段、ph22 存储引擎与数据库内核专项阶段的事
+10. **阻塞模型先写对再谈性能**：本阶段用阻塞 socket + 超时把协议写对，epoll/io_uring 是 ph18 性能优化与 Profiling 阶段的事
 
 ### 跨语言对比：文件与网络编程
 
@@ -693,7 +693,7 @@ static TreeStats scan_tree(const fs::path& root) {
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**文件同步工具**——std::filesystem 递归扫描 → 按大小/修改时间做差异比对 → 分块复制 + FNV-1a 校验 → 统计输出，roadmap 推荐项目，也是存储引擎数据搬迁的雏形。roadmap 的另一个推荐项目「配置中心客户端」（HTTP 拉取 JSON → 本地缓存）依赖第三方 HTTP/JSON 库，本阶段不引入第三方库未在 project/ 落地，可作为扩展方向（见 project/README.md 扩展方向）。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**文件同步工具**——std::filesystem 递归扫描 → 按大小/修改时间做差异比对 → 分块复制 + FNV-1a 校验 → 统计输出，roadmap 推荐项目，也是大规模文件同步/搬迁的雏形。roadmap 的另一个推荐项目「配置中心客户端」（HTTP 拉取 JSON → 本地缓存）依赖第三方 HTTP/JSON 库，本阶段不引入第三方库未在 project/ 落地，可作为扩展方向（见 project/README.md 扩展方向）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准

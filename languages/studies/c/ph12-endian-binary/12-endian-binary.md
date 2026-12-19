@@ -1,10 +1,10 @@
 # C 语言字节序、内存对齐与二进制格式解析阶段
 
-> 面向系统底层、存储引擎方向，本阶段把"会写 C"升级为"能处理字节与布局"——从大小端、结构体对齐这些内存事实出发，掌握二进制 record / frame 的安全解析、checksum 与 varint，为数据库文件、WAL 日志、网络协议和跨平台二进制格式打好位级地基。
+> 面向嵌入式、车载与系统底层方向，本阶段把"会写 C"升级为"能处理字节与布局"——从大小端、结构体对齐这些内存事实出发，掌握二进制 record / frame 的安全解析、checksum 与 varint，为 CAN 帧、日志记录、网络协议和跨平台二进制格式打好位级地基。
 
 ## 1. 概述
 
-字节序、内存对齐与二进制格式解析阶段是 C 学习路线中"从语言机制到真实数据格式"的转折点。目标（roadmap §12）：**能处理数据库文件、WAL 日志、SSTable block、网络 frame 和跨平台二进制数据布局**。ph09 埋下"结构体存在对齐填充、上'线'要逐字段处理字节序"的伏笔，ph10 埋下"序列化/网络代码不要强转结构体指针、未对齐访问是 UB"的伏笔，ph11 埋下"解析器的边界逻辑要用测试钉死、越界靠 Sanitizer 兜底"的伏笔——本阶段把它们全部兑现为一套可复用的位级处理能力。
+字节序、内存对齐与二进制格式解析阶段是 C 学习路线中"从语言机制到真实数据格式"的转折点。目标（roadmap §12）：**能处理 CAN 帧、网络 frame、二进制 record 和跨平台二进制数据布局**。ph09 埋下"结构体存在对齐填充、上'线'要逐字段处理字节序"的伏笔，ph10 埋下"序列化/网络代码不要强转结构体指针、未对齐访问是 UB"的伏笔，ph11 埋下"解析器的边界逻辑要用测试钉死、越界靠 Sanitizer 兜底"的伏笔——本阶段把它们全部兑现为一套可复用的位级处理能力。
 
 | 核心维度 | 覆盖内容 |
 |----------|---------|
@@ -15,7 +15,7 @@
 | 完整性 | checksum / CRC-32、损坏与截断的错误码区分 |
 | 格式演进 | varint 编码、magic number 与版本号、保留字段与兼容策略 |
 
-这个阶段只涉及字节序（大端/小端/网络字节序）、结构体对齐与 padding、sizeof/offsetof、位运算掩码移位、二进制 record 与 length-prefix frame 的安全解析、checksum/CRC、varint、magic number 与版本号，**不涉及 mmap、Page Cache 与 fsync 刷盘语义（ph13，roadmap 第 13 节）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、存储引擎的完整 WAL/MemTable/SSTable 实现（[ph16 数据库存储引擎基础阶段](../ph16-storage-engine/16-storage-engine.md)，roadmap 第 16 节）和网络 socket 编程（ph08）** — 那些是 ph13 mmap、Page Cache 与可靠文件 IO 阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph16 数据库存储引擎基础阶段和 ph08 Linux 系统编程阶段的内容；位域（bit-field）布局是实现定义的，本阶段只做对照演示，**不用于跨平台格式**；并发与内存序不属于本阶段（衔接 ph08，深入属并发专题）。
+这个阶段只涉及字节序（大端/小端/网络字节序）、结构体对齐与 padding、sizeof/offsetof、位运算掩码移位、二进制 record 与 length-prefix frame 的安全解析、checksum/CRC、varint、magic number 与版本号，**不涉及 mmap、Page Cache 与 fsync 刷盘语义（ph13，roadmap 第 13 节）、跨语言互操作 ABI（ph14，roadmap 第 14 节）、完整存储引擎实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础）和网络 socket 编程（ph08）** — 那些是 ph13 mmap、Page Cache 与可靠文件 IO 阶段、ph14 C 与 C++ / Python / Rust 互操作阶段、ph16 嵌入式、车载与端侧 AI 基础阶段和 ph08 Linux 系统编程阶段的内容；位域（bit-field）布局是实现定义的，本阶段只做对照演示，**不用于跨平台格式**；并发与内存序不属于本阶段（衔接 ph08，深入属并发专题）。
 
 ## 2. 来源与演变
 
@@ -263,7 +263,7 @@ static uint32_t crc32(const uint8_t *data, size_t len) {
 
 ### 3.9 varint 编码：小整数只占 1 字节
 
-**varint**（LEB128）是无符号整数的紧凑编码：**每字节低 7 位是数据，最高位是"还有后续"的续位标记**，小整数只占 1 字节，大整数按需扩展（`uint32_t` 最多 5 字节）。它按字节流解释、与平台字节序无关，是 protobuf、WAL 长度字段、RocksDB 等系统的标配。
+**varint**（LEB128）是无符号整数的紧凑编码：**每字节低 7 位是数据，最高位是"还有后续"的续位标记**，小整数只占 1 字节，大整数按需扩展（`uint32_t` 最多 5 字节）。它按字节流解释、与平台字节序无关，是 protobuf、二进制日志与数据库等系统的标配。
 
 ```c
 // examples/ex06-varint.c —— varint 编码解码（已验证）
@@ -345,7 +345,7 @@ CRC 把数据看作一个巨大二进制数，除以一个固定的**生成多�
 
 | 场景 | 涉及知识点 |
 |------|-----------|
-| 数据库文件 / WAL 日志 | magic + 版本 + length-prefix record + CRC（3.6/3.8/3.10，project/ 完整落地） |
+| 二进制文件 / 日志 record | magic + 版本 + length-prefix record + CRC（3.6/3.8/3.10，project/ 完整落地） |
 | 网络协议 frame | length-prefix frame 增量解析、网络字节序（3.2/3.7） |
 | 跨平台序列化 | 显式字节序读写、varint（3.1/3.9），衔接 ph14 互操作 |
 | 二进制文件格式解析 | 先校验长度再读字段、CRC 检损坏（3.6/3.8） |
@@ -356,7 +356,7 @@ CRC 把数据看作一个巨大二进制数，除以一个固定的**生成多�
 
 - mmap、Page Cache 与 fsync 刷盘边界（ph13 mmap、Page Cache 与可靠文件 IO 阶段（roadmap 第 13 节）：本阶段假设字节流已到手，ph13 回答"怎么可靠地落盘/刷盘"）
 - 跨语言 ABI / FFI（ph14 C 与 C++ / Python / Rust 互操作阶段（roadmap 第 14 节）：opaque pointer、导出符号）
-- 存储引擎完整实现（ph16 数据库存储引擎基础阶段（roadmap 第 16 节）：WAL 的崩溃恢复语义、MemTable、SSTable、LSM）
+- 完整存储引擎实现（不在本 C 路线范围；ph16 转向嵌入式、车载与端侧 AI 基础：CAN/DBC、环形缓冲、INT8 量化、向量检索内核）
 - 文本格式解析（CSV/JSON/INI 用文本解析，ph06 已示范 CSV 状态机，不需要字节序概念）
 - 纯内存同进程数据交换（结构体传值无字节序问题，见 4.4；字节序只在跨进程/跨机器时才需要处理）
 
@@ -682,7 +682,7 @@ varint(4294967295) = ff ff ff ff 0f  (5 字节) → 解码 4294967295 (往返一
 | 位域/位操作 | 位域实现定义，用掩码 | 同 C | 位运算直接支持 | `int` 无限长，移位随意 | 类型安全位运算 |
 | 解析不可信数据 | 手写长度+CRC 校验 | 手写或解析框架 | `encoding/binary` + 手动检查 | `struct` 需自己处理截断 | `bytes` 切片 + 检查，安全默认 |
 
-C 是所有语言里最"裸露"的：**没有内建的字节序抽象、没有运行时边界检查**——但这也正是它被选作存储引擎与协议实现语言的原因：布局完全可控、零开销（ph11 的"质量保险"补上安全）。Go 的 `encoding/binary`、Python 的 `struct`、Rust 的 `byteorder` 把"显式字节序读写"包装成库函数，但底层原理与 C 的 `read_be32` 完全一致（为 analysis/ 与 Tenet 合成积累素材）。
+C 是所有语言里最"裸露"的：**没有内建的字节序抽象、没有运行时边界检查**——但这也正是它被选作嵌入式、操作系统与协议实现语言的原因：布局完全可控、零开销（ph11 的"质量保险"补上安全）。Go 的 `encoding/binary`、Python 的 `struct`、Rust 的 `byteorder` 把"显式字节序读写"包装成库函数，但底层原理与 C 的 `read_be32` 完全一致（为 analysis/ 与 Tenet 合成积累素材）。
 
 ### 阶段验收清单
 
@@ -700,17 +700,17 @@ C 是所有语言里最"裸露"的：**没有内建的字节序抽象、没有�
 - 实现大端、小端转换函数（★）
 - 实现 length-prefix frame 解析器（★★）
 - 实现 varint 编码和解码（★★）
-- 为 WAL record 设计 header 和 checksum（★★★）
+- 为二进制 record（WAL/日志记录）设计 header 和 checksum（★★★）
 
 完成 5 题后继续。
 
 ### 阶段项目
 
-本阶段综合项目见 [`project/`](./project/)：**WAL record 解析器**——对应 roadmap 推荐项目「WAL record 解析器」，一个带 magic + 版本 + length-prefix + CRC32 的 WAL 文件工具（`make` 构建 / `make test` 自测 / `make demo` 演示损坏拦截），把"先校验长度再读字段、绝不强转结构体指针、magic/版本/checksum 格式契约"三条核心纪律落地成可运行代码。roadmap 的另三个推荐项目：「length-prefix frame parser」由示例 5 与练习 3 覆盖，「二进制数据文件解析库」由示例 4 与 project/ 的 `wal.c` 接口示范，「SSTable block header parser」同构于本项目的 record 头解析（换字段即可）。建议完成练习后再动手。
+本阶段综合项目见 [`project/`](./project/)：**WAL record 解析器**——对应 roadmap 推荐项目「WAL record 解析器」（二进制 record 解析练习），一个带 magic + 版本 + length-prefix + CRC32 的 WAL 文件工具（`make` 构建 / `make test` 自测 / `make demo` 演示损坏拦截），把"先校验长度再读字段、绝不强转结构体指针、magic/版本/checksum 格式契约"三条核心纪律落地成可运行代码。roadmap 的另三个推荐项目：「length-prefix frame parser」由示例 5 与练习 3 覆盖，「二进制数据文件解析库」由示例 4 与 project/ 的 `wal.c` 接口示范，「SSTable block header parser」同构于本项目的 record 头解析（换字段即可）。建议完成练习后再动手。
 
 - [ ] 完成 exercises/ 全部练习并对照参考实现复盘
 - [ ] 独立完成 project/ 并通过其验收标准（`make test` 退出码 0、`make demo` 演示 CRC 拦截、`make clean` 零残留）
 
 ### 下一阶段
 
-[mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md) — 本阶段解决了"字节怎么排、怎么安全解析"，下一阶段解决"怎么可靠地落盘与刷盘"：fsync/fdatasync 的刷盘边界、mmap 与 read/write 的取舍、Page Cache 对性能与基准测试的影响、崩溃恢复中的半写入处理——本阶段 project/ 的 WAL 工具正是 ph13 讲"append-only 落盘 + 崩溃恢复"时的现成载体；两者组合即存储引擎的 IO 底座，ph16 数据库存储引擎基础阶段的 WAL replay 将直接复用本阶段的 record 格式。
+[mmap、Page Cache 与可靠文件 IO 阶段](../ph13-mmap-page-cache/13-mmap-page-cache.md) — 本阶段解决了"字节怎么排、怎么安全解析"，下一阶段解决"怎么可靠地落盘与刷盘"：fsync/fdatasync 的刷盘边界、mmap 与 read/write 的取舍、Page Cache 对性能与基准测试的影响、崩溃恢复中的半写入处理——本阶段 project/ 的 WAL 工具正是 ph13 讲"append-only 落盘 + 崩溃恢复"时的现成载体；两者组合即日志/持久化 IO 的底座；ph16 将转向嵌入式、车载与端侧 AI 基础（CAN/DBC 帧解析、环形缓冲滑窗、INT8 量化与向量检索内核），本阶段的字节序与 CRC 纪律同样适用于 CAN/DBC 帧与遥测记录。

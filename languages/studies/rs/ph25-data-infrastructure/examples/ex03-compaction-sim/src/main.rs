@@ -1,7 +1,6 @@
 //! ph25 ex03：Compaction 归并语义与读/写/空间放大量化（纯 std，零第三方依赖）
 //!
-//! 教学模型参照 **cpp/ph22-storage-engine-db-kernel/examples/ex06-compaction-sim.cpp**
-//! （C++ 版），本文件是它的 Rust 复刻+扩展：归并语义（覆盖丢弃 / tombstone 到底才真删 /
+//! 教学模型为 Rust 确定性归并模拟：归并语义（覆盖丢弃 / tombstone 到底才真删 /
 //! 非底层归并必须保留删除标记）、点查探测 run 计数（读放大代理）、两种归并节奏
 //! （每次 flush 全量归并 vs 攒批归并）的写放大/读放大/空间放大实测对照。
 //! 分工视角：C++ 版聚焦磁盘组件实现的细节纪律，Rust 版聚焦「不可变 run 的所有权交接、

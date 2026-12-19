@@ -1,5 +1,5 @@
 // vsearch.cpp —— ph23 project：SIMD 加速 brute-force 检索库实现（距离内核 + 快照格式）
-// 快照文件格式（写端/读端同源常量；SSTable 心智平移自 ph22 3.3 与 ph23 examples/ex06）：
+// 快照文件格式（写端/读端同源常量；与 ph23 examples/ex06 的不可变快照布局同源）：
 //   [magic "VSR2" 4B][version u32][dim u32][metric u32][count u64]      ← 定长 header
 //   [id 表: count × i64] [范数表: count × f32（仅 cosine）] [float 行主序矩阵]
 //   [FNV-1a 校验尾 u32（覆盖 magic 之后的整段）]
