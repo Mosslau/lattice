@@ -4,6 +4,8 @@
 > 验证环境：Apple clang（g++ 兼容），标准 C++17。编译统一加 `-Wall -Wextra -std=c++17`。
 > 所有题目要求：优先用 `std::string` 和 `std::vector`，不用 C 风格字符串与裸数组，不出现裸 `new`/`delete`（Core Guidelines R.11）。
 
+> **做题前**　先用 `std::string` 保存姓名，用 `std::vector` 保存多条数据。`const auto&` 适合只读遍历。项目用 struct 把姓名和电话放在一起，用 bool 返回值告诉调用者是否成功读到一行。
+
 ## 练习 1：姓名与年龄问候（★）
 
 **目标**：读入姓名和年龄，格式化输出一句问候。
@@ -27,3 +29,5 @@
 **目标**：把一段 C 风格字符串处理代码改写为 `std::string` 版本，体会两者的差别。
 **要求**：实现函数 `std::string to_upper(std::string s)`，把字符串中的小写字母转大写后返回（提示：遍历每个字符，用 `std::toupper`，注意其返回 `int` 需 `static_cast<char>`）；`main` 中读入一行字符串，输出转换结果；全程不出现 `char[]`、`strlen`、`strcpy`。
 **验收**：输入 `hello World 123`，输出 `HELLO WORLD 123`。
+
+**独立变式**　把练习 3 的成绩改为 2 和 3，预期平均 2.50。再解释用整数求和时应在何时转换类型。

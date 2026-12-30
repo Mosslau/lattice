@@ -1,8 +1,7 @@
 # examples/ex01-guess-number.py —— 猜数字游戏：随机 1~100，循环猜直到命中
-# 验证环境：Python 3.13.12（macOS）
+# 原版环境：Python 3.13.12（macOS）
 # 运行：python3 ex01-guess-number.py   （交互输入猜测）
 # 验证方式：通过管道喂输入（echo -e "50\n75\n88" | python3 ex01-guess-number.py）
-# 验证状态：已验证
 
 import random
 
@@ -12,7 +11,13 @@ attempts = 0
 print("猜一个 1-100 之间的数字！")
 
 while True:
-    guess = int(input("你的猜测: "))
+    try:
+        guess = int(input("你的猜测: "))
+    except EOFError:
+        break
+    except ValueError:
+        print("请输入整数")
+        continue
     attempts += 1
 
     if guess < secret:

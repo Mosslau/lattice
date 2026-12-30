@@ -6,6 +6,8 @@
 
 ## 功能清单
 
+> 清单供个人自测，实际完成情况记入 [学习进度](../../../progress.md)。
+
 - [ ] 循环读入算式直到用户输入 `q` 退出
 - [ ] 支持 `+ - * /` 四则运算，结果保留两位小数
 - [ ] 除零时输出错误提示，不崩溃
@@ -28,4 +30,8 @@
 
 ## 验证环境
 
-Apple clang（gcc 兼容），标准 C99。编译：`gcc -Wall -Wextra -std=c99 calculator.c -o calculator`；运行：`./calculator`。已在本环境验证。
+- 原版环境记录为 Apple clang（gcc 兼容），标准 C99。
+- 本轮环境与要求为 GCC 14.2 · C99。已在 Linux 复测核心路径与异常输入。
+- 在当前 `project/` 目录执行 `gcc -Wall -Wextra -std=c99 calculator.c -o calculator && ./calculator`。
+- **输入与预期**　依次输入 `3 + 4 xyz`、`query`、`10 / 4`、` q `，前两行提示格式错误，随后输出 2.50 并退出。
+- **结束条件**　输入 q、Q 或 EOF 结束。超出 127 字节的行整行丢弃。

@@ -1,8 +1,7 @@
 // exercises/sol-05-cli-calculator.rs —— 命令行计算器：循环读算式，错误提示不崩溃
-// 验证环境：rustc 1.92.0
+// 原版环境：rustc 1.92.0
 // 编译：rustc sol-05-cli-calculator.rs -o sol05
 // 运行：./sol05   （输入形如 3 + 4，q 退出）
-// 已验证：本环境编译零警告；3 + 4 → 7.00；1 / 0 提示除零；5 ^ 2 提示不支持；q 退出
 
 use std::io;
 
@@ -13,9 +12,13 @@ fn main() {
     loop {
         println!("> ");
         let mut line = String::new();
-        if stdin.read_line(&mut line).is_err() {
-            println!("读取输入失败");
-            continue;
+        match stdin.read_line(&mut line) {
+            Ok(0) => break, // EOF 与读到一个空行不同
+            Ok(_) => {}
+            Err(err) => {
+                eprintln!("读取输入失败: {}", err);
+                break;
+            }
         }
         let line = line.trim();
 

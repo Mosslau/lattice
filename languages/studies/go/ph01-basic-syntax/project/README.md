@@ -6,6 +6,8 @@
 
 ## 功能清单
 
+> 清单供个人自测，实际完成情况记入 [学习进度](../../../progress.md)。
+
 - [ ] `add <内容>`：添加一条待办，输出新待办的编号和内容
 - [ ] `list`：按编号列出全部待办，空列表有提示
 - [ ] `done <编号>`：完成（删除）指定编号的待办，编号无效时给出提示
@@ -32,4 +34,9 @@
 
 ## 验证环境
 
-已在本环境验证：Go 1.22.2 darwin/arm64（建议 Go 1.21+）。运行：`go run main.go`；编译：`go build -o todo main.go`。`go vet` 通过，`gofmt -l` 无差异；add/list/done/quit 及编号越界、非数字、EOF 路径均验证。
+- 原版环境记录为 Go 1.22.2 darwin/arm64（建议 Go 1.21+）。
+- 本轮环境与要求为 Go 1.21+。本轮仅做静态审阅，以下命令供复测。
+- 在当前 `project/` 目录执行 `go run main.go`。
+- **输入与预期**　依次输入 `add 学习 Go`、`add 写报告`、`done 1`、`list`，应仅有编号 1 的“写报告”。
+- **结束条件**　输入 quit、exit 或 EOF 退出。
+- 用 `go vet main.go` 和 `gofmt -l main.go` 检查项目。

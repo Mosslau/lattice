@@ -1,7 +1,6 @@
 # exercises/sol-05-text-stats.py —— 文本统计：从 stdin 读文本，输出字符/单词/行数
-# 验证环境：Python 3.13.12（macOS）
+# 原版环境：Python 3.13.12（macOS）
 # 运行：echo "hello world" | python3 sol-05-text-stats.py
-# 验证状态：已验证
 
 import sys
 
@@ -26,3 +25,5 @@ if __name__ == "__main__":
     print(f"字符数: {count_chars(text)}")
     print(f"单词数: {count_words(text)}")
     print(f"行数:   {count_lines(text)}")
+    nonempty = sum(1 for line in text.split('\n') if line.strip())
+    print(f"非空行数: {nonempty}")

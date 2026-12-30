@@ -1,6 +1,6 @@
 # ph01 基础语法 示例
 
-> 每个示例是主文档 `01-basic-syntax.md` 第 6 章对应示例的完整可运行版。验证环境：rustc 1.92.0，单文件直接用 `rustc` 编译，无需 cargo。
+> 每个示例是主文档 `01-basic-syntax.md` 第 6 章对应示例的完整可运行版。原版环境：rustc 1.92.0，单文件直接用 `rustc` 编译，无需 cargo。
 
 | 文件 | 说明 | 编译 | 运行 |
 |------|------|------|------|
@@ -9,4 +9,4 @@
 | ex03-multiplication-table.rs | 九九乘法表：嵌套 for + 格式化输出 | `rustc ex03-multiplication-table.rs -o ex03` | `./ex03` |
 | ex04-is-prime.rs | 素数判断：while 试除到 √n | `rustc ex04-is-prime.rs -o ex04` | `./ex04` |
 
-全部已在本环境编译运行验证（`rustc` 零警告）。ex01 为交互程序，可管道喂入测试：`echo 42 | ./ex01`。
+原版记录为 rustc 零警告。ex01 新增 EOF 分支后待复测。ex01 为交互程序，可管道喂入测试：`echo 42 | ./ex01`。

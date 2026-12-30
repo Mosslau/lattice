@@ -1,10 +1,9 @@
 # exercises/sol-03-word-count.py —— 词频统计：统计字符串中每个单词出现次数
-# 验证环境：Python 3.13.12（macOS）
+# 原版环境：Python 3.13.12（macOS）
 # 运行：python3 sol-03-word-count.py
-# 验证状态：已验证
 
-text = "apple banana apple orange banana apple"
-words = text.split()
+text = "Apple banana apple orange BANANA apple"
+words = text.casefold().split()
 
 freq = {}
 for w in words:

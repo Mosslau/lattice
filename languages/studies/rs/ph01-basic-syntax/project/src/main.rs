@@ -1,7 +1,6 @@
 // project/src/main.rs —— 命令行计算器：循环读算式求值，含单元测试
-// 验证环境：rustc/cargo 1.92.0（edition 2021）
+// 原版环境：rustc/cargo 1.92.0（edition 2021）
 // 构建：cargo build        运行：cargo run        测试：cargo test
-// 已验证：cargo test 全部通过；cargo run 交互验证 3+4=7、除零提示、非法格式提示、q 退出
 
 use std::io;
 
@@ -40,9 +39,13 @@ fn main() {
     loop {
         println!("> ");
         let mut line = String::new();
-        if stdin.read_line(&mut line).is_err() {
-            println!("读取输入失败");
-            continue;
+        match stdin.read_line(&mut line) {
+            Ok(0) => break, // EOF 与读到一个空行不同
+            Ok(_) => {}
+            Err(err) => {
+                eprintln!("读取输入失败: {}", err);
+                break;
+            }
         }
         let line = line.trim();
 

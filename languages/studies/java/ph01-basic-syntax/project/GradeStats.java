@@ -1,30 +1,46 @@
 // project/GradeStats.java —— ph01 阶段项目：成绩统计工具
 // 需求：录入多个成绩，统计平均分、最高分、最低分和等级分布（A/B/C/D/F）
-// 验证环境：OpenJDK 17.0.16（建议 JDK 17+）
+// 原版环境：OpenJDK 17.0.16（建议 JDK 17+）
 // 编译：javac GradeStats.java
 // 运行：java GradeStats   （交互式，先输入成绩个数，再逐个输入 0~100 的成绩）
-// 已验证：本环境编译运行通过；样例 5 个成绩 90 85 78 62 55 输出平均 74.00、
-//         最高 90、最低 55，等级分布 A=1 B=1 C=1 D=1 F=1
 import java.util.Scanner;
 
 public class GradeStats {
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.print("要录入多少个成绩？ ");
-        int count = scanner.nextInt();
-        int[] scores = new int[count];
-
-        // 逐个读入成绩，非法输入（超出 0~100）要求重新输入
-        for (int i = 0; i < count; i++) {
-            System.out.printf("第 %d 个成绩 (0-100): ", i + 1);
-            int score = scanner.nextInt();
-            if (score < 0 || score > 100) {
-                System.out.println("成绩必须在 0~100 之间，请重新输入");
-                i--;  // 本次作废，重读这个下标
+    // 非整数要先消费掉，否则下一轮仍会读到同一个错误标记。
+    private static Integer readNumber(Scanner scanner, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            if (!scanner.hasNext()) {
+                System.out.println("输入结束，录入未完成。");
+                return null;
+            }
+            if (!scanner.hasNextInt()) {
+                scanner.next();
+                System.out.println("请输入整数");
                 continue;
             }
-            scores[i] = score;
+            int value = scanner.nextInt();
+            if (value >= min && value <= max) return value;
+            System.out.printf("请输入 %d~%d 之间的整数%n", min, max);
+        }
+    }
+
+    public static void main(String[] args) {
+        // 保存每项成绩前先检查人数，避免空数组或过大的数组。
+        final int maxCount = 100_000;
+        int[] scores;
+        int count;
+        try (Scanner scanner = new Scanner(System.in)) {
+            Integer size = readNumber(scanner, "要录入多少个成绩？ ", 1, maxCount);
+            if (size == null) return;
+            count = size;
+            scores = new int[count];
+            for (int i = 0; i < count; i++) {
+                String prompt = "第 " + (i + 1) + " 个成绩 (0-100): ";
+                Integer score = readNumber(scanner, prompt, 0, 100);
+                if (score == null) return;
+                scores[i] = score;
+            }
         }
 
         // 一次循环同时求出和、最大值、最小值
@@ -58,7 +74,5 @@ public class GradeStats {
         for (int i = 0; i < grades.length; i++) {
             System.out.printf("%c 等级: %d 人%n", grades[i], gradeCounts[i]);
         }
-
-        scanner.close();
     }
 }

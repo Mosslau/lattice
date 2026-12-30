@@ -1,9 +1,8 @@
 # project/grade_tool.py —— 成绩等级判断工具（单条 + 批处理）
-# 验证环境：Python 3.13.12（macOS）
+# 原版环境：Python 3.13.12（macOS）
 # 运行：
 #   单条模式：python3 grade_tool.py
 #   批处理模式：echo "95 82 67" | python3 grade_tool.py --batch
-# 验证状态：已验证
 
 import sys
 
@@ -26,7 +25,11 @@ def single_mode():
     """单条查询模式：循环读入分数，输入 q 退出。"""
     print("成绩等级判断工具（单条模式），输入 q 退出")
     while True:
-        raw = input("请输入分数 (0-100): ").strip()
+        try:
+            raw = input("请输入分数 (0-100): ").strip()
+        except EOFError:
+            print()
+            break
         if raw.lower() == 'q':
             print("再见！")
             break

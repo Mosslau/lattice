@@ -1,6 +1,6 @@
 # ph01 基础语法 示例
 
-> 每个示例是主文档第 6 章对应示例的完整可运行版。验证环境：Python 3.13.12。
+> 每个示例是主文档第 6 章对应示例的完整可运行版。原版环境：Python 3.13.12。
 
 | 文件 | 说明 | 运行 |
 |------|------|------|
@@ -10,4 +10,4 @@
 | ex04-multiplication-table.py | 九九乘法表 | `python3 ex04-multiplication-table.py` |
 | ex05-text-stats.py | 文本统计：从 stdin 读文本，输出字符/单词/行数 | `echo "hello world" \| python3 ex05-text-stats.py` |
 
-全部已在本环境用 Python 3.13.12 验证通过。
+本轮在 Linux / Python 3.12.16 运行全部示例。ex01 遇到非整数可重试，EOF 时退出。

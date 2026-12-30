@@ -1,8 +1,7 @@
 // exercises/sol-03-guessing-game.rs —— 猜数字游戏：loop + match + 解析失败不 panic
-// 验证环境：rustc 1.92.0
+// 原版环境：rustc 1.92.0
 // 编译：rustc sol-03-guessing-game.rs -o sol03
 // 运行：./sol03   （或管道喂入：echo 42 | ./sol03）
-// 已验证：本环境编译零警告；输入 42 输出「猜对了！」；输入 abc 提示且不崩溃
 
 use std::cmp::Ordering;
 use std::io;
@@ -16,9 +15,13 @@ fn main() {
         println!("请输入你的猜测：");
 
         let mut guess = String::new();
-        if io::stdin().read_line(&mut guess).is_err() {
-            println!("读取输入失败");
-            continue;
+        match io::stdin().read_line(&mut guess) {
+            Ok(0) => break, // EOF 与读到一个空行不同
+            Ok(_) => {}
+            Err(err) => {
+                eprintln!("读取输入失败: {}", err);
+                break;
+            }
         }
 
         // 解析失败提示后继续，不 panic——用 match 处理 Result
