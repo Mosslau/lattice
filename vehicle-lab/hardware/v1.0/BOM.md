@@ -2,6 +2,8 @@
 
 [设计首页](README.md) · [接线与供电](wiring.md) · [下载离线预算表](https://raw.githubusercontent.com/Mosslau/lattice/main/vehicle-lab/hardware/v1.0/budget.html)
 
+另见 [V1.0 硬件采购清单（简化版 · MG513XL 12V）](procurement.md)。本页和离线预算表沿用 R3 的 N20 6V 方案，两套预算独立计算。
+
 ## R3 · 费用与质量
 
 **21 行，建议按 ¥1,673 准备。** 按同一规格比较供应渠道。目标价为人民币询价假设，非全套现货报价。运费和机动金按物料 10% 向上取整，试制另预留 ¥100。未计工具、电脑、进口税差、额外加工和重复打样。用实际报价覆盖后再下单。

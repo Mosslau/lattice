@@ -6,7 +6,7 @@
 
 **当前状态**为规划与实验指南。所有硬件型号均为候选，尚无实物测试结论。小车只做功能映射，电池特性、动力学、热管理和安全等级与乘用车不同，实验结果不能替代实车验证。
 
-**[V1.0 版本首页](docs/v1.0/README.md)** · [首次实验](docs/v1.0/experiment.md) · **[硬件设计](hardware/v1.0/README.md)** · [采购清单](hardware/v1.0/BOM.md) · [供电与接线](hardware/v1.0/wiring.md) · [装配验收](hardware/v1.0/acceptance.md)
+**[V1.0 版本首页](docs/v1.0/README.md)** · [首次实验](docs/v1.0/experiment.md) · **[硬件设计](hardware/v1.0/README.md)** · [V1.0 采购清单（简化版 · MG513XL）](hardware/v1.0/procurement.md) · [R3 物料与预算（N20）](hardware/v1.0/BOM.md) · [供电与接线](hardware/v1.0/wiring.md) · [装配验收](hardware/v1.0/acceptance.md)
 
 ## 五个版本与累计预算
 

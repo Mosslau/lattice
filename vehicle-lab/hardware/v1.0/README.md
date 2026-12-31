@@ -1,6 +1,6 @@
 # Lattice Vehicle V1.0 · 四轮遥控实验车
 
-[整车概念效果图与介绍](concept.md) · [实验室](../../README.md) · [物料与询价](BOM.md) · [供电与引脚](wiring.md) · [装配和验收](acceptance.md) · [离线预算表](budget.html)
+[整车概念效果图与介绍](concept.md) · [实验室](../../README.md) · [采购清单（简化版 · MG513XL）](procurement.md) · [R3 物料与询价（N20）](BOM.md) · [供电与引脚](wiring.md) · [装配和验收](acceptance.md) · [离线预算表](budget.html)
 
 **R3 设计评审稿 · 未采购、未装车。** 以室内平地、单人操作的小型实验车为场景。用前轮转向、后轮独立调速实现前进、倒车、转弯和停车。第一份交付数据是带转角指令、双轮计数和故障状态的可回放行程。V1.0 不依赖云端，不包含自主行驶、机械驻车或量产安全认证。
 
