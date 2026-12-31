@@ -1,6 +1,6 @@
 # 硬件选型与物料清单
 
-[V1.0 四轮遥控实验车](v1.0/README.md) · [BOM 与采购预算](v1.0/BOM.md) · [供电与接线](v1.0/wiring.md) · [装配验收](v1.0/acceptance.md)
+[V1.0 四轮遥控实验车](v1.0/README.md) · [R4 简化采购清单](v1.0/procurement.md) · [工程 BOM 与采购预算](v1.0/BOM.md) · [供电与接线](v1.0/wiring.md) · [装配验收](v1.0/acceptance.md)
 
 [返回智能小车实验室](../README.md)
 
