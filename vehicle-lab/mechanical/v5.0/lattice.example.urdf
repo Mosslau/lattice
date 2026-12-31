@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="lattice_r5_example_uncalibrated">
+  <!-- EXAMPLE ONLY. No measured extrinsics. Static visualization, SI units. -->
+  <link name="base_footprint" />
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.0875 0 0" />
+      <geometry>
+        <box size="0.235 0.180 0.002" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="0.2475 0 0" />
+      <geometry>
+        <box size="0.085 0.140 0.002" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="base_link_fixed" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0 0 0.0325" rpy="0 0 0" />
+  </joint>
+  <link name="front_left_wheel_link">
+    <visual>
+      <origin rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.025" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="front_left_wheel_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="front_left_wheel_link" />
+    <origin xyz="0.260 0.110 0" rpy="0 0 0" />
+  </joint>
+  <link name="front_right_wheel_link">
+    <visual>
+      <origin rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.025" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="front_right_wheel_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="front_right_wheel_link" />
+    <origin xyz="0.260 -0.110 0" rpy="0 0 0" />
+  </joint>
+  <link name="rear_left_wheel_link">
+    <visual>
+      <origin rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.025" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="rear_left_wheel_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="rear_left_wheel_link" />
+    <origin xyz="0 0.110 0" rpy="0 0 0" />
+  </joint>
+  <link name="rear_right_wheel_link">
+    <visual>
+      <origin rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.025" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="rear_right_wheel_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="rear_right_wheel_link" />
+    <origin xyz="0 -0.110 0" rpy="0 0 0" />
+  </joint>
+  <link name="imu_link" />
+  <joint name="imu_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="imu_link" />
+    <origin xyz="0.130 0 0.045" rpy="0 0 0" />
+  </joint>
+  <link name="camera_link" />
+  <joint name="camera_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_link" />
+    <origin xyz="0.245 0 0.100" rpy="0 0 0" />
+  </joint>
+  <link name="camera_optical_frame" />
+  <joint name="camera_optical_frame_fixed" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+    <origin xyz="0 0 0" rpy="-1.570796327 0 -1.570796327" />
+  </joint>
+  <link name="lidar_link" />
+  <joint name="lidar_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_link" />
+    <origin xyz="0.120 0 0.160" rpy="0 0 0" />
+  </joint>
+  <link name="gnss_link" />
+  <joint name="gnss_link_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="gnss_link" />
+    <origin xyz="0.050 0 0.120" rpy="0 0 0" />
+  </joint>
+</robot>

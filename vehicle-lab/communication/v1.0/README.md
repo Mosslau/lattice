@@ -2,7 +2,7 @@
 
 [模块首页](../README.md) · [版本首页](../../docs/v1.0/README.md) · [硬件方案](../../hardware/v1.0/README.md)
 
-## V1.0 R4 遥控链路
+## V1.0 R5 遥控链路
 
 驾驶只走电脑 VCP → USART2 或手机 BLE → ESP32 → USART3。STM32 是唯一签发端，双串口 115200 8N1。以下为待实现协议。
 

@@ -2,18 +2,46 @@
 
 [版本首页](README.md) · [里程碑](roadmap.md) · [硬件放行条件](../../hardware/v1.0/README.md#6-评审与放行)
 
-R1–R4 是同一车辆版本的设计修订。记录修订依据与验证证据，历史内容通过 Git 提交查阅。
+R1–R5 是同一车辆版本的设计修订。记录修订依据与验证证据，历史内容通过 Git 提交查阅。
 
 | 修订 | 变更重点 |
 |---|---|
 | [R1](https://github.com/Mosslau/lattice/commit/08a47a8fb0dd8e155e17b411e37ed5174181f3bc) | 确定四轮遥控车架构、首版器件与预算 |
 | [R2](https://github.com/Mosslau/lattice/commit/42141cb56afe7d24b66246ba13521b0aefbe0946) | 更新机械包络、三路供电、动力匹配和扩展要求 |
 | [R3](https://github.com/Mosslau/lattice/commit/2d6955c3f252b563bc2f7ef0705adaa4390bf745) | 修订联锁、协议、质量预算和数据回放，实物验证待完成 |
-| [R4](../../hardware/v1.0/README.md) | 将 [MG513XL 采购方案](../../hardware/v1.0/procurement.md)纳入当前设计，保持 V1.0～V5.0 目标与 M1～M7 不变 |
+| [R4](https://github.com/Mosslau/lattice/tree/6952760d6f29a37758275ac78a363c52086fb90c/vehicle-lab) | 将 MG513XL 采购方案纳入当前设计，保持 V1.0～V5.0 目标与 M1～M7 不变 |
+| [R5](../../hardware/v1.0/README.md) | 260 × 220 mm 名义轴距与轮距，双 MCU 预留、联锁测点、跨版本接口与自动检查 |
+
+## R5 交付与证据
+
+**当前为设计基线，未采购、未制板、未完成实物验收。** 先买 C01～05 即可开展主控自检。第二批前索取尺寸图，第三、四批同步审图。V2～V5 的接口草案和离线样例不提前开放车辆控制权。功能安全与网络安全结论需按项目实际 HARA/TARA 结论收敛。
+
+| 编号 | 设计交付 | 还要拿到的证据 |
+|---|---|---|
+| R5-01 | [底盘名义布局](../../mechanical/v1.0/image/envelope.svg) | 供应商孔图、满舵扫掠、轮轴净空 |
+| R5-02 | [MG513XL 配套询图与判据](../../mechanical/v1.0/README.md) | 含 GMR 插头的左右安装尺寸、实物叠装。85mm 机长未获证实 |
+| R5-03 | [三路电源树](../../hardware/v1.0/wiring.md) | 低电量、标称和满电带载波形 |
+| R5-04 | [防反接与回灌](../../hardware/v1.0/wiring.md) | 保险曲线、冷启动、限流、T22/T23 |
+| R5-05 | [A03 连接与隔离](../../hardware/v1.0/interface-board.md) | 具体封装、原理图与 PCB 审核 |
+| R5-06 | [F01～08 许可与故障](../../hardware/v1.0/interface-board.md) | 单故障、掉电与 T17 组合时序 |
+| R5-07 | [TP01～14 与 T24](../../hardware/v1.0/acceptance.md) | 夹具、测点记录及无旁路检查 |
+| R5-08 | [跨版本外设](../../firmware/v1.0/README.md) | 板卡版本、焊桥和引脚导出表 |
+| R5-09 | [控制器资源](../../firmware/v1.0/README.md) | T26 编译与并发压力报告 |
+| R5-10 | [电机与舵机标定](../../control/v1.0/README.md) | T25 实测曲线、留出集回归 |
+| R5-11 | [信号字典、离线缓存、幂等](../../communication/v2.0/README.md) | 真实断电、补传、持久化与磨损 |
+| R5-12 | [CAN 矩阵与时钟](../../communication/v3.0/README.md) | 三节点抓包，实测时钟误差与失步恢复 |
+| R5-13 | [多域隔离](../v3.0/README.md) | 节点失效与电源扰动记录 |
+| R5-14 | [影子推理与回退](../../edge-ai/v4.0/README.md) | 板端分段延迟、掉电恢复与模型质量 |
+| R5-15 | [接管仲裁](../../control/v5.0/README.md) | 有效请求到撤权延迟、停稳和重授权 |
+| R5-16 | [坐标系与 URDF](../../mechanical/v5.0/README.md) | 传感器外参标定及场景复测 |
+| R5-17 | [物料、质量、功耗](../../hardware/v1.0/BOM.md) | 物料 ¥2,300，规划合计 ¥2,530，预计 1.805kg，均需以报价与实测替换 |
+| R5-18 | [一致性检查](../../testing/v1.0/check_r5.py) | 每次变更运行离线检查，真实验收另按 T01～26 记录 |
+
+五个建设目标与原增量不变。R5 首版增加 ¥189 后，三年累计估算 ¥6,480。若新增独立计算板或额外加工，按真实采购额调整。
 
 ## R4 变更与待验证项
 
-[升级前快照](https://github.com/Mosslau/lattice/tree/3799a12d16e6e4481fda2be1611775d7d15d5ee4/vehicle-lab)保留旧设计。R4 文档为当前设计基线，实际装车、验证结果和采购状态分别记录。
+[升级前快照](https://github.com/Mosslau/lattice/tree/3799a12d16e6e4481fda2be1611775d7d15d5ee4/vehicle-lab)保留旧设计。R4 已由 R5 接替，实际装车、验证结果和采购状态分别记录。
 
 | 范围 | R3 → R4 | 采购或放行前的证据 |
 |---|---|---|
