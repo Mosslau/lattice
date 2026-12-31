@@ -68,4 +68,4 @@ V1.0 计划在室内封闭平地完成以下实验。
 - R2 基线只预留转角反馈位置。未安装传感器时，日志中的转向指令不能当作前轮实测角度。
 - 急停切断动力后车身仍可能滑行。先架空验证停驱和防自启，再到封闭场地低速测量停车距离。
 
-[总体设计](README.md) · [底盘尺寸图](../../mechanical/v1-envelope.svg) · [物料与预算](BOM.md) · [供电与接线](wiring.md) · [装配与验收](acceptance.md)
+[总体设计](README.md) · [底盘尺寸图](../../mechanical/v1.0/image/envelope.svg) · [物料与预算](BOM.md) · [供电与接线](wiring.md) · [装配与验收](acceptance.md)
