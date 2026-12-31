@@ -15,6 +15,7 @@ flowchart TD
     A --> E["编程语言体系"]
     A --> F["汽车电子专家团"]
 
+    B --> B0["vehicle-lab 智能小车实验室"]
     B --> B1["车辆数据、机器学习、深度学习"]
     B1 --> B2["车辆算法、车辆 AI、端侧 AI"]
 
@@ -31,6 +32,7 @@ flowchart TD
 ```text
 Lattice
 ├── vehicle-data/ … projects/    车辆算法工程：8 个技术领域 + 项目实践
+├── vehicle-lab/                 智能小车实验室：实物、仿真与公开数据
 ├── engineering/                 平台工程：1 门户 + 2 平台 + 3 中台 + 公共规范
 ├── roadmap/                     路线文档：ph01 车辆路线、ph02 能力系列
 ├── languages/                   独立仓：6 门语言 + Tenet + 书单 + 站点
@@ -53,6 +55,10 @@ Lattice
 | [embedded-ai/](embedded-ai/) | C++、Linux、ARM、ONNX、量化与端侧部署 | Q9–Q10 |
 | [automotive/](automotive/) | ECU、CAN、AUTOSAR 与整车电子架构 | Q11 |
 | [projects/](projects/) | A–K 各有独立目录，L 汇总前 11 个项目的产物并做跨平台验收 | Q1–Q12 |
+
+## 智能小车实验室
+
+[vehicle-lab/](vehicle-lab/) 为没有实车的个人开发者提供分阶段搭建方案。从 STM32 轮速采集开始，逐步接入车云遥测、端侧推理与模型回滚。可按[季度实验表](vehicle-lab/docs/roadmap.md)选择小车、仿真或公开数据完成对应实验。
 
 ## 平台工程
 
